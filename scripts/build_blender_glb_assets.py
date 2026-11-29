@@ -250,6 +250,36 @@ def build_fairy_wisp():
     finish_and_export("krystal_fairy_wisp", [aura, wing], bm, bevel_width=0.008)
 
 
+def build_windmill_farm():
+    reset_scene()
+    stone = make_mat("MillStone", (0.34, 0.32, 0.30, 1.0), roughness=0.80)
+    roof = make_mat("MillRoof", (0.58, 0.24, 0.14, 1.0), roughness=0.62)
+    sail = make_mat("MillSail", (0.90, 0.84, 0.68, 1.0), roughness=0.55)
+    bm = bmesh.new()
+    add_cone(bm, (0, 0, 0.55), 0.42, 0.28, 1.10, segs=8, mat_idx=0)
+    add_cone(bm, (0, 0, 1.24), 0.34, 0.02, 0.36, segs=8, mat_idx=1)
+    # 4 Windmill Sail Blades oriented along front (-Y) face
+    for ang in (0.4, 0.4 + math.pi * 0.5, 0.4 + math.pi, 0.4 + math.pi * 1.5):
+        bx = math.cos(ang) * 0.46
+        bz = 0.88 + math.sin(ang) * 0.46
+        add_box(bm, (bx, -0.42, bz), (0.76, 0.04, 0.18), mat_idx=2, rot_x=0.0, rot_z=0.0)
+    finish_and_export("krystal_windmill_farm", [stone, roof, sail], bm, bevel_width=0.012)
+
+
+def build_watchtower():
+    reset_scene()
+    granite = make_mat("TowerGranite", (0.24, 0.28, 0.35, 1.0), roughness=0.72)
+    timber = make_mat("TowerTimber", (0.32, 0.19, 0.10, 1.0), roughness=0.78)
+    beacon = make_mat("TowerBeacon", (1.0, 0.68, 0.20, 1.0), roughness=0.22, emission=(1.0, 0.58, 0.14), emission_strength=2.1)
+    bm = bmesh.new()
+    add_box(bm, (0, 0, 0.12), (0.96, 0.96, 0.24), mat_idx=0)
+    add_cone(bm, (0, 0, 0.92), 0.42, 0.34, 1.38, segs=6, mat_idx=0)
+    add_box(bm, (0, 0, 1.66), (0.92, 0.92, 0.14), mat_idx=1)
+    add_cone(bm, (0, 0, 1.98), 0.56, 0.04, 0.52, segs=6, mat_idx=1)
+    add_cone(bm, (0, -0.44, 1.52), 0.10, 0.02, 0.22, segs=6, mat_idx=2)
+    finish_and_export("krystal_watchtower", [granite, timber, beacon], bm, bevel_width=0.015)
+
+
 def build_pine_forest():
     reset_scene()
     bark = make_mat("PineBark", (0.22, 0.14, 0.09, 1.0), roughness=0.88)
@@ -345,4 +375,6 @@ if __name__ == "__main__":
     build_treasure_chest()
     build_loot_relic()
     build_fairy_wisp()
+    build_windmill_farm()
+    build_watchtower()
     print("ALL BLENDER 5.2 GLB ASSETS EXPORTED CLEANLY.")
