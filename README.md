@@ -194,6 +194,51 @@ python demo_grid_aware_arbitrage.py
 
 ---
 
+## 🎮 Krystal Engine V2 — Interactive 3D Showcase Benchmark (*Posledný Kmeň*)
+
+Beyond backend compute kernels, Krystal Stack includes a live browser **Three.js + Blender 5.2 LTS PBR 3D Tactical Showcase Benchmark** (**[krystal_engine_v2.html](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html)**) running directly atop the local hub ([`krystal_web_hub/server.py`](krystal_web_hub/server.py)) to stress-test instanced rendering budgets, hardware phase multiplexing, and constitutional invariant enforcement (`VITAL_MAX_HP == 6`) in real time:
+
+```bash
+# 1. Rebuild all 13 procedural Blender 5.2 LTS PBR .glb assets
+"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" --background --python scripts/build_blender_glb_assets.py
+
+# 2. Run the MVP CI Invariant & Kernel Gate (17 pytest checks, 0 bare asserts)
+python scripts/run_mvp_ci_gate.py
+
+# 3. Start the Krystal Web Hub and open the 3D Showcase Benchmark
+python krystal_web_hub/server.py
+# -> http://localhost:8765/api/showcase/krystal_engine_v2
+```
+
+### Observed Showcase Benchmark & Architecture Highlights
+| Benchmark Metric / Subsystem | Verified Configuration & Observed Measurement | Primary Reference |
+| :--- | :--- | :--- |
+| **World Scale & Expansion Brake** | `61` macro-blocks (`427` instanced hexes) across 4 quest-gated sectors (`63 -> 133 -> 259 -> 427` hex cap) with meandering Dunaj & Tatry crags | [`KRYSTAL_V2_HARDWARE_PHASING_CACHING_SPEC.md`](docs/architecture/KRYSTAL_V2_HARDWARE_PHASING_CACHING_SPEC.md) |
+| **Overworld WebGL2 Frame Budget** | `31–34 FPS` (`1280x800` Chromium), **`125` draw calls**, `115,528` tris, `0` console/HTTP errors (`24/24` HTTP `200 OK`, pre-interior-NPC revision) | [`krystal_engine_v2.html`](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html) |
+| **Separated Interior Render Context** | Isolated `THREE.Scene` (`interiorScene`) w/ cutaway building tiers, obstacles, checkpoint flags, and interactive indoor NPCs (**`7` draw calls**, `1,184` tris, `46 FPS` pre-NPC revision) | [`krystal_engine_v2.html`](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html) |
+| **3D Asset & Rig Pipeline** | `13` Blender 5.2 LTS PBR `.glb` props/structures + `6` skeletal CC0 character rigs (`35,735` total char tris via `trimesh`) | [`scripts/build_blender_glb_assets.py`](scripts/build_blender_glb_assets.py) |
+| **Lore & Tactical Mechanics** | VATS 6-part statistical targeting, camera-relative `WASD`, Bullet-Time (`0.22x`), dynamic lightning storms, & Slovak literary themes (*Mor ho!*) | [`SLOVAK_MYTHOLOGY_CULTURE_DB.md`](docs/lore/SLOVAK_MYTHOLOGY_CULTURE_DB.md) |
+| **Showcase CI Invariant Gate** | `17/17` pytest cases passed, `vital_max_hp: 6`, `modules_checked: 9`, `total_bare_asserts: 0` | [`scripts/run_mvp_ci_gate.py`](scripts/run_mvp_ci_gate.py) |
+
+### 🆚 What Krystal Stack & Engine V2 Handle Better Than Naive / Stock Baselines
+Documented strictly from measured local benchmarks ([`STOCK_VS_KRYSTAL_PLATFORM_BENCHMARK_COMPARISON.md`](docs/architecture/STOCK_VS_KRYSTAL_PLATFORM_BENCHMARK_COMPARISON.md)) and live WebGL2 showcase profiling (non-benchmark architectural claims stay bounded to verified mechanisms):
+
+1. **Compute, IPC & Memory Path (`7 / 8` measured benchmarks won, `4.32x` geomean):**
+   - **OpenVINO Zero-Copy Handoff (`BM_01`):** `0.111 ms` vs `0.378 ms` Stock (**`3.41x` faster**).
+   - **IEEE-754 Subnormal Boundary Guard (`BM_02`):** `7.5 us` vs `127.3 us` Stock (**`16.97x` faster**, `+94.11%` decay resilience over `N = 16,384`).
+   - **Freivalds GEMM Verification (`BM_03`):** `153.7 us` vs `797.85 us` full recompute (**`5.19x` faster**).
+   - **IPC & Attestation (`BM_04`) / `4T` Sharded SPSC Logging (`BM_06`):** `10.99x` lower IPC latency (`4,450.98 ns/frame` vs `48,936.33 ns/frame`) and `4.32x` faster logging (`10.42 ms` vs `44.99 ms`).
+   - **Noisy Hypervisor Jitter Stabilization (`BM_08`):** `2.0` mode flips vs `16.0` on Stock (**`8.0x` higher stability**, `+87.5%`).
+   - *Verified Negative Counter-Example (`BM_07`):* Stock wins (`0.38x` Krystal ratio, `51.25 us` vs `134.55 us`) on local unvalidated envelope/string parsing when excluding remote LLM wait time.
+2. **Vulkan Compute & Host MMIO Hot-Path:**
+   - **`20.35x` Iris Xe Vulkan GPU Speedup** (`2.31 ms` vs `46.99 ms` CPU baseline) saving `497.66 MB/s` UMA memory bandwidth, plus **`245.97x` lower-overhead `BAR0` MMIO reads** (`133.01 ns` vs `32,715.62 ns`).
+3. **Engine V2 WebGL2 Spatial & Render Isolation (`1280x800` Chromium vs Naive Cloned Scene):**
+   - **Instanced Batching (`buildInstancedBatch`) + `glbPromiseCache`:** Renders `427` hexes, Castles, Mountains, Forests, Chests, Windmills & 6 animated rigs in **`125` draw calls** (`31–34 FPS`), avoiding naive per-tile `.clone()` draw-call explosions (`>600` estimated draw calls).
+   - **Strict Interior Scene Separation (`interiorScene`):** Cuts indoor building rendering to **`7` draw calls** (`46 FPS` pre-NPC revision) with dedicated cutaway lighting & zero overworld tree/mountain bleed, while locking `body.mode-interior` UI actions separately from Overworld controls.
+   - **Deterministic State Guard (`VITAL_MAX_HP == 6`, `0` bare asserts):** Invalid actions/clicks across locked sectors or cross-mode boundaries produce zero unintended state mutation (`ΔS = 0`).
+
+---
+
 ## 💼 Ready-to-Use CV & Portfolio Highlights (Copy-Paste Snippets)
 
 When highlighting Krystal Stack in your CV, portfolio, or technical interview discussions, use these tailored bullet points:

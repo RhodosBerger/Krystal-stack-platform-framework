@@ -130,6 +130,7 @@
       <button class="act-btn" id="btn-buy-hp">💚 Liečivý Elixír (+1 HP, 💎1)</button>
       <button class="act-btn" id="btn-buy-dmg">🔥 Kováčske Kalenie (+1 DMG, 💎2)</button>
       <button class="act-btn" id="btn-buy-eagle">🦅 Elixír Orlieho Preletu (+2 💎, 0 cost)</button>
+      <button class="act-btn cyan-on" id="btn-enter-building">🚪 Vstúpiť do interiéru budovy</button>
     </div>
   </div>
 
@@ -187,11 +188,12 @@
 
     <div id="interior-status-panel" class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:700;">
-        <span>🏰 PRIEREZ HRADU · ODDELENÝ RENDER</span>
+        <span id="int-title-lbl">🏰 PRIEREZ BUDOVY · ODDELENÝ RENDER</span>
         <span id="int-timer-lbl" style="color:var(--gold);">0.0s</span>
       </div>
       <div id="int-room-lbl" style="margin-top:5px;color:var(--text);">Poschodie 1/3 · Miestnosť 1/6</div>
       <div id="int-climb-lbl" style="margin-top:3px;color:var(--lime);">🧗 Režim Lezenie (Assassin): ZAPNUTÝ</div>
+      <div id="int-npc-lbl" style="margin-top:5px;color:var(--gold);line-height:1.35;">👥 NPC v budove: —</div>
       <div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(148,163,184,0.2);color:var(--muted);font-size:9.5px;">
         Vonkajší bióm je zatienený & izolovaný · Vlajky = Checkpointy
       </div>
@@ -931,11 +933,11 @@
           else if (t.isMtn || t.isFoothill) hx = sk.mtn;
           else if (t.isLab) hx = sk.lab;
           c.setHex(hx);
-          // Unrevealed chunks scouted by Eagle glow softly in twilight fog until discovered!
+          // Unrevealed chunks scouted by Eagle glow softly in twilight fog while keeping biome silhouettes clear!
           if (!state.revealedMacros.has(t.mIdx)) {
-            c.lerp(fogShroud, t.sector <= state.unlockedSector ? 0.55 : 0.78);
+            c.lerp(fogShroud, t.sector <= state.unlockedSector ? 0.34 : 0.54);
           } else if (t.sector > state.unlockedSector) {
-            c.lerp(fogShroud, 0.42);
+            c.lerp(fogShroud, 0.28);
           }
           const firstColorInit = !hexInstMesh.instanceColor;
           hexInstMesh.setColorAt(idx, c);
@@ -1026,7 +1028,7 @@
         const instMesh = new THREE.InstancedMesh(baseHexGeo, instMat, tiles.length);
         hexInstMesh = instMesh;
         instMesh.receiveShadow = true;
-        instMesh.castShadow = true;
+        instMesh.castShadow = false;
         const dummy = new THREE.Object3D();
         tiles.forEach((t, idx) => {
           dummy.position.set(t.x, t.elev, t.z);
@@ -1040,14 +1042,19 @@
         instMat.needsUpdate = true;
         scene.add(instMesh);
 
-        // Fixed Base Spatial Coordinate Axes on Hero Origin Crossroads ("fixné koordinačné osi základných objektov")
+        // Fixed Base Spatial Coordinate Axes Notches on Hero Origin Rim ("fixné koordinačné osi základných objektov")
         const originTile = tileMap.get("m4_s0");
         if (originTile) {
           const axGroup = new THREE.Group();
-          axGroup.position.set(originTile.x, originTile.elev + 0.115, originTile.z);
-          const xAxisBar = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.03, 0.08), new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.55 }));
-          const zAxisBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 2.3), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 }));
-          axGroup.add(xAxisBar); axGroup.add(zAxisBar);
+          axGroup.position.set(originTile.x, originTile.elev + 0.12, originTile.z);
+          const tickMatX = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.72 });
+          const tickMatZ = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
+          for (const sx of [-1.42, 1.42]) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.09), tickMatX); m.position.set(sx, 0, 0); axGroup.add(m);
+          }
+          for (const sz of [-1.42, 1.42]) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.32), tickMatZ); m.position.set(0, 0, sz); axGroup.add(m);
+          }
           scene.add(axGroup);
         }
 
@@ -1149,19 +1156,22 @@
         })));
 
         const stairPairs = [
-          ["m3_s1","m3_s0"],["m7_s1","m7_s0"],["m10_s1","m10_s0"],["m14_s1","m14_s0"]
+          ["m3_s1","m3_s0"],["m14_s1","m14_s0"]
         ];
         const validStairs = stairPairs.map(([aId, bId]) => {
           const pA = tileMap.get(aId), pB = tileMap.get(bId);
           if (!pA || !pB) return null;
           const midY = Math.min(pA.elev, pB.elev);
-          return { x: (pA.x + pB.x) * 0.5, y: midY + 0.02, z: (pA.z + pB.z) * 0.5, scale: 0.88, yaw: Math.atan2(pB.x - pA.x, pB.z - pA.z) };
+          return {
+            x: pA.x * 0.54 + pB.x * 0.46, y: midY + 0.01, z: pA.z * 0.54 + pB.z * 0.46,
+            scale: 0.78, yaw: Math.atan2(pB.x - pA.x, pB.z - pA.z) + Math.PI
+          };
         }).filter(Boolean);
         if (validStairs.length) {
-          const padInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 0.52, 2.05), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 }), validStairs.length);
+          const padInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 0.44, 1.85), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 }), validStairs.length);
           const sd = new THREE.Object3D();
           validStairs.forEach((st, i) => {
-            sd.position.set(st.x, st.y - 0.14, st.z); sd.rotation.set(0, st.yaw, 0); sd.updateMatrix();
+            sd.position.set(st.x, st.y - 0.16, st.z); sd.rotation.set(0, st.yaw, 0); sd.updateMatrix();
             padInst.setMatrixAt(i, sd.matrix);
           });
           padInst.instanceMatrix.needsUpdate = true; scene.add(padInst);
@@ -1720,8 +1730,8 @@
           if (hops <= card.range && card.dmg > 0) { strikeEnemy(enemyOnTile, card); return; }
         }
 
-        const castleTileClick = CASTLE_KEEPS.includes(targetTile.id);
-        if (castleTileClick) {
+        const isEnterableBuilding = CASTLE_KEEPS.includes(targetTile.id) || (SHOP_IDS.has(targetTile.id) && hops <= 1);
+        if (isEnterableBuilding) {
           toggleInteriorDungeon(targetTile);
           return;
         }
@@ -1974,15 +1984,43 @@
       interiorGroup.visible = false;
       interiorScene.add(interiorGroup);
       state.intRoomCol = 0; state.intRoomTier = 0; state.intJumpArc = 0;
+      state.intCols = 6; state.intTiers = 3;
       let intRunnerMesh = null;
+      let interiorNpcs = [];
+
+      function buildInteriorNpcMesh(robeHex, accentHex, toolType) {
+        const g = new THREE.Group();
+        const robeM = new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.65 });
+        const trimM = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.55, roughness: 0.35 });
+        const eyeM = new THREE.MeshBasicMaterial({ color: accentHex });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.78, 8), robeM); body.position.y = 0.42;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })); head.position.y = 1.00;
+        const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.06), eyeM); eyes.position.set(0, 1.02, 0.17);
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.36, 6), trimM); hat.position.y = 1.34;
+        const prop = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.72, 0.12), trimM);
+        prop.position.set(0.32, 0.62, 0.16); prop.rotation.z = toolType === "hammer" ? -0.55 : 0.25;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.56, 16), new THREE.MeshBasicMaterial({ color: accentHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+        g.add(body, head, eyes, hat, prop, ring);
+        return g;
+      }
 
       function updateInteriorHudStatus() {
+        const tiers = state.intTiers || 3, cols = state.intCols || 6;
+        const bKind = state.dungeonOrigin && APOTHECARY_IDS.has(state.dungeonOrigin.id) ? "⚗️ APOTÉKA" : (state.dungeonOrigin && SMITHY_IDS.has(state.dungeonOrigin.id) ? "⚒️ KOVÁČŇA" : "🏰 HRAD");
+        const tEl = document.getElementById("int-title-lbl");
+        if (tEl) tEl.textContent = `${bKind} · ODDELENÝ INTERIÉR`;
         const rEl = document.getElementById("int-room-lbl");
-        if (rEl) rEl.textContent = `Poschodie ${state.intRoomTier + 1}/3 · Miestnosť ${state.intRoomCol + 1}/6`;
+        if (rEl) rEl.textContent = `Poschodie ${state.intRoomTier + 1}/${tiers} · Miestnosť ${state.intRoomCol + 1}/${cols}`;
         const cEl = document.getElementById("int-climb-lbl");
         if (cEl) {
           cEl.textContent = state.climbingMode ? "🧗 Režim Lezenie (Assassin): ZAPNUTÝ" : "🚶 Režim Lezenie: VYPNUTÝ";
           cEl.style.color = state.climbingMode ? "var(--lime)" : "var(--muted)";
+        }
+        const nEl = document.getElementById("int-npc-lbl");
+        if (nEl) {
+          const active = interiorNpcs.filter(n => !n.done).map(n => `${n.name} (P${n.tier + 1}·M${n.col + 1})`);
+          nEl.textContent = active.length ? `👥 NPC v budove: ${active.join(" · ")}` : "✅ Všetky NPC úlohy v budove vybavené!";
         }
         const bClimb = document.getElementById("btn-int-climb");
         if (bClimb) bClimb.classList.toggle("cyan-on", state.climbingMode);
@@ -1990,59 +2028,123 @@
 
       function moveInteriorRunner(dCol, dTier) {
         if (!state.inDungeon) return;
-        const nextCol = Math.max(0, Math.min(5, state.intRoomCol + dCol));
-        const nextTier = Math.max(0, Math.min(2, state.intRoomTier + dTier));
+        const maxCol = (state.intCols || 6) - 1, maxTier = (state.intTiers || 3) - 1;
+        const nextCol = Math.max(0, Math.min(maxCol, state.intRoomCol + dCol));
+        const nextTier = Math.max(0, Math.min(maxTier, state.intRoomTier + dTier));
         if (dTier > 0 && !state.climbingMode) {
           toast("⚠️ Pre výstup na horné poschodie zapni Lezenie [C]!", "#fbbf24");
           return;
         }
         state.intRoomCol = nextCol;
         state.intRoomTier = nextTier;
-        if (nextCol === 2 || nextCol === 5) toast("🚩 Dosiahnutý Checkpoint (Vlajka) v interiéri!", "#38bdf8");
+        const hitNpc = interiorNpcs.find(n => !n.done && n.col === nextCol && n.tier === nextTier);
+        if (hitNpc) {
+          hitNpc.done = true;
+          hitNpc.onInteract();
+          if (hitNpc.mesh) hitNpc.mesh.rotation.y += 0.6;
+        } else if (nextCol === 2 || nextCol === maxCol) {
+          toast("🚩 Dosiahnutý Checkpoint (Vlajka) v budove!", "#38bdf8");
+        }
         updateInteriorHudStatus();
       }
 
-      function buildCrossSectionInterior() {
+      function buildCrossSectionInterior(originTile) {
         while (interiorGroup.children.length) interiorGroup.remove(interiorGroup.children[0]);
         interiorGroup.position.set(0, 0, 0);
-        // Clean centered architectural cross-section: Tier 0 (Ground) -> Tier 1 (Armory) -> Tier 2 (Roof Vault)
-        const cols = 6, tiers = 3, chambers = cols * tiers;
-        const floorInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.28, 3.0), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.52, metalness: 0.25 }), chambers);
-        const backWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 2.35, 0.24), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72 }), chambers);
-        const pillarInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.20, 2.35, 6), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.48 }), chambers);
+        interiorNpcs = [];
+        const isApoth = originTile && APOTHECARY_IDS.has(originTile.id);
+        const isSmith = originTile && SMITHY_IDS.has(originTile.id);
+        const isShopBldg = isApoth || isSmith;
+        const cols = isShopBldg ? 4 : 6;
+        const tiers = isShopBldg ? 2 : 3;
+        state.intCols = cols;
+        state.intTiers = tiers;
+        const chambers = cols * tiers;
+
+        const floorCol = isShopBldg ? 0x443426 : 0x334155;
+        const wallCol = isShopBldg ? 0x2c2017 : 0x1e293b;
+        const pillarCol = isShopBldg ? 0x78350f : 0x64748b;
+        const floorInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.28, 3.0), new THREE.MeshStandardMaterial({ color: floorCol, roughness: 0.56, metalness: 0.20 }), chambers);
+        const backWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 2.35, 0.24), new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.76 }), chambers);
+        const pillarInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.20, 2.35, 6), new THREE.MeshStandardMaterial({ color: pillarCol, roughness: 0.52 }), chambers);
+        const archInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.24, 0.38), new THREE.MeshStandardMaterial({ color: isShopBldg ? 0x92400e : 0x475569, roughness: 0.5 }), chambers);
         const ledgeInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.16, 0.35), new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, roughness: 0.35 }), 6);
         const obstacleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.68, 2.4), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, roughness: 0.35 }), 6);
-        const checkpointFlagInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 1.35, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), 6);
+        const checkpointFlagInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 1.45, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }), 6);
+        const checkpointClothInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.68, 0.38, 0.05), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), 6);
+
+        const xMid = (cols - 1) * 0.5;
         const d = new THREE.Object3D();
         let obsIdx = 0, glowIdx = 0, ledgeIdx = 0;
         for (let tIdx = 0; tIdx < tiers; tIdx++) {
           for (let cIdx = 0; cIdx < cols; cIdx++) {
             const idx = tIdx * cols + cIdx;
-            const cx = (cIdx - 2.5) * 2.72, cy = tIdx * 2.45, cz = 0;
+            const cx = (cIdx - xMid) * 2.72, cy = tIdx * 2.45, cz = 0;
             d.position.set(cx, cy, cz); d.rotation.set(0, 0, 0); d.updateMatrix(); floorInst.setMatrixAt(idx, d.matrix);
             d.position.set(cx, cy + 1.2, cz - 1.45); d.updateMatrix(); backWallInst.setMatrixAt(idx, d.matrix);
             d.position.set(cx - 1.32, cy + 1.2, cz - 1.25); d.updateMatrix(); pillarInst.setMatrixAt(idx, d.matrix);
-            if ((cIdx + tIdx) % 3 === 1 && obsIdx < 6) {
+            d.position.set(cx, cy + 2.28, cz + 1.28); d.updateMatrix(); archInst.setMatrixAt(idx, d.matrix);
+            if (!isShopBldg && (cIdx + tIdx) % 3 === 1 && obsIdx < 6) {
               d.position.set(cx, cy + 0.48, cz); d.rotation.set(0, 0, 0); d.updateMatrix();
               obstacleInst.setMatrixAt(obsIdx++, d.matrix);
             }
-            if ((cIdx === 2 || cIdx === 5) && glowIdx < 6) {
-              d.position.set(cx + 0.65, cy + 0.80, cz - 0.85); d.rotation.set(0, 0, 0); d.updateMatrix();
-              checkpointFlagInst.setMatrixAt(glowIdx++, d.matrix);
+            if ((cIdx === 2 || cIdx === cols - 1) && glowIdx < 6) {
+              d.position.set(cx + 0.65, cy + 0.85, cz - 0.85); d.rotation.set(0, 0, 0); d.updateMatrix();
+              checkpointFlagInst.setMatrixAt(glowIdx, d.matrix);
+              d.position.set(cx + 0.98, cy + 1.36, cz - 0.85); d.updateMatrix();
+              checkpointClothInst.setMatrixAt(glowIdx++, d.matrix);
             }
-            if (cIdx === 2 && tIdx < 2 && ledgeIdx < 6) {
+            if (cIdx === Math.min(2, cols - 1) && tIdx < tiers - 1 && ledgeIdx < 6) {
               d.position.set(cx, cy + 1.15, cz - 1.15); d.updateMatrix(); ledgeInst.setMatrixAt(ledgeIdx++, d.matrix);
               d.position.set(cx + 0.45, cy + 1.75, cz - 1.15); d.updateMatrix(); ledgeInst.setMatrixAt(ledgeIdx++, d.matrix);
             }
           }
         }
-        [floorInst, backWallInst, pillarInst, obstacleInst, checkpointFlagInst, ledgeInst].forEach((m) => { m.instanceMatrix.needsUpdate = true; interiorGroup.add(m); });
-        intRunnerMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.28, 0.28, 1.35, 8),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, roughness: 0.3 })
-        );
-        intRunnerMesh.position.set(-2.5 * 2.72, 0.85, 0.15);
-        interiorGroup.add(intRunnerMesh);
+        [floorInst, backWallInst, pillarInst, archInst, obstacleInst, checkpointFlagInst, checkpointClothInst, ledgeInst].forEach((m) => { m.instanceMatrix.needsUpdate = true; interiorGroup.add(m); });
+
+        // Top-tier Vault Chest / Workbench Prop inside Building
+        const topX = (cols - 1 - xMid) * 2.72, topY = (tiers - 1) * 2.45;
+        const vaultChest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.62), new THREE.MeshStandardMaterial({ color: isSmith ? 0x334155 : 0xb45309, roughness: 0.4, metalness: 0.55 }));
+        vaultChest.position.set(topX, topY + 0.42, -0.35);
+        const vaultGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshBasicMaterial({ color: isApoth ? 0x2dd4bf : 0xfbbf24 }));
+        vaultGem.position.set(topX, topY + 0.88, -0.35);
+        interiorGroup.add(vaultChest); interiorGroup.add(vaultGem);
+
+        // Spawn Interactive NPCs Directly Inside Building Rooms!
+        const npcSpecs = isApoth ? [
+          { name: "⚗️ Majster Apotekár", col: 1, tier: 0, robe: 0x0f766e, accent: 0x2dd4bf, tool: "staff", fn: () => { state.herbs += 1; state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 1); renderHud(); toast("⚗️ Apotekár namiešal elixír (+1 HP, +1🌿)!", "#2dd4bf"); } },
+          { name: "🧚 Bylinkárka", col: 3, tier: 1, robe: 0x6d28d9, accent: 0xa78bfa, tool: "staff", fn: () => { state.mana = Math.min(9, state.mana + 2); renderHud(); toast("🧚 Bylinkárka požehnala pôdu (+2💎)!", "#a78bfa"); } },
+        ] : isSmith ? [
+          { name: "⚒️ Hradný Kováč", col: 1, tier: 0, robe: 0x9a3412, accent: 0xfbbf24, tool: "hammer", fn: () => { state.dmgBonus = Math.min(6, state.dmgBonus + 1); renderHud(); toast("⚒️ Kováč v dielni zakalil ostrie (+1 DMG)!", "#fbbf24"); } },
+          { name: "🛡️ Zbrojár", col: 3, tier: 1, robe: 0x334155, accent: 0x38bdf8, tool: "hammer", fn: () => { state.shieldActive = true; state.ore += 1; renderHud(); toast("🛡️ Zbrojár pripevnil štít (+1🪨 & Kryt)!", "#38bdf8"); } },
+        ] : [
+          { name: "🛡️ Strážca Brány", col: 1, tier: 0, robe: 0x1d4ed8, accent: 0x38bdf8, tool: "staff", fn: () => { state.shieldActive = true; state.focus = Math.min(100, state.focus + 20); renderHud(); toast("🛡️ Strážca Brány požehnal rytiera (+20 Focus & Kryt)!", "#38bdf8"); } },
+          { name: "⚗️ Hradný Alchymista", col: 3, tier: 1, robe: 0x0f766e, accent: 0x2dd4bf, tool: "staff", fn: () => { state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 1); state.mana = Math.min(9, state.mana + 1); renderHud(); toast("⚗️ Alchymista podal posilnenie (+1 HP, +1💎)!", "#2dd4bf"); } },
+          { name: "💀 Kapitán Stráží", col: 4, tier: 2, robe: 0x881337, accent: 0xfb7185, tool: "hammer", fn: () => { state.chestsLooted = Math.min(6, state.chestsLooted + 1); state.relics += 1; state.mana = Math.min(9, state.mana + 2); grantXp(25); renderHud(); toast("👑 Kapitán porazený v priereze! Pokladnica otvorená (+2💎, +1✨)!", "#fbbf24"); } },
+        ];
+        npcSpecs.forEach((sp) => {
+          const m = buildInteriorNpcMesh(sp.robe, sp.accent, sp.tool);
+          const nx = (sp.col - xMid) * 2.72, ny = sp.tier * 2.45 + 0.14;
+          m.position.set(nx + 0.42, ny, -0.35);
+          m.rotation.y = -0.35;
+          interiorGroup.add(m);
+          interiorNpcs.push({ name: sp.name, col: sp.col, tier: sp.tier, baseY: ny, mesh: m, done: false, onInteract: sp.fn });
+        });
+
+        // Articulated Multi-Part Armored Hero Avatar for Separated Interior
+        const runner = new THREE.Group();
+        const steelM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
+        const capeM = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.7 });
+        const visorM = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.36), steelM); torso.position.y = 0.45;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), steelM); head.position.y = 1.05;
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.08), visorM); visor.position.set(0.06, 1.05, 0.21);
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.66, 0.10), capeM); cape.position.set(-0.08, 0.42, -0.22); cape.rotation.x = 0.14;
+        const sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85 })); sword.position.set(0.36, 0.62, 0.18); sword.rotation.z = -0.35;
+        runner.add(torso, head, visor, cape, sword);
+        runner.position.set((0 - xMid) * 2.72, 0.16, 0.15);
+        interiorGroup.add(runner);
+        intRunnerMesh = runner;
       }
 
       function applyInteriorEnter(origin) {
@@ -2054,17 +2156,18 @@
         state.dungeonZoom = 0.08;
         state.intRoomCol = 0;
         state.intRoomTier = 0;
-        buildCrossSectionInterior();
+        buildCrossSectionInterior(origin);
         interiorGroup.visible = true;
         interiorGroup.scale.setScalar(0.18);
         document.body.classList.add("mode-interior");
         document.getElementById("tools-drawer").classList.remove("open");
+        document.getElementById("shop-modal").classList.remove("open");
         interiorLight.position.set(0, 6.5, 6.5);
-        controls.target.set(0, 2.6, 0);
-        camera.position.set(0, 5.4, 17.5);
+        controls.target.set(0, state.intTiers === 2 ? 1.8 : 2.6, 0);
+        camera.position.set(0, state.intTiers === 2 ? 3.8 : 5.4, state.intTiers === 2 ? 13.5 : 17.5);
         camera.fov = 44; camera.updateProjectionMatrix();
         updateInteriorHudStatus();
-        toast(`🏰 Oddelený Interiér hradu ${origin.id} · Lezenie [C] / Skok [J]`, "#2dd4bf");
+        toast(`🏰 Oddelený Interiér budovy ${origin.id} · NPC čakajú vnútri!`, "#2dd4bf");
       }
 
       function packInteriorBackToCastle() {
@@ -2242,6 +2345,11 @@
       });
       document.getElementById("btn-buy-eagle").addEventListener("click", () => {
         state.mana = Math.min(9, state.mana + 2); renderHud(); toast("🦅 +2 💎 pre Orlí Prelet", "#38bdf8");
+      });
+      document.getElementById("btn-enter-building").addEventListener("click", () => {
+        const origin = tileMap.get(state.heroPos) || tileMap.get("m3_s0");
+        document.getElementById("shop-modal").classList.remove("open");
+        toggleInteriorDungeon(origin, true);
       });
       document.getElementById("btn-reset-match").addEventListener("click", () => {
         state.turn = 1; state.steps = 0; state.heroHp = VITAL_MAX_HP; state.bossHp = VITAL_MAX_HP;
@@ -2440,14 +2548,21 @@
           state.dungeonTime += rawDt;
           state.dungeonZoom = Math.min(1.0, state.dungeonZoom + rawDt * 2.1);
           interiorGroup.scale.setScalar(0.18 + 0.82 * state.dungeonZoom);
+          const xMid = ((state.intCols || 6) - 1) * 0.5;
           if (intRunnerMesh) {
             if (state.intJumpArc > 0) state.intJumpArc = Math.max(0, state.intJumpArc - rawDt * 2.4);
-            const tx = (state.intRoomCol - 2.5) * 2.72;
-            const ty = state.intRoomTier * 2.45 + 0.84 + (state.intJumpArc > 0 ? Math.sin(state.intJumpArc * Math.PI) * 1.15 : 0);
+            const tx = (state.intRoomCol - xMid) * 2.72;
+            const ty = state.intRoomTier * 2.45 + 0.16 + (state.intJumpArc > 0 ? Math.sin(state.intJumpArc * Math.PI) * 1.15 : 0);
             intRunnerMesh.position.lerp(new THREE.Vector3(tx, ty, 0.15), Math.min(1.0, rawDt * 8.0));
           }
-          controls.target.lerp(new THREE.Vector3(0, 2.6, 0), rawDt * 5.0);
-          camera.position.lerp(new THREE.Vector3(0, 5.2, 17.5), rawDt * 4.5);
+          interiorNpcs.forEach((npc, ni) => {
+            if (!npc.mesh) return;
+            npc.mesh.position.y = npc.baseY + Math.sin(tNow * 2.4 + ni * 1.4) * 0.05;
+            if (!npc.done) npc.mesh.rotation.y = -0.35 + Math.sin(tNow * 1.1 + ni) * 0.18;
+          });
+          const tY = state.intTiers === 2 ? 1.8 : 2.6;
+          controls.target.lerp(new THREE.Vector3(0, tY, 0), rawDt * 5.0);
+          camera.position.lerp(new THREE.Vector3(0, tY + 2.4, state.intTiers === 2 ? 13.5 : 17.5), rawDt * 4.5);
           const badge = document.getElementById("engine-badge");
           badge.textContent = `🏰 ODDELENÝ INTERIÉR · ${state.dungeonTime.toFixed(1)}s`;
           const tEl = document.getElementById("int-timer-lbl");
