@@ -1,0 +1,2841 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>KRYSTAL ENGINE V2 — Tatry, Podolie & Dunaj Sovereign Arena</title>
+  <style>
+    :root {
+      --bg-panel: rgba(11, 15, 24, 0.90);
+      --border-panel: rgba(148, 163, 184, 0.24);
+      --cyan: #2dd4bf;
+      --sky: #38bdf8;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --lime: #a3e635;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #070b14; color: var(--text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; touch-action: none; user-select: none; }
+    #gl-canvas { display: block; width: 100%; height: 100%; }
+    .hud-layer { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 14px; z-index: 10; }
+    .panel { pointer-events: auto; background: var(--bg-panel); border: 1px solid var(--border-panel); border-radius: 12px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .unit-card { padding: 7px 11px; display: flex; align-items: center; gap: 10px; min-width: 220px; }
+    .hp-pips { display: flex; gap: 4px; margin-top: 3px; }
+    .pip { width: 11px; height: 8px; border-radius: 2px; background: #1e293b; border: 1px solid rgba(255,255,255,0.16); }
+    .pip.on-hero { background: var(--sky); box-shadow: 0 0 6px rgba(56,189,248,0.6); }
+    .pip.on-boss { background: var(--rose); box-shadow: 0 0 6px rgba(251,113,133,0.6); }
+    .center-pills { padding: 6px 11px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: ui-monospace, monospace; flex-wrap: wrap; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(56,189,248,0.14); color: var(--sky); border: 1px solid rgba(56,189,248,0.35); }
+    .badge.bt-active { background: rgba(45,212,191,0.28); color: #99f6e4; border-color: var(--cyan); box-shadow: 0 0 12px rgba(45,212,191,0.45); }
+    .bottom-dock { align-self: center; width: 100%; max-width: 1180px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .cards-tray { display: flex; gap: 6px; flex: 1.25; min-width: 320px; }
+    .card-btn { position: relative; flex: 1; text-align: left; cursor: pointer; padding: 6px 8px; border-radius: 9px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.28); color: var(--text); transition: border-color .15s, transform .12s; }
+    .card-btn:hover { border-color: var(--sky); transform: translateY(-2px); }
+    .card-btn.active { border-color: var(--cyan); background: rgba(13, 148, 136, 0.24); box-shadow: 0 0 12px rgba(45,212,191,0.28); }
+    .card-key { position: absolute; top: 4px; right: 6px; font-size: 9px; font-family: ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: var(--gold); border: 1px solid rgba(251,191,36,0.3); }
+    .card-tag { font-size: 8.5px; font-family: ui-monospace, monospace; color: var(--cyan); letter-spacing: .04em; text-transform: uppercase; }
+    .card-title { font-size: 11.5px; font-weight: 700; margin-top: 2px; }
+    .card-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    .actions-tray { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+    .act-btn { cursor: pointer; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.20); background: rgba(15,23,42,0.92); color: var(--text); font-size: 11px; font-weight: 600; transition: border-color .15s, background .15s; }
+    .act-btn:hover { border-color: var(--sky); }
+    .act-btn.armed { border-color: var(--lime); background: rgba(101, 163, 13, 0.28); color: #ecfccb; }
+    .act-btn.cyan-on { border-color: var(--cyan); background: rgba(13,148,136,0.32); color: #ccfbf1; }
+    .act-btn.gold { border-color: rgba(251,191,36,0.55); background: rgba(180,83,9,0.28); color: #fde68a; }
+    #toast-bar { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); pointer-events: none; padding: 6px 14px; border-radius: 999px; background: rgba(15, 23, 42, 0.94); border: 1px solid var(--sky); font-size: 12px; font-family: ui-monospace, monospace; opacity: 0; transition: opacity .25s; z-index: 25; }
+    #shop-modal, #craft-modal { position: fixed; right: 14px; top: 72px; width: 274px; padding: 11px; display: none; z-index: 26; }
+    #shop-modal.open, #craft-modal.open { display: block; }
+    #left-col { position: fixed; left: 14px; top: 70px; width: 230px; display: flex; flex-direction: column; gap: 6px; z-index: 12; pointer-events: auto; }
+    .side-box { padding: 7px 9px; font-size: 10px; font-family: ui-monospace, monospace; }
+    .threat-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 5px; border-radius: 6px; margin-top: 3px; cursor: pointer; background: rgba(15,23,42,0.65); border: 1px solid rgba(148,163,184,0.14); }
+    .threat-row:hover { border-color: var(--rose); }
+    .threat-row.aggro { border-color: rgba(251,113,133,0.55); background: rgba(127,29,29,0.35); }
+    .quest-item { padding: 4px 6px; border-radius: 6px; margin-top: 4px; background: rgba(15,23,42,0.7); border-left: 3px solid var(--sky); }
+    .quest-item.done { border-left-color: var(--lime); opacity: 0.72; }
+    .hint-pill { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+    #bubble-layer { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+    .thought-bubble { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; padding: 3px 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.90); border: 1px solid rgba(56,189,248,0.55); font-size: 10.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.45); transition: transform .15s, border-color .15s; }
+    .thought-bubble:hover { transform: translate(-50%, -108%) scale(1.06); border-color: var(--gold); }
+    .thought-bubble small { font-family: ui-monospace, monospace; color: var(--cyan); margin-left: 4px; font-size: 9px; }
+    #throwables-corner { position: fixed; right: 14px; top: 70px; width: 226px; padding: 7px 9px; z-index: 14; pointer-events: auto; transform-style: preserve-3d; transition: transform .25s; font-family: ui-monospace, monospace; font-size: 10px; }
+    .aim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 5px; }
+    .aim-btn, .throw-btn { cursor: pointer; padding: 3px 5px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.24); background: rgba(15,23,42,0.86); color: var(--text); font-size: 10px; text-align: left; }
+    .aim-btn.active { border-color: var(--rose); background: rgba(190,18,60,0.32); color: #ffe4e6; }
+    .throw-tray { display: flex; gap: 4px; margin-top: 6px; }
+    .throw-btn { flex: 1; text-align: center; border-color: rgba(251,191,36,0.38); }
+    .throw-btn:hover { border-color: var(--gold); }
+    #tools-drawer { position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%); max-width: 920px; width: calc(100% - 28px); padding: 8px 10px; display: none; z-index: 24; gap: 5px; flex-wrap: wrap; justify-content: center; }
+    #tools-drawer.open { display: flex; }
+    #interior-dock { display: none; align-self: center; width: 100%; max-width: 820px; padding: 9px 14px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-color: rgba(45,212,191,0.45); }
+    #interior-status-panel { display: none; position: fixed; left: 14px; top: 70px; width: 252px; padding: 9px 11px; z-index: 14; pointer-events: auto; font-family: ui-monospace, monospace; font-size: 10.5px; border-color: rgba(45,212,191,0.45); }
+    body.mode-interior #left-col,
+    body.mode-interior #throwables-corner,
+    body.mode-interior #bubble-layer,
+    body.mode-interior #overworld-dock,
+    body.mode-interior #tools-drawer,
+    body.mode-interior #shop-modal,
+    body.mode-interior #craft-modal { display: none !important; }
+    body.mode-interior #interior-dock { display: flex; }
+    body.mode-interior #interior-status-panel { display: block; }
+    #adrenaline-flash { position: fixed; inset: 0; pointer-events: none; z-index: 22; opacity: 0; transition: opacity .18s; background: radial-gradient(circle at center, transparent 48%, rgba(251,113,133,0.42) 86%, rgba(251,191,36,0.55) 100%); box-shadow: inset 0 0 90px rgba(251,113,133,0.75); }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <div id="adrenaline-flash"></div>
+  <div id="bubble-layer"></div>
+  <div id="toast-bar"></div>
+
+  <div id="throwables-corner" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;">
+      <span>🎯 Zameranie & Hody</span>
+      <span id="prob-readout" style="color:var(--lime);">P=78%</span>
+    </div>
+    <div class="aim-grid" id="aim-grid"></div>
+    <div class="throw-tray" id="throw-tray"></div>
+  </div>
+
+  <div id="left-col">
+    <div class="panel side-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--rose);font-weight:700;">
+        <span>⚔️ Hrozby (Aggro ≤4 bloky)</span>
+        <span id="surface-lbl" style="color:var(--gold);font-size:9.5px;">Kamenná cesta</span>
+      </div>
+      <div id="threat-list" style="margin-top:3px;"></div>
+    </div>
+
+    <div class="panel side-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:700;">
+        <span>📜 Posledný Kmeň: Questy</span>
+        <span id="sector-lbl" style="color:var(--lime);">Sektor 1/4</span>
+      </div>
+      <div id="brake-lbl" style="font-size:9.5px;color:var(--gold);margin-top:2px;">🔒 Brzda plôch: 63/63 hexov · Splň Q1!</div>
+      <div id="quest-list" style="margin-top:3px;"></div>
+      <div style="margin-top:6px;display:flex;justify-content:space-between;color:var(--gold);border-top:1px solid rgba(148,163,184,0.18);padding-top:4px;">
+        <span>🪙 Truhlice: <strong id="loot-lbl">0/6</strong></span>
+        <span>🪨<strong id="ore-lbl">1</strong> 🌿<strong id="herb-lbl">1</strong> ✨<strong id="relic-lbl">0</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="shop-title" style="font-size:13px;color:var(--gold);">🏪 Obchodná Stanica</strong>
+      <button id="btn-close-shop" class="act-btn" style="padding:2px 7px;font-size:11px;">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button class="act-btn" id="btn-buy-hp">💚 Liečivý Elixír (+1 HP, 💎1)</button>
+      <button class="act-btn" id="btn-buy-dmg">🔥 Kováčske Kalenie (+1 DMG, 💎2)</button>
+      <button class="act-btn" id="btn-buy-eagle">🦅 Elixír Orlieho Preletu (+2 💎, 0 cost)</button>
+      <button class="act-btn cyan-on" id="btn-enter-building">🚪 Vstúpiť do interiéru budovy</button>
+    </div>
+  </div>
+
+  <div id="craft-modal" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13px;color:var(--cyan);">🔨 Podtatranský Crafting</strong>
+      <button id="btn-close-craft" class="act-btn" style="padding:2px 7px;font-size:11px;">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <button class="act-btn" id="btn-craft-sword">⚔️ Tatranský Meč (+1 DMG · 1🪨+1✨)</button>
+      <button class="act-btn" id="btn-craft-elixir">🧪 Víli Elixír (+2 HP & +1💎 · 2🌿)</button>
+      <button class="act-btn" id="btn-craft-storm">⚡ Búrkový Zvitok (Blesk AoE · 1🪨+1🌿)</button>
+    </div>
+  </div>
+
+  <div id="dungeon-consent-modal" class="panel" style="position:fixed;left:50%;top:110px;transform:translateX(-50%);width:320px;padding:12px;display:none;z-index:28;">
+    <strong style="font-size:13px;color:var(--gold);">🏰 Prechod do Interiéru Hradu</strong>
+    <p style="font-size:11px;color:var(--muted);margin:6px 0;">Vonkajší bióm sa zatieni na minimapu a vygeneruje sa optimalizovaná parkour/lezecká dráha (Režim Assassin).</p>
+    <div style="display:flex;gap:6px;">
+      <button class="act-btn cyan-on" id="btn-consent-enter" style="flex:1;">✅ Vstúpiť (Prierez & Lezenie)</button>
+      <button class="act-btn" id="btn-consent-cancel">✕ Zrušiť</button>
+    </div>
+  </div>
+
+  <div class="hud-layer">
+    <div class="top-bar">
+      <div class="panel unit-card">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--sky);">🛡️ Rytier <span id="level-lbl" style="color:var(--gold);">Lv.1</span> <span id="hero-pos-lbl" style="font-family:monospace;font-size:10px;color:var(--muted);">m4_s0</span></div>
+          <div class="hp-pips" id="hero-pips"></div>
+          <div style="font-size:9.5px;color:var(--cyan);margin-top:2px;">🦅 <strong id="eagle-hp-lbl">3/3</strong> · 🔥Adr <strong id="adren-lbl">0</strong>% · 🛡️Sp <strong id="ally-lbl">0</strong></div>
+        </div>
+        <div style="margin-left:auto;text-align:right;font-family:monospace;font-size:11px;">
+          <div>💎 <strong id="mana-lbl" style="color:var(--gold);">4</strong> · XP <strong id="xp-lbl" style="color:var(--lime);">0</strong></div>
+          <div style="font-size:9.5px;color:var(--muted);">DMG +<span id="dmg-bonus-lbl">0</span> · Bloky <span id="reveal-lbl">9/61</span></div>
+        </div>
+      </div>
+
+      <div class="panel center-pills">
+        <span class="badge" id="engine-badge">THREE.JS + BLENDER 5.2 GLB · TATRY & DUNAJ</span>
+        <span>Ťah <strong id="turn-lbl">1</strong></span>
+        <span id="fps-lbl" style="color:var(--lime);">60 FPS</span>
+        <span id="dc-lbl" style="color:var(--muted);">Draw calls: --</span>
+        <a href="/api/showcase/webgl2_arena" style="color:var(--muted);text-decoration:none;font-size:10px;">↺ Klasik</a>
+      </div>
+
+      <div class="panel unit-card" style="justify-content:space-between;">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--rose);">💀 Kostlivý Boss <span id="boss-pos-lbl" style="font-family:monospace;font-size:10px;color:var(--muted);">m5_s0</span></div>
+          <div class="hp-pips" id="boss-pips"></div>
+        </div>
+        <button id="btn-reset-match" class="act-btn" style="padding:5px 8px;font-size:11px;">↻ Nový</button>
+      </div>
+    </div>
+
+    <div id="interior-status-panel" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:700;">
+        <span id="int-title-lbl">🏰 PRIEREZ BUDOVY · ODDELENÝ RENDER</span>
+        <span id="int-timer-lbl" style="color:var(--gold);">0.0s</span>
+      </div>
+      <div id="int-room-lbl" style="margin-top:5px;color:var(--text);">Poschodie 1/3 · Miestnosť 1/6</div>
+      <div id="int-climb-lbl" style="margin-top:3px;color:var(--lime);">🧗 Režim Lezenie (Assassin): ZAPNUTÝ</div>
+      <div id="int-npc-lbl" style="margin-top:5px;color:var(--gold);line-height:1.35;">👥 NPC v budove: —</div>
+      <div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(148,163,184,0.2);color:var(--muted);font-size:9.5px;">
+        Vonkajší bióm je zatienený & izolovaný · Vlajky = Checkpointy
+      </div>
+    </div>
+
+    <div id="tools-drawer" class="panel">
+      <button id="btn-recon" class="act-btn" title="[R] Orlí prieskum Tatier & Podolia v chunkoch">🔭 Prieskum [R]</button>
+      <button id="btn-craft" class="act-btn" title="[K] Podtatranský Crafting">🔨 Crafting [K]</button>
+      <button id="btn-scope" class="act-btn" title="[Z] Taktické skopy kamery">📷 Skóp [Z]</button>
+      <button id="btn-cam-reset" class="act-btn" title="[X] Zarovnať kameru na hrdinu">🧭 Zarovnať [X]</button>
+      <button id="btn-labyrinth" class="act-btn" title="[L] Prepínaj osnovy labyrintov">🧩 Labyrint [L]</button>
+      <button id="btn-autorun" class="act-btn" title="[G] Auto-beh na quest">🧭 Auto-Beh [G]</button>
+      <button id="btn-autocombat" class="act-btn" title="[T] Dota/LoL Auto-útoky">⚔️ Auto-Boj [T]</button>
+      <button id="btn-recruit" class="act-btn" title="[H] Verbovať aliančné vojsko (💎2)">🏳️ Verbovať [H]</button>
+      <button id="btn-retreat" class="act-btn" title="[Y] Taktický ústup">💨 Ústup [Y]</button>
+      <button id="btn-build" class="act-btn" title="[B] Prepínaj buildy hrdinu">🛡️ Build: Strážca</button>
+      <button id="btn-mode" class="act-btn" title="[M] Režim: Kampaň, Duel 1v1, Survival">🎭 Režim: Kampaň</button>
+      <button id="btn-weather" class="act-btn" title="[V] Počasie & Blesky">☀️ Jasno [V]</button>
+      <button id="btn-env-skin" class="act-btn" title="Prepínaj biómy">🌲 Tatry & Podolie</button>
+    </div>
+
+    <div id="overworld-dock" class="panel bottom-dock">
+      <div class="cards-tray" id="cards-tray"></div>
+      <div class="actions-tray">
+        <button id="btn-sharpen" class="act-btn" title="[F] Brúsiť čepeľ iskrami (+1 DMG)">🔥 Brúsiť [F]</button>
+        <button id="btn-bullet" class="act-btn" title="[Space] Bullet-Time spomalenie útočiacich NPC">⏱️ Spomaliť</button>
+        <button id="btn-mortar" class="act-btn" title="[Q] Balistický mortár">🎯 Mortár [Q]</button>
+        <button id="btn-eagle" class="act-btn" title="[E] Prelet orlom ponad hory a Dunaj">🦅 Prelet [E]</button>
+        <button id="btn-dungeon" class="act-btn cyan-on" title="[I] Samostatná scéna hradu: Prierez & Assassin lezenie">🏰 Interiér [I]</button>
+        <button id="btn-tools-toggle" class="act-btn" title="[O] Pokročilé nástroje kamery, počasia a biómov">⚙️ Svet [O]</button>
+        <button id="btn-end-turn" class="act-btn gold" title="[Enter] Ukončiť krokový ťah">Ukončiť Ťah ▸</button>
+      </div>
+      <div class="hint-pill" id="tap-hint" style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span>🦅 <strong>Zleteli orly z Tatry</strong> · <strong>WASD</strong> v smere kamery · <strong>[1-4]</strong> karty · <strong>[O]</strong> Svet & Nástroje · <strong>[I]</strong> Oddelený Interiér</span>
+        <span id="hover-readout">Cieľ: m5_s0</span>
+      </div>
+    </div>
+
+    <div id="interior-dock" class="panel">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="badge bt-active">🏰 INTERIÉROVÝ PARKOUR</span>
+        <button id="btn-int-climb" class="act-btn cyan-on" title="[C] Prepínaj Assassin lezecký režim">🧗 Lezenie [C]</button>
+        <button id="btn-int-jump" class="act-btn" title="[J / Space] Preskočiť oranžovú prekážku">🦘 Skok cez prekážku [J]</button>
+        <button id="btn-int-fwd" class="act-btn" title="[D / ArrowRight] Postup vpred chodbou">🏃 Vpred chodbou [D]</button>
+        <button id="btn-int-tier" class="act-btn" title="[W / ArrowUp] Vyšplhať na horné poschodie">⬆️ Vyššie poschodie [W]</button>
+      </div>
+      <button id="btn-int-exit" class="act-btn gold" title="[I] Zbaliť labyrint naspäť do budovy & návrat von">🗺️ Zbaliť do Hradu [I]</button>
+    </div>
+  </div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/vendor/OrbitControls.js"></script>
+  <script src="/static/vendor/GLTFLoader.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const VITAL_MAX_HP = 6;
+      const HEX_SPACING = 2.65;
+      const AGGRO_RADIUS_HEX = 4;
+      const SUB_OFF = [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+
+      // 61 Macro-Blocks (Radius-4 monumental continent = 427 unique hex tiles!)
+      const OLD_MACROS = [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]];
+      const MACROS = [...OLD_MACROS];
+      for (const ring of [2, 3, 4]) {
+        for (let mq = -ring; mq <= ring; mq++) {
+          for (let mr = -ring; mr <= ring; mr++) {
+            if (Math.max(absMax(mq), absMax(mr), absMax(mq + mr)) === ring) {
+              if (!MACROS.some(([a, b]) => a === mq && b === mr)) MACROS.push([mq, mr]);
+            }
+          }
+        }
+      }
+      function absMax(v) { return Math.abs(v); }
+
+      // Iconic Regions aligned to "Mor ho!": Tatry (North z<=-10), Podolia Steppes/Desert/Fairy Woods, Dunaj River (+2<=z<=+7), Frontier Za Pomedzím (z>=+8)
+      const CITY_ROAD_IDS = new Set([
+        "m6_s0","m6_s1","m4_s4","m4_s0","m4_s2","m1_s4","m1_s0","m4_s1","m3_s1",
+        "m10_s1","m10_s2","m11_s0","m11_s2","m12_s1","m12_s2","m14_s1","m14_s2",
+        "m5_s3","m16_s1","m17_s0","m17_s2","m18_s0","m20_s1","m32_s1","m15_s1","m9_s0"
+      ]);
+      const MOUNTAIN_IDS = new Set([
+        "m0_s1","m0_s2","m1_s2","m1_s3","m13_s3","m25_s2","m27_s1","m27_s2","m29_s2","m31_s3","m33_s2"
+      ]);
+      const FOOTHILL_M_IDXS = new Set([13, 15, 25, 27, 29, 31]); // Iconic Tatra Foothills yielding Crafting Ore!
+      const DESERT_M_IDXS = new Set([8, 18, 32, 35, 36]);         // Warm Sand Dunes Sector
+      const FAIRY_M_IDXS = new Set([2, 23, 26, 34]);              // Magic Woods full of Fairies & Mages
+      const EXTRA_FOREST_IDS = new Set([
+        "m0_s3","m0_s4","m0_s5","m0_s6","m1_s1","m1_s6","m6_s3","m6_s4","m6_s5","m6_s6",
+        "m7_s4","m7_s5","m19_s1","m19_s2","m22_s1","m22_s3","m26_s1","m28_s1"
+      ]);
+      const CASTLE_KEEPS = ["m3_s0","m14_s0","m20_s0","m32_s0"];
+      const CASTLE_IDS = new Set(["m3_s0","m3_s2","m3_s3","m3_s4","m7_s0","m7_s1","m7_s2","m7_s3", ...CASTLE_KEEPS]);
+      const APOTHECARY_IDS = new Set(["m4_s1","m14_s3","m21_s1"]);
+      const SMITHY_IDS = new Set(["m6_s2","m11_s1","m24_s1"]);
+      const SHOP_IDS = new Set([...APOTHECARY_IDS, ...SMITHY_IDS]);
+      const LABYRINTH_BLUEPRINTS = [
+        { id: "TATRA_PASS", label: "🧩 Labyrint: Tatry [L]", mode: 0 },
+        { id: "DUNAJ_FORT", label: "🧩 Labyrint: Dunaj [L]", mode: 1 },
+        { id: "CROWN_RING", label: "🧩 Labyrint: Kruh [L]", mode: 2 },
+      ];
+      const VALLEY_POOL_IDS = new Set(["m0_s0","m1_s5","m9_s2","m9_s4","m15_s4","m17_s4","m19_s4","m24_s2","m28_s3"]);
+      const CHEST_TILES = ["m15_s0","m10_s3","m13_s0","m24_s0","m30_s0","m33_s0"];
+      const RELIC_TILES = ["m2_s0","m12_s0","m22_s0","m28_s0","m31_s0"];
+
+      // 4 Progressive Chunks/Sectors unlocked via Last Tribe Quests
+      function getMacroSector(mIdx) {
+        if (mIdx <= 8) return 1;
+        if (mIdx <= 18) return 2;
+        if (mIdx <= 36) return 3;
+        return 4;
+      }
+
+      const ENV_SKINS = [
+        { id: "ROYAL_HIGHLANDS", label: "🌲 Tatry & Podolie", slate: 0x1e2938, road: 0x454e60, shop: 0x574838, steppe: 0x3b5932, desert: 0xc2934b, fairy: 0x174d3d, valley: 0x153e52, castle: 0x323b4e, mtn: 0x31394a, lab: 0x291a22, ocean: 0x0c4a6e, oceanEmissive: 0x000000, canopyTint: 0x2f7d42, peakRock: 0x2f3747, peakCap: 0xe6f2ff, extraDense: false },
+        { id: "DESERT_STEPPE", label: "🏜️ Púšť & Stepi", slate: 0x785b37, road: 0x8f744c, shop: 0x6b472b, steppe: 0x7f7932, desert: 0xd9a85b, fairy: 0x2f5e3b, valley: 0x1c545b, castle: 0x6b5642, mtn: 0x543c2c, lab: 0x42261c, ocean: 0x0e5e6f, oceanEmissive: 0x02171b, canopyTint: 0x6f8034, peakRock: 0x664833, peakCap: 0xfef3c7, extraDense: false },
+        { id: "FAIRY_MAGE_WOODS", label: "🧚 Lesy Víl & Mágov", slate: 0x182b2e, road: 0x334b52, shop: 0x3b334f, steppe: 0x1e4d3a, desert: 0x6e6844, fairy: 0x1b6352, valley: 0x13384a, castle: 0x29334f, mtn: 0x232d42, lab: 0x2b1e40, ocean: 0x0e3b5c, oceanEmissive: 0x0a1c38, canopyTint: 0x2dd4bf, peakRock: 0x2b3650, peakCap: 0xe9d5ff, extraDense: true },
+        { id: "AOKIGAHARA_DENSE_WOODS", label: "🌿 Aokigahara Lesy", slate: 0x18261f, road: 0x35423d, shop: 0x3d382c, steppe: 0x1c4223, desert: 0x8c7243, fairy: 0x154d2b, valley: 0x12383a, castle: 0x24332b, mtn: 0x202b27, lab: 0x1f2820, ocean: 0x0f3b3a, oceanEmissive: 0x041614, canopyTint: 0x1e6b34, peakRock: 0x24302b, peakCap: 0xcfe8dc, extraDense: true },
+        { id: "GLACIER_FROST_FJORD", label: "❄️ Ľadový Fjord", slate: 0x243a4f, road: 0x566c82, shop: 0x4a5568, steppe: 0x2c5263, desert: 0x94a3b8, fairy: 0x1e5c6b, valley: 0x104463, castle: 0x384d64, mtn: 0x465b73, lab: 0x273549, ocean: 0x0e4f6e, oceanEmissive: 0x041d2e, canopyTint: 0x67b8d6, peakRock: 0x3b4f66, peakCap: 0xf8fafc, extraDense: true },
+        { id: "VOLCANIC_EMBER_CALDERA", label: "🌋 Sopečná Výheň", slate: 0x19131a, road: 0x4e251a, shop: 0x462d26, steppe: 0x3d2219, desert: 0x6e2d1a, fairy: 0x451a24, valley: 0x3d1414, castle: 0x2c1b22, mtn: 0x24171a, lab: 0x3a1414, ocean: 0x5c190a, oceanEmissive: 0x380a02, canopyTint: 0x8c3b20, peakRock: 0x1f1416, peakCap: 0xf97316, extraDense: false },
+      ];
+
+      const WEATHER_PRESETS = [
+        { id: "CLEAR", label: "☀️ Jasno [V]", fogDens: 0.0068, sunMult: 1.0, rain: false, storm: false },
+        { id: "MIST",  label: "🌫️ Tatranská Hmla [V]", fogDens: 0.0175, sunMult: 0.68, rain: false, storm: false },
+        { id: "RAIN",  label: "🌧️ Lejak nad Dunajom [V]", fogDens: 0.0135, sunMult: 0.55, rain: true, storm: false },
+        { id: "STORM", label: "⛈️ Búrka & Blesky [V]", fogDens: 0.0165, sunMult: 0.35, rain: true, storm: true },
+      ];
+
+      const CAMERA_SCOPES = [
+        { id: "WIDE",   label: "📷 Skóp: Široký [Z]",        fov: 45, height: 30, dist: 38, xOff: 4,  targetEnemy: false },
+        { id: "EAGLE",  label: "🦅 Skóp: Orlí Horizont [Z]", fov: 56, height: 42, dist: 50, xOff: 6,  targetEnemy: false },
+        { id: "RIGHT",  label: "👁️ Skóp: Pravé Krídlo [Z]",  fov: 42, height: 22, dist: 16, xOff: 32, targetEnemy: false },
+        { id: "SNIPER", label: "🎯 Skóp: Ostreľovací [Z]",   fov: 25, height: 18, dist: 24, xOff: 4,  targetEnemy: true },
+        { id: "DUEL",   label: "⚔️ Skóp: Súbojový [Z]",      fov: 33, height: 15, dist: 20, xOff: 5,  targetEnemy: false },
+      ];
+
+      const CARDS = [
+        { id: "cryo_spear", key: "1", cat: "ÚTOK", name: "Kryo Kopija", desc: "Dosah 4 · 2 DMG + Spomalí", dmg: 2, range: 4, aoe: 0 },
+        { id: "ice_meteor", key: "2", cat: "PLOŠNÝ", name: "Ľadový Meteor", desc: "Dosah 5 · 3 DMG + vlna", dmg: 3, range: 5, aoe: 1 },
+        { id: "prism_guard", key: "3", cat: "OBRANA", name: "Prizma Štít", desc: "+2 HP (max 6) & Blok", dmg: 0, heal: 2, range: 2, aoe: 0 },
+        { id: "whirlwind", key: "4", cat: "VÍRIVÝ", name: "Vírivý Sek", desc: "Dosah 2 · 2 DMG všetkým okolo", dmg: 2, range: 2, aoe: 2 },
+      ];
+
+      // Predefined Engine Render Regions + 6 VATS Aim Zones + Throwables + Builds + Duel Modes
+      const BODY_ZONES = [
+        { id: "head", label: "Hlava", baseProb: 0.62, bonusDmg: 1, debuff: "💫 Omráčený" },
+        { id: "r_arm", label: "Pravé rameno", baseProb: 0.78, bonusDmg: 0, debuff: "🗡️ Zbraň oslabená" },
+        { id: "l_arm", label: "Ľavé rameno", baseProb: 0.80, bonusDmg: 0, debuff: "🛡️ Kryt prelomený" },
+        { id: "l_leg", label: "Ľavá noha", baseProb: 0.84, bonusDmg: 0, debuff: "❄️ Spomalený" },
+        { id: "r_leg", label: "Pravá noha", baseProb: 0.84, bonusDmg: 0, debuff: "❄️ Znehybnený" },
+        { id: "knee", label: "Koleno", baseProb: 0.72, bonusDmg: 1, debuff: "🦵 Kľakol!" },
+      ];
+      const THROWABLES = [
+        { id: "spear", label: "❄️ Kopija", col: 0x38bdf8, dmg: 2, shape: "spear" },
+        { id: "axe",   label: "🪓 Sekera", col: 0xfbbf24, dmg: 2, shape: "axe" },
+        { id: "cube",  label: "🔥 Kocka",  col: 0xfb7185, dmg: 3, shape: "cube" },
+      ];
+      const HERO_BUILDS = [
+        { id: "GUARD",  label: "🛡️ Build: Strážca", bonusDmg: 0, armor: 1, cdMult: 1.0 },
+        { id: "ZERK",   label: "⚔️ Build: Berserker", bonusDmg: 1, armor: 0, cdMult: 0.75 },
+        { id: "ARCHON", label: "🔮 Build: Čarodej", bonusDmg: 0, armor: 0, cdMult: 0.65, bonusMana: 2 },
+      ];
+      const DUEL_MODES = [
+        { id: "CAMPAIGN", label: "🎭 Režim: Kampaň", aggro: 4 },
+        { id: "DUEL_1V1", label: "⚔️ Režim: Duel 1v1", aggro: 8 },
+        { id: "SURVIVAL", label: "⏱️ Režim: Survival", aggro: 6 },
+      ];
+      const PREDEFINED_REGIONS = {
+        1: { id: "REGION_TATRY_DUNAJ", hexCap: 63,  drawBudget: 125, particleCap: 42, target: "Q1_ARCH01" },
+        2: { id: "REGION_VALLEY_DUNES", hexCap: 133, drawBudget: 135, particleCap: 46, target: "Q2_ARCH03" },
+        3: { id: "REGION_FAIRY_PEAKS", hexCap: 259, drawBudget: 145, particleCap: 50, target: "Q3_ARCH04" },
+        4: { id: "REGION_PODOLIA_FULL", hexCap: 427, drawBudget: 160, particleCap: 56, target: "VICTORY_MOR_HO" },
+      };
+      const eventBuffer = [];
+      const MAX_EVENT_BUFFER = 8;
+      function pushBufferedEvent(type, payload = {}) {
+        if (eventBuffer.length >= MAX_EVENT_BUFFER) eventBuffer.shift();
+        eventBuffer.push({ type, payload, ts: performance.now() });
+      }
+      function runResourceMicroservices() {
+        const reg = PREDEFINED_REGIONS[state.unlockedSector] || PREDEFINED_REGIONS[1];
+        const curDc = renderer.info.render.calls || 0;
+        if (curDc > reg.drawBudget && extraForestBatches.length) {
+          extraForestBatches.forEach((b) => { b.inst.visible = false; });
+        }
+        let processed = 0;
+        while (eventBuffer.length > 0 && processed < 2) {
+          if (activeSparks.length + activeShockwaves.length >= reg.particleCap) break;
+          const ev = eventBuffer.shift();
+          if (ev.type === "BRAZIER_SPARK" && units.hero) spawnWhetSparks(units.hero, 0xfbbf24, 5);
+          else if (ev.type === "LIGHTNING_STORM" && WEATHER_PRESETS[state.weatherIdx].storm) triggerLightningStrike();
+          processed++;
+        }
+      }
+
+      // Authentic Last Tribe Ported Quest Chain unlocking Frontier Map Sectors
+      const QUESTS = [
+        { id: "Q1_ARCH01", title: "1. Krok & Mortár (ARCH-01)", desc: "Prejdi 3 bloky alebo zasiahni Mortárom [Q]", done: false, unlocksSector: 2 },
+        { id: "Q2_ARCH03", title: "2. Orol Tatier & Ostrie (ARCH-03)", desc: "Prieskum [R], Nabrús čepeľ [F] & zober poklad", done: false, unlocksSector: 3 },
+        { id: "Q3_ARCH04", title: "3. Cez Dunaj za Pomedzie (Mor ho!)", desc: "Pokor Kostlivého Bossa alebo preleť za Dunaj", done: false, unlocksSector: 4 },
+      ];
+
+      const state = {
+        turn: 1,
+        steps: 0,
+        mortarShots: 0,
+        usedSharpen: false,
+        usedRecon: false,
+        unlockedSector: 1,
+        heroHp: VITAL_MAX_HP,
+        bossHp: VITAL_MAX_HP,
+        eagleHp: 3,
+        eagleMaxHp: 3,
+        xp: 0,
+        level: 1,
+        scorePoints: 0,
+        lastInputAt: performance.now(),
+        autopilotActive: false,
+        alliesRecruited: 0,
+        explorePeace: true,
+        mana: 4,
+        focus: 100,
+        dmgBonus: 0,
+        autoRun: false,
+        autoCombat: false,
+        autoAtkTimer: 0,
+        aimZoneIdx: 0,
+        buildIdx: 0,
+        modeIdx: 0,
+        lairSpawned: false,
+        cardCooldowns: [0, 0, 0, 0],
+        npcMoveStagger: 0,
+        jumpArc: 0,
+        ore: 1,
+        herbs: 1,
+        relics: 0,
+        chestsLooted: 0,
+        sharpenCooldown: 0,
+        shieldActive: false,
+        heroPos: "m4_s0",
+        selectedCard: 0,
+        selectedEnemyId: "boss",
+        mortarArmed: false,
+        weatherIdx: 0,
+        scopeIdx: 0,
+        labIdx: 0,
+        inDungeon: false,
+        dungeonPacking: false,
+        climbingMode: false,
+        pendingDungeonOrigin: null,
+        dungeonZoom: 0,
+        dungeonTime: 0,
+        dungeonOrigin: null,
+        atmosIdx: 1,
+        envSkinIdx: 0,
+        followHero: true,
+        bulletTime: 0,
+        lightningTimer: 1.5,
+        lightningFlash: 0,
+        heroQueue: [],
+        heroStepAnim: null,
+        eagleFlight: null,
+        eagleReconSweep: 0,
+        hoveredHex: null,
+        revealedMacros: new Set([0,1,2,3,4,5,6,7,8]),
+        openedChests: new Set(),
+        takenRelics: new Set(),
+        harvestedFoothills: new Set(),
+      };
+
+      const canvas = document.getElementById("gl-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      const scene = new THREE.Scene();
+      const ATMOS_PRESETS = [
+        { name: "🌅 Úsvit", bg: 0x1b1526, sunPos: [32, 16, 22], sunCol: 0xffb38a, sunInt: 1.9, hemiSky: 0x9b8ec4, hemiGnd: 0x1e2030, waterY: -0.28 },
+        { name: "☀️ Deň",   bg: 0x0f1d2e, sunPos: [26, 40, 18], sunCol: 0xfff5e4, sunInt: 2.3, hemiSky: 0x8cc8ff, hemiGnd: 0x1b2738, waterY: -0.34 },
+        { name: "🌇 Podvečer", bg: 0x1c1118, sunPos: [-32, 14, -20], sunCol: 0xff854d, sunInt: 2.0, hemiSky: 0xc06c84, hemiGnd: 0x191520, waterY: -0.22 },
+        { name: "🌙 Noc",   bg: 0x060a14, sunPos: [-20, 28, -24], sunCol: 0x7aa2f7, sunInt: 1.35, hemiSky: 0x3b4d78, hemiGnd: 0x080c16, waterY: -0.18 },
+      ];
+      scene.background = new THREE.Color(ATMOS_PRESETS[1].bg);
+      scene.fog = new THREE.FogExp2(ATMOS_PRESETS[1].bg, WEATHER_PRESETS[0].fogDens);
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 280);
+      camera.position.set(5, 30, 38);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.12;
+      controls.rotateSpeed = 0.58;
+      controls.zoomSpeed = 0.78;
+      controls.enablePan = true;
+      controls.panSpeed = 0.65;
+      controls.screenSpacePanning = false;
+      controls.minPolarAngle = 0.36;
+      controls.maxPolarAngle = Math.PI * 0.41;
+      controls.minDistance = 12;
+      controls.maxDistance = 92;
+      controls.target.set(0, 0.5, 1.0);
+
+      function resetCameraOrientation() {
+        const ht = tileMap.get(state.heroPos);
+        const cx = ht ? ht.x : 0;
+        const cz = ht ? ht.z : 1.0;
+        const sc = CAMERA_SCOPES[state.scopeIdx] || CAMERA_SCOPES[0];
+        controls.target.set(cx, (ht ? ht.elev : 0.2) + 0.4, cz);
+        camera.position.set(cx + sc.xOff, sc.height, cz + sc.dist);
+        camera.fov = sc.fov;
+        camera.updateProjectionMatrix();
+        controls.update();
+        toast("🧭 Kamera pohodlne zarovnaná — WASD sleduje smer tvojho pohľadu!", "#38bdf8");
+      }
+
+      const hemiLight = new THREE.HemisphereLight(0x8cc8ff, 0x1b2738, 0.90);
+      scene.add(hemiLight);
+      const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.25);
+      sunLight.position.set(26, 40, 18);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.near = 4;
+      sunLight.shadow.camera.far = 120;
+      const d = 40;
+      sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      const lightningLight = new THREE.PointLight(0xdbeafe, 0, 120);
+      lightningLight.position.set(0, 24, -8);
+      scene.add(lightningLight);
+
+      // Broad Dunaj Waterway + Valley Water Pools Plane
+      const waterGeo = new THREE.PlaneGeometry(280, 280, 8, 8);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x0c4a6e, roughness: 0.14, metalness: 0.48, transparent: true, opacity: 0.80
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.y = -0.34;
+      waterMesh.receiveShadow = true;
+      scene.add(waterMesh);
+
+      function axialToWorld(q, r) {
+        return { x: HEX_SPACING * 1.5 * q * 0.62, z: HEX_SPACING * Math.sqrt(3) * (r + q / 2) * 0.62 };
+      }
+
+      const tiles = [];
+      const tileMap = new Map();
+      const qrMap = new Map();
+      MACROS.forEach(([mq, mr], mIdx) => {
+        const cq = mq * 3 + mr * 2, cr = -2 * mq + mr * 1;
+        SUB_OFF.forEach(([sq, sr], sIdx) => {
+          const id = `m${mIdx}_s${sIdx}`;
+          const q = cq + sq, r = cr + sr;
+          const pos = axialToWorld(q, r);
+          const sector = getMacroSector(mIdx);
+          const isRoad = CITY_ROAD_IDS.has(id);
+          const isMtn = MOUNTAIN_IDS.has(id);
+          const isCastle = CASTLE_IDS.has(id);
+          const isShop = SHOP_IDS.has(id);
+          const isFairyWoods = FAIRY_M_IDXS.has(mIdx) && sIdx !== 0;
+          const isDesert = DESERT_M_IDXS.has(mIdx) && !isRoad && !isMtn && !isCastle;
+          const isFoothill = FOOTHILL_M_IDXS.has(mIdx) && !isMtn && !isRoad;
+          const isLab = mIdx === 5;
+          // Organic Meandering Dunaj & Archipelago Fjord Rules (breaks stiff concentric cluster symmetry)
+          const orgNoise = Math.sin(q * 0.63 + r * 0.41) + Math.cos(q * 0.27 - r * 0.59);
+          const dunajCenter = 4.6 + Math.sin(pos.x * 0.095) * 2.3 + Math.cos(pos.x * 0.042) * 1.1;
+          const dunajHalfW = 1.65 + 0.45 * Math.sin(pos.x * 0.13);
+          const isImportantNode = isRoad || isCastle || isShop || isMtn || id === "m4_s0" || CHEST_TILES.includes(id) || RELIC_TILES.includes(id);
+          const isDunajWater = !isImportantNode && (Math.abs(pos.z - dunajCenter) <= dunajHalfW);
+          const isOuterCove = sector >= 3 && !isImportantNode && !isFairyWoods && (Math.sin(q * 1.13 + r * 0.87) > 0.72);
+          const isValleyPool = VALLEY_POOL_IDS.has(id) || isDunajWater || isOuterCove;
+
+          let surfaceType = "STEPPE_GRASS";
+          let surfaceLabel = "Podolská Stepi";
+          let elev = (pos.z < -8) ? (0.38 + Math.max(0, orgNoise) * 0.16) : (0.04 + (orgNoise + 2.0) * 0.045);
+          if (isRoad) { elev = Math.abs(pos.z - dunajCenter) <= dunajHalfW ? 0.16 : 0.14; surfaceType = "STONE_ROAD"; surfaceLabel = "Kamenný Most / Cesta"; }
+          else if (isShop) { elev = 0.24; surfaceType = "STONE_ROAD"; surfaceLabel = "Obchodná Dlažba"; }
+          else if (isValleyPool) { elev = isDunajWater ? -0.44 : -0.36; surfaceType = "WET_MUD_VALLEY"; surfaceLabel = isDunajWater ? "Šíry Dunaj (Brod)" : "Údolie s Mlákami"; }
+          else if (isFairyWoods) { elev = 0.26 + Math.max(0, orgNoise) * 0.08; surfaceType = "MAGIC_FAIRY_WOODS"; surfaceLabel = "Les Víl & Mágov"; }
+          else if (isDesert) { elev = 0.16 + Math.abs(Math.sin(q * 0.7 + r * 0.5)) * 0.18; surfaceType = "SAND_DUNES"; surfaceLabel = "Púštne Duny"; }
+          else if (isMtn) { elev = pos.z < -8 ? 1.32 : 0.96; surfaceType = "ALPINE_GRANITE"; surfaceLabel = "Tatranský Masív"; }
+          else if (CASTLE_KEEPS.includes(id)) { elev = 1.68; surfaceType = "ALPINE_GRANITE"; surfaceLabel = "Hrad na Vysokom Brale"; }
+          else if (isCastle) { elev = 0.76; surfaceType = "STONE_ROAD"; surfaceLabel = "Hradné Bralo & Bašta"; }
+          else if (isFoothill) { elev = 0.52 + Math.abs(orgNoise) * 0.14; surfaceType = "ALPINE_GRANITE"; surfaceLabel = "Tatranské Úpätie (Ore)"; }
+
+          let hexScale = 1.48;
+          if (id === "m4_s0" || id === "m5_s0" || CASTLE_KEEPS.includes(id)) hexScale = 1.68;
+          else if (isRoad || isShop || isCastle) hexScale = 1.58;
+          else if (isValleyPool) hexScale = 1.38; // wider water gaps around valleys & Dunaj!
+
+          const passable = !isMtn && !CASTLE_KEEPS.includes(id);
+          const t = {
+            id, mIdx, sIdx, q, r, x: pos.x, z: pos.z, sector,
+            elev, hexScale, surfaceType, surfaceLabel,
+            isRoad, isMtn, isCastle, isShop, isFairyWoods, isDesert, isFoothill, isValleyPool, isDunajWater, isLab, passable
+          };
+          tiles.push(t);
+          tileMap.set(id, t);
+          qrMap.set(`${q},${r}`, t);
+        });
+      });
+
+      // Enforce Elevated Rock-Crag Padding & Object-Fitted Hex Plinths with Guaranteed Winding Corridors
+      CASTLE_KEEPS.forEach((kid) => {
+        const kt = tileMap.get(kid);
+        if (!kt) return;
+        kt.hexScale = 1.72;
+        for (const [dq, dr] of [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]) {
+          const nb = qrMap.get(`${kt.q + dq},${kt.r + dr}`);
+          if (nb && !nb.isMtn) {
+            nb.elev = Math.max(nb.elev, 0.72);
+            nb.hexScale = Math.max(nb.hexScale, 1.62);
+            nb.isDunajWater = false;
+            nb.isValleyPool = false;
+            nb.passable = true;
+          }
+        }
+      });
+      [...MOUNTAIN_IDS].forEach((mid) => {
+        const mt = tileMap.get(mid);
+        if (!mt) return;
+        mt.hexScale = 1.76; // Hex plinth matched to monumental Tatry massif base footprint!
+        let openCount = 0;
+        const nbs = [];
+        for (const [dq, dr] of [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]) {
+          const nb = qrMap.get(`${mt.q + dq},${mt.r + dr}`);
+          if (nb) { nbs.push(nb); if (nb.passable) openCount++; }
+        }
+        // Guarantee at least 2 passable winding exits around every peak so Hero can always maneuver out!
+        for (const nb of nbs) {
+          if (openCount >= 2) break;
+          if (!nb.isMtn && !CASTLE_KEEPS.includes(nb.id)) {
+            nb.passable = true;
+            nb.hexScale = Math.max(nb.hexScale, 1.54);
+            openCount++;
+          }
+        }
+      });
+      [...SHOP_IDS, ...CHEST_TILES, ...RELIC_TILES].forEach((aid) => {
+        const at = tileMap.get(aid);
+        if (at) at.hexScale = Math.max(at.hexScale, 1.60);
+      });
+
+      function hexHops(a, b) {
+        return Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs((-a.q - a.r) - (-b.q - b.r)));
+      }
+
+      const HEX_DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+      function findHexPath(startId, goalId, maxLen = 14) {
+        if (startId === goalId) return [];
+        const goal = tileMap.get(goalId);
+        if (!goal || !goal.passable) return [];
+        const q = [startId];
+        const prev = new Map([[startId, null]]);
+        while (q.length > 0) {
+          const curId = q.shift();
+          if (curId === goalId) break;
+          const cur = tileMap.get(curId);
+          for (const [dq, dr] of HEX_DIRS) {
+            const nxt = qrMap.get(`${cur.q + dq},${cur.r + dr}`);
+            if (!nxt || !nxt.passable || prev.has(nxt.id)) continue;
+            if (nxt.sector > state.unlockedSector) continue;
+            prev.set(nxt.id, curId);
+            q.push(nxt.id);
+          }
+        }
+        if (!prev.has(goalId)) return [];
+        const rev = [];
+        let c = goalId;
+        while (c && c !== startId) { rev.push(c); c = prev.get(c); }
+        rev.reverse();
+        return rev.slice(0, maxLen);
+      }
+
+      const pickMeshes = [];
+      const pickGeo = new THREE.CylinderGeometry(1.42, 1.42, 0.35, 6);
+      const pickMat = new THREE.MeshBasicMaterial({ visible: false });
+      tiles.forEach((t, idx) => {
+        const pm = new THREE.Mesh(pickGeo, pickMat);
+        pm.position.set(t.x, t.elev + 0.12, t.z);
+        pm.scale.set(t.hexScale / 1.48, 1, t.hexScale / 1.48);
+        pm.userData.tileIdx = idx;
+        pm.userData.tile = t;
+        scene.add(pm);
+        pickMeshes.push(pm);
+      });
+
+      const hoverRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.18, 1.34, 6),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      hoverRing.rotation.x = -Math.PI / 2;
+      scene.add(hoverRing);
+
+      const heroBaseRing = new THREE.Mesh(
+        new THREE.RingGeometry(1.14, 1.32, 32),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+      );
+      heroBaseRing.rotation.x = -Math.PI / 2;
+      scene.add(heroBaseRing);
+
+      let arcLine = null;
+      function updateAimArc(fromTile, toTile, armed) {
+        if (arcLine) { scene.remove(arcLine); arcLine.geometry.dispose(); }
+        if (!fromTile || !toTile || fromTile.id === toTile.id) { arcLine = null; return; }
+        const hApex = armed ? 6.4 : 3.2;
+        const curve = new THREE.CubicBezierCurve3(
+          new THREE.Vector3(fromTile.x, fromTile.elev + 1.4, fromTile.z),
+          new THREE.Vector3(fromTile.x + (toTile.x - fromTile.x) * 0.33, Math.max(fromTile.elev, toTile.elev) + hApex, fromTile.z + (toTile.z - fromTile.z) * 0.33),
+          new THREE.Vector3(fromTile.x + (toTile.x - fromTile.x) * 0.67, Math.max(fromTile.elev, toTile.elev) + hApex, fromTile.z + (toTile.z - fromTile.z) * 0.67),
+          new THREE.Vector3(toTile.x, toTile.elev + 0.65, toTile.z)
+        );
+        const geo = new THREE.TubeGeometry(curve, 22, armed ? 0.08 : 0.055, 8, false);
+        const mat = new THREE.MeshBasicMaterial({ color: armed ? 0xa3e635 : 0xc084fc, transparent: true, opacity: 0.85 });
+        arcLine = new THREE.Mesh(geo, mat);
+        scene.add(arcLine);
+      }
+
+      const mixers = [];
+      const activeProjectiles = [];
+      const activeOrbs = [];
+      const activeShockwaves = [];
+      const activeSparks = [];
+      const sparkGeo = new THREE.BoxGeometry(0.09, 0.09, 0.22);
+      const gltfLoader = new THREE.GLTFLoader();
+      const units = { hero: null, allyMage: null, forestMage: null, eagle: null, enemies: [] };
+
+      // 3D Lightning Bolt Line during Storms
+      const boltGeo = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 7 }, () => new THREE.Vector3()));
+      const boltLine = new THREE.Line(boltGeo, new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0 }));
+      scene.add(boltLine);
+
+      function triggerLightningStrike(targetPos = null) {
+        const dst = targetPos || new THREE.Vector3((Math.random() - 0.5) * 26, 1.5, -14 + Math.random() * 14);
+        const pts = [];
+        for (let i = 0; i <= 6; i++) {
+          const u = i / 6;
+          pts.push(new THREE.Vector3(
+            dst.x + (i === 0 || i === 6 ? 0 : (Math.random() - 0.5) * 2.2),
+            24 * (1 - u) + dst.y * u,
+            dst.z + (i === 0 || i === 6 ? 0 : (Math.random() - 0.5) * 2.2)
+          ));
+        }
+        boltLine.geometry.setFromPoints(pts);
+        boltLine.material.opacity = 1.0;
+        lightningLight.position.set(dst.x, 18, dst.z);
+        state.lightningFlash = 1.0;
+        spawnShockwave(dst.x, dst.y, dst.z, 0xe0f2fe, 4.5);
+      }
+
+      // Instanced Rain Streaks (1 draw call!)
+      const RAIN_COUNT = 160;
+      const rainGeo = new THREE.BoxGeometry(0.04, 1.35, 0.04);
+      const rainMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.48 });
+      const rainInst = new THREE.InstancedMesh(rainGeo, rainMat, RAIN_COUNT);
+      rainInst.visible = false;
+      const rainDrops = Array.from({ length: RAIN_COUNT }, () => ({
+        x: (Math.random() - 0.5) * 65,
+        y: Math.random() * 24,
+        z: (Math.random() - 0.5) * 65,
+        spd: 18 + Math.random() * 10
+      }));
+      scene.add(rainInst);
+
+      const glbPromiseCache = new Map();
+      function loadGlb(relPath) {
+        if (glbPromiseCache.has(relPath)) return glbPromiseCache.get(relPath);
+        const p = new Promise((resolve) => {
+          gltfLoader.load(`/api/showcase/glb_asset?name=${encodeURIComponent(relPath)}`, resolve, undefined, () => resolve(null));
+        });
+        glbPromiseCache.set(relPath, p);
+        return p;
+      }
+
+      function enableShadowsAndPbr(root) {
+        root.traverse((obj) => {
+          if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        });
+      }
+
+      function buildInstancedBatch(gltf, placements, opts = {}) {
+        if (!gltf || !placements.length) return [];
+        gltf.scene.updateMatrixWorld(true);
+        const meshParts = [];
+        gltf.scene.traverse((obj) => { if (obj.isMesh && obj.geometry) meshParts.push(obj); });
+        const created = [];
+        const pMat = new THREE.Matrix4();
+        const dummy = new THREE.Object3D();
+        meshParts.forEach((part) => {
+          const mat = Array.isArray(part.material) ? part.material[0].clone() : part.material.clone();
+          const inst = new THREE.InstancedMesh(part.geometry, mat, placements.length);
+          inst.castShadow = opts.castShadow !== false;
+          inst.receiveShadow = opts.receiveShadow !== false;
+          placements.forEach((pl, i) => {
+            dummy.position.set(pl.x, pl.y, pl.z);
+            dummy.rotation.set(0, pl.yaw || 0, 0);
+            dummy.scale.setScalar(pl.scale || 1.0);
+            dummy.updateMatrix();
+            pMat.copy(dummy.matrix).multiply(part.matrixWorld);
+            inst.setMatrixAt(i, pMat);
+          });
+          inst.instanceMatrix.needsUpdate = true;
+          scene.add(inst);
+          created.push({ inst, matName: mat.name || "", placements });
+        });
+        return created;
+      }
+
+      function createCharacterCtrl(gltf, startTile, scaleVal, yaw) {
+        const model = gltf.scene;
+        model.scale.setScalar(scaleVal);
+        model.position.set(startTile.x, startTile.elev + 0.10, startTile.z);
+        model.rotation.y = yaw;
+        enableShadowsAndPbr(model);
+        scene.add(model);
+
+        let handR = null, handL = null;
+        model.traverse((n) => {
+          if (n.name === "handslot.r" || n.name === "hand.r" || n.name === "1H_Sword") handR = n;
+          if (n.name === "handslot.l" || n.name === "hand.l") handL = n;
+        });
+        const mixer = new THREE.AnimationMixer(model);
+        mixers.push(mixer);
+        const actions = {};
+        for (const clip of gltf.animations || []) actions[clip.name] = mixer.clipAction(clip);
+
+        function pickClip(candidates) {
+          for (const c of candidates) if (actions[c]) return actions[c];
+          const k = Object.keys(actions)[0];
+          return k ? actions[k] : null;
+        }
+        const combatIdle = pickClip(["Idle_Combat", "2H_Melee_Idle", "Blocking", "Idle"]);
+        if (combatIdle) combatIdle.play();
+        let currentAct = combatIdle;
+
+        function playClip(candidates, loopOnce = false, onDone = null, timeScale = 1.0) {
+          const nextAct = pickClip(candidates);
+          if (!nextAct) return;
+          nextAct.setEffectiveTimeScale(timeScale);
+          if (nextAct === currentAct) {
+            if (loopOnce) { nextAct.reset(); nextAct.setLoop(THREE.LoopOnce, 1); nextAct.clampWhenFinished = true; nextAct.play(); }
+            return;
+          }
+          nextAct.reset();
+          nextAct.setLoop(loopOnce ? THREE.LoopOnce : THREE.LoopRepeat, loopOnce ? 1 : Infinity);
+          nextAct.clampWhenFinished = loopOnce;
+          if (currentAct) currentAct.crossFadeTo(nextAct, 0.15, true);
+          nextAct.play();
+          currentAct = nextAct;
+          if (loopOnce) {
+            const onFin = (ev) => {
+              if (ev.action === nextAct) {
+                mixer.removeEventListener("finished", onFin);
+                playClip(["Idle_Combat", "2H_Melee_Idle", "Idle"], false, null, 1.0);
+                if (onDone) onDone();
+              }
+            };
+            mixer.addEventListener("finished", onFin);
+          }
+        }
+        return { model, mixer, handR, handL, playClip };
+      }
+
+      const tmpVec = new THREE.Vector3();
+      function spawnWhetSparks(ctrl, tintHex = 0xfbbf24, count = 8) {
+        if (!ctrl) return;
+        const origin = tmpVec.clone();
+        if (ctrl.handR) ctrl.handR.getWorldPosition(origin);
+        else origin.copy(ctrl.model.position).add(new THREE.Vector3(0, 1.2, 0));
+        for (let i = 0; i < count; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? tintHex : 0xffffff, transparent: true, opacity: 1.0 });
+          const sp = new THREE.Mesh(sparkGeo, mat);
+          sp.position.copy(origin);
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.4 + Math.random() * 2.5;
+          sp.rotation.set(Math.random() * 2, ang, 0);
+          scene.add(sp);
+          activeSparks.push({ mesh: sp, vx: Math.cos(ang) * spd, vy: 1.8 + Math.random() * 2.5, vz: Math.sin(ang) * spd, t: 0 });
+        }
+      }
+
+      function spawnSurfaceStepParticles(tile) {
+        if (!tile) return;
+        let pCol = 0x94a3b8;
+        if (tile.surfaceType === "WET_MUD_VALLEY") pCol = 0x38bdf8;
+        else if (tile.surfaceType === "SAND_DUNES") pCol = 0xfbbf24;
+        else if (tile.surfaceType === "MAGIC_FAIRY_WOODS") pCol = 0x2dd4bf;
+        else if (tile.surfaceType === "ALPINE_GRANITE") pCol = 0xe2e8f0;
+        for (let i = 0; i < 4; i++) {
+          const mat = new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 0.9 });
+          const sp = new THREE.Mesh(sparkGeo, mat);
+          sp.position.set(tile.x, tile.elev + 0.25, tile.z);
+          const ang = Math.random() * Math.PI * 2;
+          scene.add(sp);
+          activeSparks.push({ mesh: sp, vx: Math.cos(ang) * 1.1, vy: 1.2 + Math.random(), vz: Math.sin(ang) * 1.1, t: 0 });
+        }
+      }
+
+      function triggerBladeSharpening(ctrl, sparkColor = 0xfbbf24) {
+        if (!ctrl) return;
+        ctrl.playClip(["Use_Item", "Interact", "1H_Melee_Attack_Slice_Horizontal"], true, () => {
+          ctrl.playClip(["1H_Melee_Attack_Slice_Horizontal", "Idle_Combat", "2H_Melee_Idle"], true, null, 0.85);
+        }, 0.78);
+        spawnWhetSparks(ctrl, sparkColor, 10);
+      }
+
+      let hexInstMesh = null;
+      let baseForestBatches = [];
+      let extraForestBatches = [];
+      let mountainBatches = [];
+      let chestBatches = [];
+      let relicBatches = [];
+      let fairyBatches = [];
+
+      function updateHexColorsAndChunks() {
+        if (!hexInstMesh) return;
+        const sk = ENV_SKINS[state.envSkinIdx % ENV_SKINS.length];
+        const c = new THREE.Color();
+        const fogShroud = new THREE.Color(0x0b1019);
+        tiles.forEach((t, idx) => {
+          let hx = sk.steppe;
+          if (t.isRoad) hx = sk.road;
+          else if (t.isShop) hx = sk.shop;
+          else if (t.isValleyPool) hx = sk.valley;
+          else if (t.isFairyWoods || (sk.extraDense && EXTRA_FOREST_IDS.has(t.id))) hx = sk.fairy;
+          else if (t.isDesert) hx = sk.desert;
+          else if (t.isCastle) hx = sk.castle;
+          else if (t.isMtn || t.isFoothill) hx = sk.mtn;
+          else if (t.isLab) hx = sk.lab;
+          c.setHex(hx);
+          // Unrevealed chunks scouted by Eagle glow softly in twilight fog while keeping biome silhouettes clear!
+          if (!state.revealedMacros.has(t.mIdx)) {
+            c.lerp(fogShroud, t.sector <= state.unlockedSector ? 0.34 : 0.54);
+          } else if (t.sector > state.unlockedSector) {
+            c.lerp(fogShroud, 0.28);
+          }
+          const firstColorInit = !hexInstMesh.instanceColor;
+          hexInstMesh.setColorAt(idx, c);
+          if (firstColorInit && hexInstMesh.material) hexInstMesh.material.needsUpdate = true;
+        });
+        if (hexInstMesh.instanceColor) hexInstMesh.instanceColor.needsUpdate = true;
+      }
+
+      function applyBiomeSkin(skinIdx) {
+        state.envSkinIdx = skinIdx % ENV_SKINS.length;
+        const sk = ENV_SKINS[state.envSkinIdx];
+        updateHexColorsAndChunks();
+        waterMat.color.setHex(sk.ocean);
+        waterMat.emissive.setHex(sk.oceanEmissive);
+        extraForestBatches.forEach((b) => { b.inst.visible = sk.extraDense; });
+        [...baseForestBatches, ...extraForestBatches].forEach((b) => {
+          if (b.matName.includes("Emerald")) b.inst.material.color.setHex(sk.canopyTint);
+        });
+        mountainBatches.forEach((b) => {
+          if (b.matName.includes("BasaltRock")) b.inst.material.color.setHex(sk.peakRock);
+          else if (b.matName.includes("AlpineFrost")) b.inst.material.color.setHex(sk.peakCap);
+        });
+      }
+
+      function revealChunksNearWorldPos(wx, wz, radius = 9.5) {
+        const sectorMacroCap = [0, 9, 19, 37, 61][state.unlockedSector] || 61;
+        let unlockedNew = 0;
+        let brakeHit = false;
+        tiles.forEach((t) => {
+          if (!state.revealedMacros.has(t.mIdx) && Math.hypot(t.x - wx, t.z - wz) <= radius) {
+            if (state.revealedMacros.size >= sectorMacroCap || t.sector > state.unlockedSector) {
+              brakeHit = true;
+              return;
+            }
+            state.revealedMacros.add(t.mIdx);
+            unlockedNew++;
+          }
+        });
+        if (unlockedNew > 0) {
+          updateHexColorsAndChunks();
+          const rv = document.getElementById("reveal-lbl");
+          if (rv) rv.textContent = `${state.revealedMacros.size}/61`;
+          renderHud();
+        }
+        return brakeHit;
+      }
+
+      function evaluateQuests() {
+        if (!QUESTS[0].done && (state.steps >= 3 || state.mortarShots >= 1)) {
+          QUESTS[0].done = true;
+          state.unlockedSector = Math.max(state.unlockedSector, 2);
+          toast("🗺️ QUEST 1 SPLNENÝ! Sektor 2 (Údolia Mlák & Labyrint) ODOMKNUTÝ!", "#a3e635");
+          updateHexColorsAndChunks();
+        }
+        if (!QUESTS[1].done && state.usedRecon && state.usedSharpen && (state.chestsLooted >= 1 || state.relics >= 1)) {
+          QUESTS[1].done = true;
+          state.unlockedSector = Math.max(state.unlockedSector, 3);
+          toast("🦅 QUEST 2 SPLNENÝ! Sektor 3 (Tatry & Lesy Víl) ODOMKNUTÝ!", "#a3e635");
+          updateHexColorsAndChunks();
+        }
+        const bossDead = units.enemies.some(e => e.id === "boss" && e.hp <= 0);
+        const hT = tileMap.get(state.heroPos);
+        if (!QUESTS[2].done && (bossDead || (hT && hT.z >= 10 && state.unlockedSector >= 3))) {
+          QUESTS[2].done = true;
+          state.unlockedSector = 4;
+          toast("👑 QUEST 3 SPLNENÝ (MOR HO!) Celý kontinent Tatry–Dunaj ODOMKNUTÝ!", "#fbbf24");
+          updateHexColorsAndChunks();
+        }
+      }
+
+      function spawnShockwave(x, y, z, hexCol, scaleCap = 3.8) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.4, 0.72, 24),
+          new THREE.MeshBasicMaterial({ color: hexCol, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(x, y + 0.19, z);
+        scene.add(ring);
+        activeShockwaves.push({ mesh: ring, t: 0, cap: scaleCap });
+      }
+
+      async function bootSceneAssets() {
+        const hexGltf = await loadGlb("generated_glb/krystal_hex_column.glb");
+        let baseHexGeo = new THREE.CylinderGeometry(0.98, 0.94, 0.56, 6);
+        if (hexGltf) hexGltf.scene.traverse((o) => { if (o.isMesh && o.geometry) baseHexGeo = o.geometry.clone(); });
+        if (baseHexGeo.attributes && baseHexGeo.attributes.color) baseHexGeo.deleteAttribute("color");
+        const instMat = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0.14 });
+        const instMesh = new THREE.InstancedMesh(baseHexGeo, instMat, tiles.length);
+        hexInstMesh = instMesh;
+        instMesh.receiveShadow = true;
+        instMesh.castShadow = false;
+        const dummy = new THREE.Object3D();
+        tiles.forEach((t, idx) => {
+          dummy.position.set(t.x, t.elev, t.z);
+          dummy.rotation.set(0, Math.PI / 6, 0);
+          dummy.scale.set(t.hexScale, 1.0, t.hexScale);
+          dummy.updateMatrix();
+          instMesh.setMatrixAt(idx, dummy.matrix);
+        });
+        instMesh.instanceMatrix.needsUpdate = true;
+        updateHexColorsAndChunks(); // Bind instanceColor BEFORE scene.add so Three.js compiles USE_INSTANCING_COLOR!
+        instMat.needsUpdate = true;
+        scene.add(instMesh);
+
+        // Fixed Base Spatial Coordinate Axes Notches on Hero Origin Rim ("fixné koordinačné osi základných objektov")
+        const originTile = tileMap.get("m4_s0");
+        if (originTile) {
+          const axGroup = new THREE.Group();
+          axGroup.position.set(originTile.x, originTile.elev + 0.12, originTile.z);
+          const tickMatX = new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.72 });
+          const tickMatZ = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
+          for (const sx of [-1.42, 1.42]) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.04, 0.09), tickMatX); m.position.set(sx, 0, 0); axGroup.add(m);
+          }
+          for (const sz of [-1.42, 1.42]) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.32), tickMatZ); m.position.set(0, 0, sz); axGroup.add(m);
+          }
+          scene.add(axGroup);
+        }
+
+        const [castleG, apothG, smithyG, stairG, mtnG, pineG, eagleG, chestG, relicG, fairyG, millG, towerG] = await Promise.all([
+          loadGlb("generated_glb/krystal_bastion_castle.glb"),
+          loadGlb("generated_glb/krystal_shop_apothecary.glb"),
+          loadGlb("generated_glb/krystal_shop_smithy.glb"),
+          loadGlb("generated_glb/krystal_array_staircase.glb"),
+          loadGlb("generated_glb/krystal_alpine_mountain.glb"),
+          loadGlb("generated_glb/krystal_pine_forest.glb"),
+          loadGlb("generated_glb/krystal_spectral_eagle.glb"),
+          loadGlb("generated_glb/krystal_treasure_chest.glb"),
+          loadGlb("generated_glb/krystal_loot_relic.glb"),
+          loadGlb("generated_glb/krystal_fairy_wisp.glb"),
+          loadGlb("generated_glb/krystal_windmill_farm.glb"),
+          loadGlb("generated_glb/krystal_watchtower.glb"),
+        ]);
+
+        buildInstancedBatch(castleG, CASTLE_KEEPS.map((kid, i) => {
+          const t = tileMap.get(kid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: i === 0 ? 1.18 : 1.08, yaw: (i % 4) * 0.52 - 0.25 } : null;
+        }).filter(Boolean));
+
+        buildInstancedBatch(millG, ["m6_s3","m9_s1","m16_s0","m26_s2","m28_s2"].map((wid, i) => {
+          const t = tileMap.get(wid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.24, yaw: i * 0.65 } : null;
+        }).filter(Boolean));
+
+        buildInstancedBatch(towerG, ["m1_s0","m10_s0","m18_s2","m22_s0","m30_s2"].map((tid, i) => {
+          const t = tileMap.get(tid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.22, yaw: i * 0.9 } : null;
+        }).filter(Boolean));
+
+        // Allied Support Flags (Vlajky ako pomocnici!) grounded on Hex Stone Plinths (3 InstancedMesh batches!)
+        const flagTiles = ["m4_s0","m3_s1","m7_s1","m10_s1","m14_s1","m16_s1"].map(id => tileMap.get(id)).filter(Boolean);
+        if (flagTiles.length) {
+          const flagBaseInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.24, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72, metalness: 0.35 }), flagTiles.length);
+          const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.045, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7 }), flagTiles.length);
+          const bannerInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.68, 0.42, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), flagTiles.length);
+          const fd = new THREE.Object3D();
+          flagTiles.forEach((ft, i) => {
+            fd.position.set(ft.x - 0.56, ft.elev + 0.14, ft.z + 0.42); fd.updateMatrix(); flagBaseInst.setMatrixAt(i, fd.matrix);
+            fd.position.set(ft.x - 0.56, ft.elev + 1.24, ft.z + 0.42); fd.updateMatrix(); poleInst.setMatrixAt(i, fd.matrix);
+            fd.position.set(ft.x - 0.22, ft.elev + 2.08, ft.z + 0.42); fd.updateMatrix(); bannerInst.setMatrixAt(i, fd.matrix);
+          });
+          flagBaseInst.instanceMatrix.needsUpdate = true; poleInst.instanceMatrix.needsUpdate = true; bannerInst.instanceMatrix.needsUpdate = true;
+          scene.add(flagBaseInst); scene.add(poleInst); scene.add(bannerInst);
+        }
+
+        buildInstancedBatch(apothG, [...APOTHECARY_IDS].map((aid, i) => {
+          const t = tileMap.get(aid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.24, yaw: -0.2 + i * 0.7 } : null;
+        }).filter(Boolean));
+
+        buildInstancedBatch(smithyG, [...SMITHY_IDS].map((sid, i) => {
+          const t = tileMap.get(sid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.24, yaw: 0.5 - i * 0.6 } : null;
+        }).filter(Boolean));
+
+        // Monumental Tatry Massifs fitted inside their 1.76 hex plinths (no clipping into neighbors!)
+        mountainBatches = buildInstancedBatch(mtnG, [...MOUNTAIN_IDS].map((mid, i) => {
+          const t = tileMap.get(mid);
+          return t ? { x: t.x, y: t.elev + 0.06, z: t.z, scale: 1.32 + (i % 3) * 0.14, yaw: i * 1.15 } : null;
+        }).filter(Boolean));
+
+        baseForestBatches = buildInstancedBatch(pineG, tiles.filter(t => t.isFairyWoods).map((t, i) => ({
+          x: t.x, y: t.elev + 0.09, z: t.z, scale: 1.54 + (i % 3) * 0.14, yaw: i * 0.85
+        })));
+
+        extraForestBatches = buildInstancedBatch(pineG, [...EXTRA_FOREST_IDS].map((fid, fi) => {
+          const t = tileMap.get(fid);
+          return t ? { x: t.x, y: t.elev + 0.09, z: t.z, scale: 1.42 + (fi % 3) * 0.16, yaw: fi * 1.05 } : null;
+        }).filter(Boolean));
+
+        // Blender Treasure Chests & Loot Relics + Crystal Shrine Pedestal Fairy Wisps (ZERO floating props!)
+        chestBatches = buildInstancedBatch(chestG, CHEST_TILES.map((cid, i) => {
+          const t = tileMap.get(cid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.35, yaw: i * 0.8, tid: cid } : null;
+        }).filter(Boolean));
+
+        relicBatches = buildInstancedBatch(relicG, RELIC_TILES.map((rid, i) => {
+          const t = tileMap.get(rid);
+          return t ? { x: t.x, y: t.elev + 0.08, z: t.z, scale: 1.45, yaw: i * 0.7, tid: rid } : null;
+        }).filter(Boolean));
+
+        const fairyTiles = tiles.filter(t => t.isFairyWoods).slice(0, 12);
+        if (fairyTiles.length) {
+          const pedInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.22, 0.72, 6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.3 }), fairyTiles.length);
+          const pd = new THREE.Object3D();
+          fairyTiles.forEach((ft, i) => {
+            pd.position.set(ft.x + ((i % 2) ? 0.48 : -0.48), ft.elev + 0.42, ft.z + 0.18);
+            pd.updateMatrix(); pedInst.setMatrixAt(i, pd.matrix);
+          });
+          pedInst.instanceMatrix.needsUpdate = true;
+          scene.add(pedInst);
+        }
+        fairyBatches = buildInstancedBatch(fairyG, fairyTiles.map((t, i) => ({
+          x: t.x + ((i % 2) ? 0.48 : -0.48), y: t.elev + 0.78, z: t.z + 0.18, scale: 1.28, yaw: i * 1.2
+        })));
+
+        const stairPairs = [
+          ["m3_s1","m3_s0"],["m14_s1","m14_s0"]
+        ];
+        const validStairs = stairPairs.map(([aId, bId]) => {
+          const pA = tileMap.get(aId), pB = tileMap.get(bId);
+          if (!pA || !pB) return null;
+          const midY = Math.min(pA.elev, pB.elev);
+          return {
+            x: pA.x * 0.54 + pB.x * 0.46, y: midY + 0.01, z: pA.z * 0.54 + pB.z * 0.46,
+            scale: 0.78, yaw: Math.atan2(pB.x - pA.x, pB.z - pA.z) + Math.PI
+          };
+        }).filter(Boolean);
+        if (validStairs.length) {
+          const padInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1.05, 0.44, 1.85), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 }), validStairs.length);
+          const sd = new THREE.Object3D();
+          validStairs.forEach((st, i) => {
+            sd.position.set(st.x, st.y - 0.16, st.z); sd.rotation.set(0, st.yaw, 0); sd.updateMatrix();
+            padInst.setMatrixAt(i, sd.matrix);
+          });
+          padInst.instanceMatrix.needsUpdate = true; scene.add(padInst);
+        }
+        buildInstancedBatch(stairG, validStairs);
+
+        // Immersive Torch Braziers & Heraldic Plinths anchored safely inside hex boundaries!
+        const decorIds = ["m4_s0","m4_s4","m6_s0","m3_s1","m10_s1","m14_s1","m16_s1","m11_s0"];
+        const decorTiles = decorIds.map(id => tileMap.get(id)).filter(Boolean);
+        if (decorTiles.length) {
+          const plinthInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.15, 0.21, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72, metalness: 0.35 }), decorTiles.length);
+          const postInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.09, 1.12, 6), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.7 }), decorTiles.length);
+          const flameInst = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), decorTiles.length);
+          const dd = new THREE.Object3D();
+          decorTiles.forEach((dt, i) => {
+            dd.position.set(dt.x + 0.56, dt.elev + 0.14, dt.z - 0.46); dd.updateMatrix(); plinthInst.setMatrixAt(i, dd.matrix);
+            dd.position.set(dt.x + 0.56, dt.elev + 0.70, dt.z - 0.46); dd.updateMatrix(); postInst.setMatrixAt(i, dd.matrix);
+            dd.position.set(dt.x + 0.56, dt.elev + 1.32, dt.z - 0.46); dd.updateMatrix(); flameInst.setMatrixAt(i, dd.matrix);
+          });
+          plinthInst.instanceMatrix.needsUpdate = true; postInst.instanceMatrix.needsUpdate = true; flameInst.instanceMatrix.needsUpdate = true;
+          scene.add(plinthInst); scene.add(postInst); scene.add(flameInst);
+        }
+
+        // Hexagonal Portal Rim Outlines framing Interactive Buildings, Shops & Chests (1 InstancedMesh!)
+        const framedIds = [...CASTLE_KEEPS, ...SHOP_IDS, ...CHEST_TILES];
+        const framedTiles = framedIds.map(id => tileMap.get(id)).filter(Boolean);
+        if (framedTiles.length) {
+          const rimGeo = new THREE.RingGeometry(1.52, 1.72, 6);
+          rimGeo.rotateX(-Math.PI / 2);
+          const rimMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+          const rimInst = new THREE.InstancedMesh(rimGeo, rimMat, framedTiles.length);
+          const rd = new THREE.Object3D();
+          framedTiles.forEach((ft, i) => {
+            rd.position.set(ft.x, ft.elev + 0.16, ft.z);
+            rd.rotation.set(0, Math.PI / 6, 0);
+            rd.scale.setScalar(ft.hexScale / 1.48);
+            rd.updateMatrix();
+            rimInst.setMatrixAt(i, rd.matrix);
+          });
+          rimInst.instanceMatrix.needsUpdate = true;
+          scene.add(rimInst);
+        }
+
+        applyBiomeSkin(state.envSkinIdx);
+
+        if (eagleG) {
+          const eg = eagleG.scene;
+          eg.scale.setScalar(2.15);
+          eg.position.set(0, 8.2, -6);
+          enableShadowsAndPbr(eg);
+          let wL = null, wR = null;
+          eg.traverse((n) => {
+            if (n.name === "EagleWingL") wL = n;
+            if (n.name === "EagleWingR") wR = n;
+          });
+          units.eagleWings = { L: wL, R: wR };
+          scene.add(eg);
+          units.eagle = eg;
+        }
+
+        // Batched Dynamic Labyrinth Ruins aligned cleanly along Eastern Pass m15 (zero overlap on Hero/Boss central square!)
+        fetch("/api/showcase/world_architecture?seed=2026&uma=0.36").then(r => r.ok ? r.json() : null).then((arch) => {
+          const rawSegs = (arch && arch.labyrinth && arch.labyrinth.internal_walls) || [];
+          const scRatio = (HEX_SPACING * 0.62) / 1.04;
+          const m15 = tileMap.get("m15_s0"), m12 = tileMap.get("m12_s0");
+          const passCenter = m15 || { x: 10.5, z: -2.0, elev: 0.3 };
+          // Offset raw base walls out to Eastern Pass m15 instead of sitting on top of Hero/Boss m4..m5!
+          const shiftSegs = rawSegs.slice(0, 6).map((s) => ({
+            p0: [s.p0[0] + passCenter.x / scRatio, s.p0[1] + passCenter.z / scRatio],
+            p1: [s.p1[0] + passCenter.x / scRatio, s.p1[1] + passCenter.z / scRatio],
+            y: passCenter.elev || 0.25
+          }));
+          const passWalls = m15 ? [
+            { p0: [(m15.x - 2.4) / scRatio, (m15.z - 1.4) / scRatio], p1: [(m15.x - 0.6) / scRatio, (m15.z - 2.6) / scRatio], y: m15.elev },
+            { p0: [(m15.x + 0.8) / scRatio, (m15.z - 2.6) / scRatio], p1: [(m15.x + 2.4) / scRatio, (m15.z - 1.2) / scRatio], y: m15.elev },
+            { p0: [(m15.x - 2.4) / scRatio, (m15.z + 1.4) / scRatio], p1: [(m15.x + 0.2) / scRatio, (m15.z + 2.4) / scRatio], y: m15.elev },
+          ] : [];
+          const allWalls = [...shiftSegs, ...passWalls];
+          if (!allWalls.length) return;
+          const wallGeo = new THREE.BoxGeometry(0.24, 0.92, 1.0);
+          const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78, metalness: 0.2 });
+          const wallInst = new THREE.InstancedMesh(wallGeo, wallMat, allWalls.length);
+          wallInst.castShadow = true; wallInst.receiveShadow = true;
+          const wd = new THREE.Object3D();
+          window.__applyLabBlueprint = (mode) => {
+            allWalls.forEach((seg, idx) => {
+              const rotBias = mode === 1 ? 0.52 : mode === 2 ? -0.45 : 0.0;
+              const xOff = mode === 1 && m12 ? 1.2 : 0.0;
+              const x0 = seg.p0[0] * scRatio + xOff, z0 = seg.p0[1] * scRatio;
+              const x1 = seg.p1[0] * scRatio + xOff, z1 = seg.p1[1] * scRatio;
+              const len = Math.min(2.6, Math.hypot(x1 - x0, z1 - z0));
+              wd.position.set((x0 + x1) * 0.5, (seg.y || 0) + 0.52, (z0 + z1) * 0.5);
+              wd.rotation.set(0, Math.atan2(x1 - x0, z1 - z0) + rotBias, 0);
+              wd.scale.set(1, mode === 2 ? 1.18 : 1, Math.max(0.2, len * 0.92));
+              wd.updateMatrix();
+              wallInst.setMatrixAt(idx, wd.matrix);
+            });
+            wallInst.instanceMatrix.needsUpdate = true;
+          };
+          window.__applyLabBlueprint(state.labIdx);
+          scene.add(wallInst);
+        }).catch(() => {});
+
+        const [knightG, mageAllyG, bossG, skelMageG, barbG, rogueG] = await Promise.all([
+          loadGlb("downloaded_cc0/Knight.glb"),
+          loadGlb("downloaded_cc0/Mage.glb"),
+          loadGlb("downloaded_cc0/Skeleton_Warrior.glb"),
+          loadGlb("downloaded_cc0/Skeleton_Mage.glb"),
+          loadGlb("downloaded_cc0/Barbarian.glb"),
+          loadGlb("downloaded_cc0/Rogue_Hooded.glb"),
+        ]);
+
+        const hT = tileMap.get(state.heroPos);
+        if (knightG && hT) {
+          units.hero = createCharacterCtrl(knightG, hT, 1.68, 1.2);
+          setTimeout(() => triggerBladeSharpening(units.hero, 0x38bdf8), 350);
+        }
+        const mT = tileMap.get("m2_s4");
+        if (mageAllyG && mT) {
+          units.forestMage = { ctrl: createCharacterCtrl(mageAllyG, mT, 1.50, 0.9), posId: "m2_s4", cooldown: 0 };
+        }
+
+        const makeEnemy = (id, name, gltf, spawnId, maxHp, isRanged, speed, scale) => {
+          const t = tileMap.get(spawnId);
+          if (!gltf || !t) return null;
+          const face = hT ? Math.atan2(hT.x - t.x, hT.z - t.z) : 0;
+          const ctrl = createCharacterCtrl(gltf, t, scale, face);
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(1.12, 1.32, 24),
+            new THREE.MeshBasicMaterial({ color: id === "boss" ? 0xfb7185 : 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.86 })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(t.x, t.elev + 0.12, t.z);
+          scene.add(ring);
+          return {
+            id, name, spawnId, posId: spawnId, hp: maxHp, maxHp, isRanged, speed,
+            ctrl, ring, aggro: false, slowed: false,
+            attackCooldown: 1.5 + Math.random() * 1.4, sharpenTimer: 1.0 + Math.random() * 2.0,
+            stepMove: null, queue: [],
+          };
+        };
+
+        units.enemies = [
+          makeEnemy("boss", "💀 Kostlivý Boss", bossG, "m5_s2", VITAL_MAX_HP, false, 0.95, 1.78),
+          makeEnemy("skel_mage", "🔥 Černokňažník", skelMageG, "m8_s0", 4, true, 0.88, 1.48),
+          makeEnemy("barbarian", "🪓 Berserker", barbG, "m12_s4", 4, false, 1.02, 1.62),
+          makeEnemy("rogue", "🗡️ Tieňový Vrah", rogueG, "m15_s2", 4, false, 1.15, 1.54),
+        ].filter(Boolean);
+
+        // Concealed Boss-Fight Reinforcement inside Open Cavern Pass m8_s4 (never clipped inside mountain!)
+        if (rogueG && tileMap.get("m8_s4")) {
+          const lairGuard = makeEnemy("lair_raider", "🦇 Jaskynná Posila", rogueG, "m8_s4", 3, false, 1.25, 1.52);
+          if (lairGuard) {
+            lairGuard.hiddenInLair = true;
+            lairGuard.ctrl.model.visible = false;
+            lairGuard.ring.visible = false;
+            units.lairRaider = lairGuard;
+          }
+        }
+
+        units.enemies.forEach((en, idx) => {
+          setTimeout(() => triggerBladeSharpening(en.ctrl, en.id === "boss" ? 0xfb7185 : 0xfbbf24), 450 + idx * 300);
+        });
+
+        updateAimArc(hT, tileMap.get("m5_s2"), false);
+        renderHud();
+        toast("🕊️ Fáza Prieskumu: Preskúmaj Podolie, vyleveluj sa & naber spojencov pred bojom!", "#2dd4bf");
+      }
+
+      let toastTimer = null;
+      function toast(msg, col = "#38bdf8") {
+        const el = document.getElementById("toast-bar");
+        el.textContent = msg;
+        el.style.borderColor = col;
+        el.style.opacity = "1";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.opacity = "0"; }, 2600);
+      }
+
+      function getTargetEnemy() {
+        return units.enemies.find(e => e.id === state.selectedEnemyId && e.hp > 0 && !e.hiddenInLair)
+          || units.enemies.find(e => e.hp > 0 && !e.hiddenInLair) || units.enemies[0];
+      }
+
+      function computeHitProbability(hT, eT, zoneIdx = state.aimZoneIdx) {
+        const z = BODY_ZONES[zoneIdx % BODY_ZONES.length] || BODY_ZONES[0];
+        let p = z.baseProb;
+        if (hT && eT) {
+          const dist = hexHops(hT, eT);
+          p -= Math.max(0, dist - 2) * 0.035;
+          if (hT.elev > eT.elev + 0.15) p += 0.10; // High-ground crag/mountain advantage!
+        }
+        if (state.eagleHp > 0) p += 0.08;
+        if (state.dmgBonus > 0) p += 0.05;
+        if (WEATHER_PRESETS[state.weatherIdx].storm) p -= 0.08;
+        return Math.max(0.35, Math.min(0.98, p));
+      }
+
+      function triggerAdrenalineFlash(durMs = 550) {
+        state.adrenaline = Math.min(100, (state.adrenaline || 0) + 25);
+        const af = document.getElementById("adrenaline-flash");
+        if (af) {
+          af.style.opacity = "1";
+          setTimeout(() => { af.style.opacity = "0"; }, durMs);
+        }
+      }
+
+      function grantXp(baseXp, label = "") {
+        const mult = state.autopilotActive ? 0.55 : 1.0; // Slower systematic leveling in Autopilot mode!
+        const gain = Math.max(2, Math.round(baseXp * mult));
+        state.xp += gain;
+        state.scorePoints += gain * (state.unlockedSector + 1);
+        while (state.xp >= state.level * 30) {
+          state.xp -= state.level * 30;
+          state.level += 1;
+          state.explorePeace = false; // Advancing past Level 1 opens gradual skirmishes!
+          triggerAdrenalineFlash(600);
+          toast(`⭐ LEVEL UP Lv.${state.level}! (+${gain} XP${state.autopilotActive ? " · Autopilot 0.55x" : ""})`, "#fbbf24");
+        }
+      }
+
+      function checkBossLairReinforcement(boss) {
+        if (!boss || state.lairSpawned || boss.hp > 4 || !units.lairRaider) return;
+        state.lairSpawned = true;
+        const lr = units.lairRaider;
+        lr.hiddenInLair = false;
+        lr.aggro = true;
+        lr.ctrl.model.visible = true;
+        lr.ring.visible = true;
+        const lt = tileMap.get(lr.posId);
+        if (lt) spawnShockwave(lt.x, lt.elev, lt.z, 0xfb7185, 5.2);
+        lr.ctrl.playClip(["Spawn_Ground_Skeletons", "Jump_Full_Long", "Taunt"], true);
+        units.enemies.push(lr);
+        triggerAdrenalineFlash(700);
+        toast("🚨 BOSS FÁZA II: Z horskej skrýše m8_s2 vyliezla Jaskynná Posila!", "#fb7185");
+      }
+
+      function renderHud() {
+        const boss = units.enemies.find(e => e.id === "boss");
+        if (boss) state.bossHp = boss.hp;
+        const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
+        const mod = DUEL_MODES[state.modeIdx % DUEL_MODES.length];
+        document.getElementById("hero-pips").innerHTML = Array.from({ length: VITAL_MAX_HP }, (_, i) => `<span class="pip ${i < state.heroHp ? "on-hero" : ""}"></span>`).join("");
+        document.getElementById("boss-pips").innerHTML = Array.from({ length: VITAL_MAX_HP }, (_, i) => `<span class="pip ${i < state.bossHp ? "on-boss" : ""}"></span>`).join("");
+        document.getElementById("hero-pos-lbl").textContent = state.heroPos;
+        document.getElementById("boss-pos-lbl").textContent = boss ? boss.posId : "padol";
+        document.getElementById("mana-lbl").textContent = String(state.mana);
+        const lvlEl = document.getElementById("level-lbl"); if (lvlEl) lvlEl.textContent = `Lv.${state.level}`;
+        const xpEl = document.getElementById("xp-lbl"); if (xpEl) xpEl.textContent = `${state.xp}/${state.level * 30}`;
+        const adrEl = document.getElementById("adren-lbl"); if (adrEl) adrEl.textContent = String(state.adrenaline || 0);
+        const allyEl = document.getElementById("ally-lbl"); if (allyEl) allyEl.textContent = String(state.alliesRecruited);
+
+        const bannerBonus = (state.eagleHp > 0 ? 1 : 0) + bld.bonusDmg + (state.alliesRecruited > 0 ? 1 : 0);
+        document.getElementById("dmg-bonus-lbl").textContent = String(state.dmgBonus + bannerBonus);
+        const ehEl = document.getElementById("eagle-hp-lbl");
+        if (ehEl) ehEl.textContent = `${state.eagleHp}/${state.eagleMaxHp}`;
+        document.getElementById("btn-autorun").classList.toggle("cyan-on", state.autoRun);
+        const acBtn = document.getElementById("btn-autocombat");
+        if (acBtn) acBtn.classList.toggle("cyan-on", state.autoCombat || state.autopilotActive);
+        const bldBtn = document.getElementById("btn-build"); if (bldBtn) bldBtn.textContent = bld.label;
+        const modBtn = document.getElementById("btn-mode"); if (modBtn) modBtn.textContent = mod.label;
+        document.getElementById("reveal-lbl").textContent = `${state.revealedMacros.size}/61`;
+        document.getElementById("turn-lbl").textContent = String(state.turn);
+        document.getElementById("sector-lbl").textContent = `Sektor ${state.unlockedSector}/4`;
+        const sectorHexCap = [0, 63, 133, 259, 427][state.unlockedSector] || 427;
+        const activeHexCount = state.revealedMacros.size * 7;
+        const brEl = document.getElementById("brake-lbl");
+        if (brEl) {
+          brEl.textContent = state.unlockedSector < 4
+            ? `🔒 Brzda plôch: ${activeHexCount}/${sectorHexCap} hexov · Splň Q${state.unlockedSector}!`
+            : `🔓 Plný Svet (${activeHexCount}/427 hexov · Keš aktívna)`;
+          brEl.style.color = state.unlockedSector < 4 ? "var(--gold)" : "var(--lime)";
+        }
+        document.getElementById("loot-lbl").textContent = `${state.chestsLooted}/6`;
+        document.getElementById("ore-lbl").textContent = String(state.ore);
+        document.getElementById("herb-lbl").textContent = String(state.herbs);
+        document.getElementById("relic-lbl").textContent = String(state.relics);
+
+        const hT = tileMap.get(state.heroPos);
+        if (hT) document.getElementById("surface-lbl").textContent = hT.surfaceLabel;
+
+        const badge = document.getElementById("engine-badge");
+        badge.classList.toggle("bt-active", state.bulletTime > 0 || state.autopilotActive);
+        if (!state.inDungeon) {
+          badge.textContent = state.bulletTime > 0
+            ? "⏱️ BULLET-TIME (0.22x)"
+            : state.autopilotActive
+              ? "🤖 AUTOPILOT BOJ (0.55x XP)"
+              : state.explorePeace
+                ? "🕊️ PRIESKUM & LEVELING · 61 BLOKOV"
+                : "⚔️ SÚBOJOVÁ FÁZA · TATRY & DUNAJ";
+        }
+
+        document.getElementById("btn-mortar").classList.toggle("armed", state.mortarArmed);
+        document.getElementById("btn-bullet").classList.toggle("cyan-on", state.bulletTime > 0);
+
+        document.getElementById("cards-tray").innerHTML = CARDS.map((c, idx) => {
+          const cd = Math.max(0, state.cardCooldowns[idx] || 0);
+          return `<button class="card-btn ${idx === state.selectedCard ? "active" : ""}" data-card="${idx}">
+            <span class="card-key">${cd > 0 ? `${cd.toFixed(1)}s` : c.key}</span>
+            <div class="card-tag">${c.cat}</div>
+            <div class="card-title">${c.name}</div>
+            <div class="card-sub">${c.desc}</div>
+          </button>`;
+        }).join("");
+        document.querySelectorAll(".card-btn").forEach((btn) => {
+          btn.addEventListener("click", () => { state.lastInputAt = performance.now(); selectOrUseCard(Number(btn.dataset.card)); });
+        });
+
+        // Update VATS 6-Part Statistical Probability Matrix & Corner Throwables
+        const tgt = getTargetEnemy();
+        const eT = tgt ? tileMap.get(tgt.posId) : null;
+        const pCur = Math.round(computeHitProbability(hT, eT, state.aimZoneIdx) * 100);
+        const probEl = document.getElementById("prob-readout");
+        if (probEl) probEl.textContent = `P=${pCur}% (${tgt ? tgt.name.slice(0, 12) : "—"})`;
+        const ag = document.getElementById("aim-grid");
+        if (ag) {
+          ag.innerHTML = BODY_ZONES.map((bz, idx) => {
+            const pct = Math.round(computeHitProbability(hT, eT, idx) * 100);
+            return `<button class="aim-btn ${idx === state.aimZoneIdx ? "active" : ""}" data-z="${idx}">${bz.label} <strong>${pct}%</strong></button>`;
+          }).join("");
+          ag.querySelectorAll(".aim-btn").forEach((b) => {
+            b.addEventListener("click", () => { state.lastInputAt = performance.now(); state.aimZoneIdx = Number(b.dataset.z); renderHud(); });
+          });
+        }
+        const tt = document.getElementById("throw-tray");
+        if (tt) {
+          tt.innerHTML = THROWABLES.map((th, idx) => `<button class="throw-btn" data-th="${idx}">${th.label}</button>`).join("");
+          tt.querySelectorAll(".throw-btn").forEach((b) => {
+            b.addEventListener("click", () => { state.lastInputAt = performance.now(); throwCornerWeapon(Number(b.dataset.th)); });
+          });
+        }
+
+        const tl = document.getElementById("threat-list");
+        tl.innerHTML = units.enemies.filter(e => !e.hiddenInLair).map((en) => {
+          const et = tileMap.get(en.posId);
+          const dist = (hT && et) ? hexHops(hT, et) : 99;
+          const isTarget = en.id === state.selectedEnemyId;
+          return `<div class="threat-row ${en.aggro && en.hp > 0 ? "aggro" : ""}" data-eid="${en.id}" style="${isTarget ? "outline:1px solid #38bdf8;" : ""}${en.hp <= 0 ? "opacity:0.45;" : ""}">
+            <span>${en.name}</span>
+            <span>${en.hp > 0 ? `❤️${en.hp}/${en.maxHp} · ${dist}b` : "💀 Padol"}</span>
+          </div>`;
+        }).join("");
+        tl.querySelectorAll(".threat-row").forEach((row) => {
+          row.addEventListener("click", () => {
+            state.lastInputAt = performance.now();
+            state.selectedEnemyId = row.dataset.eid;
+            const en = getTargetEnemy();
+            if (en && hT) { const et = tileMap.get(en.posId); if (et) updateAimArc(hT, et, state.mortarArmed); }
+            renderHud();
+          });
+        });
+
+        document.getElementById("quest-list").innerHTML = QUESTS.map(q => `
+          <div class="quest-item ${q.done ? "done" : ""}">
+            <div style="font-weight:700;color:${q.done ? "var(--lime)" : "var(--text)"};">${q.done ? "✓" : "▸"} ${q.title}</div>
+            <div style="font-size:9.5px;color:var(--muted);">${q.desc}</div>
+          </div>
+        `).join("");
+      }
+
+      function throwCornerWeapon(thIdx) {
+        const th = THROWABLES[thIdx % THROWABLES.length];
+        const tgt = getTargetEnemy();
+        const hT = tileMap.get(state.heroPos), eT = tgt ? tileMap.get(tgt.posId) : null;
+        if (!hT || !eT || tgt.hp <= 0) { toast("⚠️ Nie je aktívny cieľ pre hod!", "#fbbf24"); return; }
+        state.explorePeace = false;
+        const pHit = computeHitProbability(hT, eT, state.aimZoneIdx);
+        const hitOk = Math.random() <= pHit;
+        const zone = BODY_ZONES[state.aimZoneIdx % BODY_ZONES.length];
+        if (units.hero) {
+          units.hero.model.rotation.y = Math.atan2(eT.x - hT.x, eT.z - hT.z);
+          units.hero.playClip(["Throw", "1H_Ranged_Shoot"], true);
+        }
+        const meshGeo = th.shape === "spear" ? new THREE.CylinderGeometry(0.05, 0.08, 1.4, 6)
+          : th.shape === "cube" ? new THREE.BoxGeometry(0.42, 0.42, 0.42)
+          : new THREE.BoxGeometry(0.65, 0.18, 0.25);
+        const proj = new THREE.Mesh(meshGeo, new THREE.MeshBasicMaterial({ color: th.col }));
+        scene.add(proj);
+        activeProjectiles.push({ mesh: proj, from: hT, to: eT, t: 0, dmg: hitOk ? (th.dmg + zone.bonusDmg) : 0, isEnemy: false, spin: true, zoneLabel: zone.label, targetEnemy: tgt });
+        toast(`${th.label} -> ${tgt.name} (${zone.label}, ${Math.round(pHit * 100)}%)!`, "#fbbf24");
+      }
+
+      function selectOrUseCard(cardIdx) {
+        state.selectedCard = cardIdx;
+        state.mortarArmed = false;
+        const c = CARDS[cardIdx];
+        const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
+        state.cardCooldowns[cardIdx] = 2.0 * bld.cdMult;
+        if (c.heal) {
+          state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + c.heal);
+          state.shieldActive = true;
+          if (units.hero) units.hero.playClip(["Block", "Blocking", "Cheer"], true);
+          const hT = tileMap.get(state.heroPos);
+          if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x2dd4bf, 3.2);
+          toast(`🛡️ ${c.name}: +${c.heal} HP (max ${VITAL_MAX_HP}) & Blok`, "#2dd4bf");
+        } else if (c.id === "whirlwind") {
+          const hT = tileMap.get(state.heroPos);
+          let hitCount = 0;
+          state.explorePeace = false;
+          if (hT) {
+            if (units.hero) units.hero.playClip(["2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Slice"], true);
+            spawnWhetSparks(units.hero, 0x38bdf8, 14);
+            spawnShockwave(hT.x, hT.elev, hT.z, 0x38bdf8, 5.2);
+            units.enemies.forEach((en) => {
+              const eT = tileMap.get(en.posId);
+              if (en.hp > 0 && !en.hiddenInLair && eT && hexHops(hT, eT) <= c.range) {
+                const dmg = c.dmg + state.dmgBonus + bld.bonusDmg;
+                en.hp = Math.max(0, en.hp - dmg);
+                en.aggro = true;
+                en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : ["Hit_A", "Hit_B"], true);
+                hitCount++;
+                if (en.id === "boss") checkBossLairReinforcement(en);
+              }
+            });
+            if (hitCount > 0) { triggerAdrenalineFlash(); grantXp(12 * hitCount); }
+          }
+          evaluateQuests();
+          toast(hitCount > 0 ? `🌪️ Mor ho! Vírivý Sek zasiahol ${hitCount} nepriateľov!` : "🌪️ Vírivý Sek — priblíž sa do 2 hexov!", hitCount > 0 ? "#a3e635" : "#fbbf24");
+        } else {
+          toast(`🃏 Karta: ${c.name} (ťukni na nepriateľa v dosahu ${c.range})`, "#38bdf8");
+        }
+        renderHud();
+      }
+
+      function strikeEnemy(en, card) {
+        const hT = tileMap.get(state.heroPos), eT = tileMap.get(en.posId);
+        if (!hT || !eT || en.hp <= 0) return false;
+        state.explorePeace = false;
+        en.aggro = true;
+        const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
+        const zone = BODY_ZONES[state.aimZoneIdx % BODY_ZONES.length];
+        const pHit = computeHitProbability(hT, eT, state.aimZoneIdx);
+        const landed = Math.random() <= pHit;
+        const dmg = landed ? Math.max(1, (card.dmg || 2) + state.dmgBonus + bld.bonusDmg + (state.eagleHp > 0 ? 1 : 0) + (state.alliesRecruited > 0 ? 1 : 0) + zone.bonusDmg) : 0;
+        if (dmg > 0) {
+          en.hp = Math.max(0, en.hp - dmg);
+          if (card.id === "cryo_spear" || zone.id.includes("leg") || zone.id === "knee") en.slowed = true;
+          triggerAdrenalineFlash(420);
+          grantXp(en.hp <= 0 ? 22 : 10);
+          if (en.id === "boss") checkBossLairReinforcement(en);
+        }
+        if (units.hero) {
+          units.hero.model.rotation.y = Math.atan2(eT.x - hT.x, eT.z - hT.z);
+          units.hero.playClip(["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"], true);
+          spawnWhetSparks(units.hero, landed ? 0x38bdf8 : 0x94a3b8, 8);
+        }
+        en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : (landed ? ["Hit_A", "Hit_B"] : ["Dodge_Backward"]), true);
+        spawnShockwave(eT.x, eT.elev, eT.z, landed ? 0xfb7185 : 0x94a3b8, 4.0);
+        if (landed && card.aoe > 0) {
+          units.enemies.forEach((other) => {
+            if (other.id !== en.id && other.hp > 0 && !other.hiddenInLair) {
+              const oT = tileMap.get(other.posId);
+              if (oT && hexHops(eT, oT) <= card.aoe) {
+                other.hp = Math.max(0, other.hp - Math.max(1, dmg - 1));
+                other.ctrl.playClip(other.hp <= 0 ? ["Death_A"] : ["Hit_B"], true);
+              }
+            }
+          });
+        }
+        evaluateQuests();
+        toast(
+          !landed
+            ? `💨 Úskok! (${zone.label} ${Math.round(pHit * 100)}%)`
+            : en.hp <= 0 ? `💀 ${en.name} padol! Mor ho!` : `⚔️ ${card.name} -> ${zone.label} (${zone.debuff}) -${dmg} HP`,
+          !landed ? "#fbbf24" : (en.hp <= 0 ? "#a3e635" : "#38bdf8")
+        );
+        renderHud();
+        return true;
+      }
+
+      function onHeroArrivedTile(tile) {
+        state.heroPos = tile.id;
+        state.steps += 1;
+        state.focus = Math.min(100, state.focus + 7);
+        grantXp(5);
+        if (["m4_s0","m3_s1","m7_s1","m10_s1","m14_s1","m16_s1"].includes(tile.id) && state.lastCheckpoint !== tile.id) {
+          state.lastCheckpoint = tile.id;
+          toast(`⚑ Checkpoint Vlajka uložená na ${tile.id}!`, "#38bdf8");
+        }
+        spawnSurfaceStepParticles(tile);
+        revealChunksNearWorldPos(tile.x, tile.z, 8.5);
+
+        if (tile.isRoad) state.mana = Math.min(9, state.mana + 1);
+        if (tile.isFoothill && !state.harvestedFoothills.has(tile.id)) {
+          state.harvestedFoothills.add(tile.id);
+          state.ore += 1;
+          toast(`🪨 Úpätie Tatier ${tile.id}: vyťažené +1 Tatranská Žula (Ore)!`, "#fbbf24");
+        }
+        if (tile.isFairyWoods && (state.steps % 3 === 0)) {
+          state.herbs += 1;
+          toast("🌿 Les Víl: zozbierané čarovné byliny (+1 🌿)!", "#2dd4bf");
+        }
+        if (CHEST_TILES.includes(tile.id) && !state.openedChests.has(tile.id)) {
+          state.openedChests.add(tile.id);
+          state.chestsLooted += 1;
+          state.mana = Math.min(9, state.mana + 2);
+          state.ore += 1; state.relics += 1;
+          spawnWhetSparks(units.hero, 0xfbbf24, 16);
+          spawnShockwave(tile.x, tile.elev, tile.z, 0xfbbf24, 4.8);
+          if (units.hero) units.hero.playClip(["Cheer", "Interact"], true);
+          toast(`🪙 Truhlica ${tile.id} vylútená! (+2💎, +1🪨, +1✨ Relikvia)`, "#fbbf24");
+        }
+        if (RELIC_TILES.includes(tile.id) && !state.takenRelics.has(tile.id)) {
+          state.takenRelics.add(tile.id);
+          state.relics += 1; state.herbs += 1; state.mana = Math.min(9, state.mana + 2);
+          spawnShockwave(tile.x, tile.elev, tile.z, 0xa3e635, 4.2);
+          toast(`✨ Relikvia ${tile.id} objavená! (+2💎, +1🌿, +1✨)`, "#a3e635");
+        }
+        if (SMITHY_IDS.has(tile.id)) {
+          triggerBladeSharpening(units.hero, 0xfbbf24);
+          toast(`🔥 Kováčňa ${tile.id}: čepele nabrúsené na iskrivé ostrie!`, "#fbbf24");
+        }
+        if (tile.isShop) {
+          document.getElementById("shop-title").textContent = APOTHECARY_IDS.has(tile.id) ? "⚗️ Alchymistická Apotéka" : "⚒️ Kováčska Dielňa";
+          document.getElementById("shop-modal").classList.add("open");
+        } else {
+          document.getElementById("shop-modal").classList.remove("open");
+        }
+        if (units.forestMage) {
+          const mT = tileMap.get(units.forestMage.posId);
+          if (mT && hexHops(tile, mT) <= 1 && units.forestMage.cooldown <= 0) {
+            units.forestMage.cooldown = 3;
+            state.mana = Math.min(9, state.mana + 1); state.herbs += 1;
+            units.forestMage.ctrl.playClip(["Spellcast_Raise", "Cheer"], true);
+            toast("🧚 Mágovia Víl požehnali pútnika (+1💎, +1🌿)!", "#2dd4bf");
+          }
+        }
+        evaluateQuests();
+        renderHud();
+      }
+
+      function performActionOnTile(targetTile) {
+        const hT = tileMap.get(state.heroPos);
+        if (!hT || !targetTile) return;
+        const card = CARDS[state.selectedCard] || CARDS[0];
+        const hops = hexHops(hT, targetTile);
+
+        if (state.mortarArmed) {
+          state.mortarArmed = false;
+          state.mortarShots += 1;
+          state.bulletTime = Math.max(state.bulletTime, 1.4);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: 0xa3e635 }));
+          scene.add(ball);
+          activeProjectiles.push({ mesh: ball, from: hT, to: targetTile, t: 0, dmg: 2 + state.dmgBonus, isEnemy: false });
+          if (units.hero) units.hero.playClip(["Throw", "1H_Melee_Attack_Chop"], true);
+          evaluateQuests();
+          toast(`🎯 Mortár vypálený v Bullet-Time na ${targetTile.id}!`, "#a3e635");
+          renderHud();
+          return;
+        }
+
+        const enemyOnTile = units.enemies.find(e => e.hp > 0 && e.posId === targetTile.id);
+        if (enemyOnTile) {
+          state.selectedEnemyId = enemyOnTile.id;
+          if (hops <= card.range && card.dmg > 0) { strikeEnemy(enemyOnTile, card); return; }
+        }
+
+        const isEnterableBuilding = CASTLE_KEEPS.includes(targetTile.id) || (SHOP_IDS.has(targetTile.id) && hops <= 1);
+        if (isEnterableBuilding) {
+          toggleInteriorDungeon(targetTile);
+          return;
+        }
+        if (targetTile.sector > state.unlockedSector) {
+          toast(`🔒 Sektor ${targetTile.sector} zamknutý! Splň aktívny Quest alebo použi 🔭 Prieskum Orlom [R]!`, "#fbbf24");
+          return;
+        }
+        const path = findHexPath(state.heroPos, targetTile.id, 14);
+        if (!path.length) {
+          if (targetTile.id !== state.heroPos) toast("🚫 Nepriechodný masív (Preleť Orlom [E]!)", "#fbbf24");
+          return;
+        }
+        state.heroQueue = path;
+        if (units.hero) units.hero.playClip(["Running_A", "Running_B"], false);
+        toast(`🥾 Cesta (${path.length} blokov) na ${targetTile.surfaceLabel}`, "#38bdf8");
+      }
+
+      const raycaster = new THREE.Raycaster();
+      const ptr = new THREE.Vector2();
+      let downPt = null;
+      canvas.addEventListener("pointerdown", (e) => { downPt = { x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener("pointermove", (e) => {
+        if (state.inDungeon) { hoverRing.visible = false; return; }
+        const rect = canvas.getBoundingClientRect();
+        ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ptr, camera);
+        const hits = raycaster.intersectObjects(pickMeshes, false);
+        if (hits.length) {
+          const t = hits[0].object.userData.tile;
+          if (!state.hoveredHex || state.hoveredHex.id !== t.id) {
+            state.hoveredHex = t;
+            hoverRing.position.set(t.x, t.elev + 0.19, t.z);
+            hoverRing.visible = true;
+            const hT = tileMap.get(state.heroPos);
+            const hops = hT ? hexHops(hT, t) : 0;
+            document.getElementById("hover-readout").textContent = `${t.id} (${hops}h · ${t.surfaceLabel}${t.sector > state.unlockedSector ? " 🔒" : ""})`;
+            updateAimArc(hT, t, state.mortarArmed);
+          }
+        }
+      });
+      canvas.addEventListener("pointerup", (e) => {
+        if (!downPt || Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 8) return;
+        if (state.inDungeon) { moveInteriorRunner(1, 0); return; }
+        state.lastInputAt = performance.now();
+        state.autopilotActive = false;
+        const rect = canvas.getBoundingClientRect();
+        ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ptr, camera);
+        const hits = raycaster.intersectObjects(pickMeshes, false);
+        if (hits.length) performActionOnTile(hits[0].object.userData.tile);
+      });
+
+      function activateSharpen() {
+        if (state.sharpenCooldown > 0) { toast(`⏳ Brúsenie pripravené o ${state.sharpenCooldown} ťah(ov)`, "#fbbf24"); return; }
+        state.dmgBonus = Math.min(5, state.dmgBonus + 1);
+        state.sharpenCooldown = 2;
+        state.usedSharpen = true;
+        triggerBladeSharpening(units.hero, 0xfbbf24);
+        evaluateQuests();
+        toast(`🔥 Čepeľ nabrúsená! (+1 DMG, celkom +${state.dmgBonus})`, "#fbbf24");
+        renderHud();
+      }
+
+      function activateBulletTime() {
+        if (state.bulletTime > 0) { state.bulletTime = 0; renderHud(); return; }
+        if (state.focus < 20) { toast("⚠️ Málo Focusu na Bullet-Time", "#fbbf24"); return; }
+        state.focus = Math.max(0, state.focus - 35);
+        state.bulletTime = 3.2;
+        if (units.hero) units.hero.playClip(["Blocking", "2H_Melee_Idle"], true);
+        toast("⏱️ BULLET-TIME (0.22x)! Prepínaj karty [1-4] a manévruj!", "#2dd4bf");
+        renderHud();
+      }
+
+      function triggerEagleReconSweep() {
+        state.usedRecon = true;
+        state.eagleReconSweep = 5.5;
+        if (state.eagleHp > 1 && units.enemies.some(e => e.hp > 0 && e.isRanged)) {
+          state.eagleHp = Math.max(1, state.eagleHp - 1);
+        }
+        // Scout forward along axis toward Tatry, Dunaj & Podolia chest bearings & enemy camps
+        revealChunksNearWorldPos(0, -14, 16);
+        revealChunksNearWorldPos(0, 14, 16);
+        revealChunksNearWorldPos(-14, 4, 15);
+        revealChunksNearWorldPos(14, -4, 15);
+        evaluateQuests();
+        toast(`🔭 Orol-Spektátor (${state.eagleHp}/3 HP) preletel nad útočníkmi a predzobrazil mapu!`, "#38bdf8");
+        renderHud();
+      }
+
+      function triggerEagleFlight() {
+        const tgt = state.hoveredHex || tileMap.get((getTargetEnemy() || {}).posId || "m5_s0");
+        const hT = tileMap.get(state.heroPos);
+        if (!tgt || !hT || tgt.id === hT.id || !tgt.passable) return;
+        const cost = Math.max(1, Math.min(4, Math.ceil((tgt.isMtn ? 2.2 : 1.0) * (0.3 + 0.08 * hexHops(hT, tgt)))));
+        if (state.mana < cost) { toast(`Prelet vyžaduje ${cost} 💎 (máš ${state.mana})`, "#fbbf24"); return; }
+        state.mana -= cost;
+        state.bulletTime = Math.max(state.bulletTime, 1.8);
+        const flyCurve = new THREE.CubicBezierCurve3(
+          new THREE.Vector3(hT.x, hT.elev + 0.10, hT.z),
+          new THREE.Vector3(hT.x + (tgt.x - hT.x) * 0.35, 8.0, hT.z + (tgt.z - hT.z) * 0.35),
+          new THREE.Vector3(hT.x + (tgt.x - hT.x) * 0.70, 8.0, hT.z + (tgt.z - hT.z) * 0.70),
+          new THREE.Vector3(tgt.x, tgt.elev + 0.10, tgt.z)
+        );
+        state.eagleFlight = { curve: flyCurve, t: 0 };
+        state.heroQueue = []; state.heroStepAnim = null;
+        onHeroArrivedTile(tgt);
+        toast(`🦅 Prelet ponad Dunaj & Tatry na ${tgt.id}!`, "#38bdf8");
+        renderHud();
+      }
+
+      const _camFwd = new THREE.Vector3();
+      function stepInDirection(screenRight, screenBack) {
+        const hT = tileMap.get(state.heroPos);
+        if (!hT || state.heroStepAnim) return;
+        // Project WASD relative to current camera azimuth so movement always matches screen orientation (zero mental rotation load!)
+        camera.getWorldDirection(_camFwd);
+        _camFwd.y = 0;
+        if (_camFwd.lengthSq() < 1e-6) _camFwd.set(0, 0, -1);
+        _camFwd.normalize();
+        const rightX = -_camFwd.z, rightZ = _camFwd.x;
+        const fwdInput = -screenBack; // screenBack=-1 on W/Up => fwdInput=+1
+        const dx = rightX * screenRight + _camFwd.x * fwdInput;
+        const dz = rightZ * screenRight + _camFwd.z * fwdInput;
+        let best = null, bestDot = -999;
+        for (const [dq, dr] of HEX_DIRS) {
+          const cand = qrMap.get(`${hT.q + dq},${hT.r + dr}`);
+          if (!cand || !cand.passable || cand.sector > state.unlockedSector) continue;
+          const vx = cand.x - hT.x, vz = cand.z - hT.z;
+          const dot = ((vx / (Math.hypot(vx, vz) || 1)) * dx) + ((vz / (Math.hypot(vx, vz) || 1)) * dz);
+          if (dot > bestDot) { bestDot = dot; best = cand; }
+        }
+        if (best) { state.heroQueue = [best.id]; if (units.hero) units.hero.playClip(["Running_A", "Walking_A"], false); }
+      }
+
+      function enemyPerformAttack(en, hT) {
+        if (!en || en.hp <= 0 || !hT) return;
+        const eT = tileMap.get(en.posId);
+        if (!eT) return;
+        en.ctrl.model.rotation.y = Math.atan2(hT.x - eT.x, hT.z - eT.z);
+        if (en.isRanged) {
+          en.ctrl.playClip(["Spellcast_Shoot", "Spellcasting"], true);
+          const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
+          scene.add(bolt);
+          activeProjectiles.push({ mesh: bolt, from: eT, to: hT, t: 0, dmg: 1, isEnemy: true });
+        } else {
+          en.ctrl.playClip(["1H_Melee_Attack_Jump_Chop", "2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Slice"], true);
+          spawnWhetSparks(en.ctrl, 0xfb7185, 7);
+          const dmg = state.shieldActive ? 0 : 1;
+          state.shieldActive = false;
+          if (dmg > 0 && state.heroHp > 0) state.heroHp = Math.max(0, state.heroHp - dmg);
+          if (units.hero) units.hero.playClip(dmg === 0 ? ["Block_Attack"] : ["Hit_A"], true);
+          spawnShockwave(hT.x, hT.elev, hT.z, dmg === 0 ? 0x2dd4bf : 0xfb7185, 3.2);
+        }
+      }
+
+      function executeEndTurn() {
+        state.turn += 1;
+        state.mana = Math.min(9, state.mana + 1);
+        if (state.sharpenCooldown > 0) state.sharpenCooldown -= 1;
+        if (units.forestMage && units.forestMage.cooldown > 0) units.forestMage.cooldown -= 1;
+        const hT = tileMap.get(state.heroPos);
+        let hits = 0;
+        units.enemies.forEach((en) => {
+          if (en.hp <= 0 || !hT) return;
+          const eT = tileMap.get(en.posId);
+          const dist = eT ? hexHops(hT, eT) : 99;
+          if (dist <= AGGRO_RADIUS_HEX) en.aggro = true;
+          if (!en.aggro) { triggerBladeSharpening(en.ctrl, 0xfbbf24); return; }
+          if (en.slowed) { en.slowed = false; return; }
+          if ((en.isRanged && dist <= 4) || (!en.isRanged && dist <= 2)) { hits++; enemyPerformAttack(en, hT); }
+          else if (eT) {
+            const p = findHexPath(en.posId, state.heroPos, 2);
+            if (p.length && p[0] !== state.heroPos) { en.queue = [p[0]]; en.ctrl.playClip(["Running_C", "Running_A"], false); }
+          }
+        });
+        evaluateQuests();
+        toast(hits > 0 ? `⚔️ ${hits} útočníci udreli z rôznych strán!` : `🛡️ Ťah ${state.turn}: Nepriatelia brúsia čepele (+1 💎)`, hits > 0 ? "#fb7185" : "#38bdf8");
+        renderHud();
+      }
+
+      // Crafting & Shop Handlers
+      document.getElementById("btn-craft").addEventListener("click", () => document.getElementById("craft-modal").classList.toggle("open"));
+      document.getElementById("btn-close-craft").addEventListener("click", () => document.getElementById("craft-modal").classList.remove("open"));
+      document.getElementById("btn-craft-sword").addEventListener("click", () => {
+        if (state.ore < 1 || state.relics < 1) { toast("⚠️ Treba 1🪨 Ore + 1✨ Relikviu", "#fbbf24"); return; }
+        state.ore -= 1; state.relics -= 1; state.dmgBonus = Math.min(6, state.dmgBonus + 1);
+        triggerBladeSharpening(units.hero, 0xfbbf24); renderHud();
+        toast("⚔️ Vykovaný Tatranský Meč (+1 trvalý DMG)!", "#fbbf24");
+      });
+      document.getElementById("btn-craft-elixir").addEventListener("click", () => {
+        if (state.herbs < 2) { toast("⚠️ Treba 2🌿 Vílie Byliny", "#fbbf24"); return; }
+        state.herbs -= 2; state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 2); state.mana = Math.min(9, state.mana + 1);
+        renderHud(); toast("🧪 Víli Elixír vypitý (+2 HP, +1 💎)!", "#2dd4bf");
+      });
+      document.getElementById("btn-craft-storm").addEventListener("click", () => {
+        if (state.ore < 1 || state.herbs < 1) { toast("⚠️ Treba 1🪨 Ore + 1🌿 Byliny", "#fbbf24"); return; }
+        state.ore -= 1; state.herbs -= 1;
+        const tgt = getTargetEnemy();
+        const et = tgt ? tileMap.get(tgt.posId) : null;
+        triggerLightningStrike(et ? new THREE.Vector3(et.x, et.elev + 0.5, et.z) : null);
+        if (tgt && tgt.hp > 0) { tgt.hp = Math.max(0, tgt.hp - 2); tgt.ctrl.playClip(tgt.hp <= 0 ? ["Death_A"] : ["Hit_A"], true); }
+        evaluateQuests(); renderHud(); toast("⚡ Búrkový Zvitok zasiahol nepriateľa bleskom (-2 HP)!", "#e0f2fe");
+      });
+
+      document.getElementById("btn-sharpen").addEventListener("click", activateSharpen);
+      document.getElementById("btn-bullet").addEventListener("click", activateBulletTime);
+      document.getElementById("btn-mortar").addEventListener("click", () => { state.mortarArmed = !state.mortarArmed; renderHud(); toast(state.mortarArmed ? "🎯 Mortár pripravený!" : "Mortár zrušený", "#a3e635"); });
+      document.getElementById("btn-eagle").addEventListener("click", triggerEagleFlight);
+      document.getElementById("btn-recon").addEventListener("click", triggerEagleReconSweep);
+      function cycleCameraScope() {
+        state.scopeIdx = (state.scopeIdx + 1) % CAMERA_SCOPES.length;
+        const sc = CAMERA_SCOPES[state.scopeIdx];
+        camera.fov = sc.fov;
+        camera.updateProjectionMatrix();
+        let pivot = tileMap.get(state.heroPos);
+        if (sc.targetEnemy) {
+          const en = getTargetEnemy();
+          if (en && tileMap.get(en.posId)) pivot = tileMap.get(en.posId);
+        }
+        if (pivot) {
+          controls.target.set(pivot.x, pivot.elev + 0.8, pivot.z);
+          camera.position.set(pivot.x + (sc.xOff || 4), sc.height, pivot.z + sc.dist);
+        }
+        document.getElementById("btn-scope").textContent = sc.label;
+        toast(`🔭 Taktický skóp: ${sc.label}`, "#38bdf8");
+      }
+      document.getElementById("btn-scope").addEventListener("click", cycleCameraScope);
+      function cycleLabyrinthBlueprint() {
+        state.labIdx = (state.labIdx + 1) % LABYRINTH_BLUEPRINTS.length;
+        const lb = LABYRINTH_BLUEPRINTS[state.labIdx];
+        if (window.__applyLabBlueprint) window.__applyLabBlueprint(lb.mode);
+        document.getElementById("btn-labyrinth").textContent = lb.label;
+        toast(`🧩 Osnova labyrintu zmenená: ${lb.label}`, "#2dd4bf");
+      }
+      document.getElementById("btn-labyrinth").addEventListener("click", cycleLabyrinthBlueprint);
+
+      // Truly Separated Interior Render Scene ("Render musí byť oddelený v rámci interiérov")
+      const interiorScene = new THREE.Scene();
+      interiorScene.background = new THREE.Color(0x090e1a);
+      interiorScene.fog = new THREE.FogExp2(0x090e1a, 0.016);
+      const intHemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.95);
+      const intKey = new THREE.DirectionalLight(0xfff1d6, 1.85);
+      intKey.position.set(12, 18, 16);
+      const interiorLight = new THREE.PointLight(0xfbbf24, 2.2, 34);
+      interiorScene.add(intHemi); interiorScene.add(intKey); interiorScene.add(interiorLight);
+
+      const interiorGroup = new THREE.Group();
+      interiorGroup.visible = false;
+      interiorScene.add(interiorGroup);
+      state.intRoomCol = 0; state.intRoomTier = 0; state.intJumpArc = 0;
+      state.intCols = 6; state.intTiers = 3;
+      let intRunnerMesh = null;
+      let interiorNpcs = [];
+
+      function buildInteriorNpcMesh(robeHex, accentHex, toolType) {
+        const g = new THREE.Group();
+        const robeM = new THREE.MeshStandardMaterial({ color: robeHex, roughness: 0.65 });
+        const trimM = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.55, roughness: 0.35 });
+        const eyeM = new THREE.MeshBasicMaterial({ color: accentHex });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.78, 8), robeM); body.position.y = 0.42;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })); head.position.y = 1.00;
+        const eyes = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.06), eyeM); eyes.position.set(0, 1.02, 0.17);
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.36, 6), trimM); hat.position.y = 1.34;
+        const prop = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.72, 0.12), trimM);
+        prop.position.set(0.32, 0.62, 0.16); prop.rotation.z = toolType === "hammer" ? -0.55 : 0.25;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.56, 16), new THREE.MeshBasicMaterial({ color: accentHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+        g.add(body, head, eyes, hat, prop, ring);
+        return g;
+      }
+
+      function updateInteriorHudStatus() {
+        const tiers = state.intTiers || 3, cols = state.intCols || 6;
+        const bKind = state.dungeonOrigin && APOTHECARY_IDS.has(state.dungeonOrigin.id) ? "⚗️ APOTÉKA" : (state.dungeonOrigin && SMITHY_IDS.has(state.dungeonOrigin.id) ? "⚒️ KOVÁČŇA" : "🏰 HRAD");
+        const tEl = document.getElementById("int-title-lbl");
+        if (tEl) tEl.textContent = `${bKind} · ODDELENÝ INTERIÉR`;
+        const rEl = document.getElementById("int-room-lbl");
+        if (rEl) rEl.textContent = `Poschodie ${state.intRoomTier + 1}/${tiers} · Miestnosť ${state.intRoomCol + 1}/${cols}`;
+        const cEl = document.getElementById("int-climb-lbl");
+        if (cEl) {
+          cEl.textContent = state.climbingMode ? "🧗 Režim Lezenie (Assassin): ZAPNUTÝ" : "🚶 Režim Lezenie: VYPNUTÝ";
+          cEl.style.color = state.climbingMode ? "var(--lime)" : "var(--muted)";
+        }
+        const nEl = document.getElementById("int-npc-lbl");
+        if (nEl) {
+          const active = interiorNpcs.filter(n => !n.done).map(n => `${n.name} (P${n.tier + 1}·M${n.col + 1})`);
+          nEl.textContent = active.length ? `👥 NPC v budove: ${active.join(" · ")}` : "✅ Všetky NPC úlohy v budove vybavené!";
+        }
+        const bClimb = document.getElementById("btn-int-climb");
+        if (bClimb) bClimb.classList.toggle("cyan-on", state.climbingMode);
+      }
+
+      function moveInteriorRunner(dCol, dTier) {
+        if (!state.inDungeon) return;
+        const maxCol = (state.intCols || 6) - 1, maxTier = (state.intTiers || 3) - 1;
+        const nextCol = Math.max(0, Math.min(maxCol, state.intRoomCol + dCol));
+        const nextTier = Math.max(0, Math.min(maxTier, state.intRoomTier + dTier));
+        if (dTier > 0 && !state.climbingMode) {
+          toast("⚠️ Pre výstup na horné poschodie zapni Lezenie [C]!", "#fbbf24");
+          return;
+        }
+        state.intRoomCol = nextCol;
+        state.intRoomTier = nextTier;
+        const hitNpc = interiorNpcs.find(n => !n.done && n.col === nextCol && n.tier === nextTier);
+        if (hitNpc) {
+          hitNpc.done = true;
+          hitNpc.onInteract();
+          if (hitNpc.mesh) hitNpc.mesh.rotation.y += 0.6;
+        } else if (nextCol === 2 || nextCol === maxCol) {
+          toast("🚩 Dosiahnutý Checkpoint (Vlajka) v budove!", "#38bdf8");
+        }
+        updateInteriorHudStatus();
+      }
+
+      function buildCrossSectionInterior(originTile) {
+        while (interiorGroup.children.length) interiorGroup.remove(interiorGroup.children[0]);
+        interiorGroup.position.set(0, 0, 0);
+        interiorNpcs = [];
+        const isApoth = originTile && APOTHECARY_IDS.has(originTile.id);
+        const isSmith = originTile && SMITHY_IDS.has(originTile.id);
+        const isShopBldg = isApoth || isSmith;
+        const cols = isShopBldg ? 4 : 6;
+        const tiers = isShopBldg ? 2 : 3;
+        state.intCols = cols;
+        state.intTiers = tiers;
+        const chambers = cols * tiers;
+
+        const floorCol = isShopBldg ? 0x443426 : 0x334155;
+        const wallCol = isShopBldg ? 0x2c2017 : 0x1e293b;
+        const pillarCol = isShopBldg ? 0x78350f : 0x64748b;
+        const floorInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.28, 3.0), new THREE.MeshStandardMaterial({ color: floorCol, roughness: 0.56, metalness: 0.20 }), chambers);
+        const backWallInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 2.35, 0.24), new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.76 }), chambers);
+        const pillarInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.20, 2.35, 6), new THREE.MeshStandardMaterial({ color: pillarCol, roughness: 0.52 }), chambers);
+        const archInst = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.24, 0.38), new THREE.MeshStandardMaterial({ color: isShopBldg ? 0x92400e : 0x475569, roughness: 0.5 }), chambers);
+        const ledgeInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.16, 0.35), new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, roughness: 0.35 }), 6);
+        const obstacleInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.68, 2.4), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, roughness: 0.35 }), 6);
+        const checkpointFlagInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05, 0.08, 1.45, 6), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }), 6);
+        const checkpointClothInst = new THREE.InstancedMesh(new THREE.BoxGeometry(0.68, 0.38, 0.05), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), 6);
+
+        const xMid = (cols - 1) * 0.5;
+        const d = new THREE.Object3D();
+        let obsIdx = 0, glowIdx = 0, ledgeIdx = 0;
+        for (let tIdx = 0; tIdx < tiers; tIdx++) {
+          for (let cIdx = 0; cIdx < cols; cIdx++) {
+            const idx = tIdx * cols + cIdx;
+            const cx = (cIdx - xMid) * 2.72, cy = tIdx * 2.45, cz = 0;
+            d.position.set(cx, cy, cz); d.rotation.set(0, 0, 0); d.updateMatrix(); floorInst.setMatrixAt(idx, d.matrix);
+            d.position.set(cx, cy + 1.2, cz - 1.45); d.updateMatrix(); backWallInst.setMatrixAt(idx, d.matrix);
+            d.position.set(cx - 1.32, cy + 1.2, cz - 1.25); d.updateMatrix(); pillarInst.setMatrixAt(idx, d.matrix);
+            d.position.set(cx, cy + 2.28, cz + 1.28); d.updateMatrix(); archInst.setMatrixAt(idx, d.matrix);
+            if (!isShopBldg && (cIdx + tIdx) % 3 === 1 && obsIdx < 6) {
+              d.position.set(cx, cy + 0.48, cz); d.rotation.set(0, 0, 0); d.updateMatrix();
+              obstacleInst.setMatrixAt(obsIdx++, d.matrix);
+            }
+            if ((cIdx === 2 || cIdx === cols - 1) && glowIdx < 6) {
+              d.position.set(cx + 0.65, cy + 0.85, cz - 0.85); d.rotation.set(0, 0, 0); d.updateMatrix();
+              checkpointFlagInst.setMatrixAt(glowIdx, d.matrix);
+              d.position.set(cx + 0.98, cy + 1.36, cz - 0.85); d.updateMatrix();
+              checkpointClothInst.setMatrixAt(glowIdx++, d.matrix);
+            }
+            if (cIdx === Math.min(2, cols - 1) && tIdx < tiers - 1 && ledgeIdx < 6) {
+              d.position.set(cx, cy + 1.15, cz - 1.15); d.updateMatrix(); ledgeInst.setMatrixAt(ledgeIdx++, d.matrix);
+              d.position.set(cx + 0.45, cy + 1.75, cz - 1.15); d.updateMatrix(); ledgeInst.setMatrixAt(ledgeIdx++, d.matrix);
+            }
+          }
+        }
+        [floorInst, backWallInst, pillarInst, archInst, obstacleInst, checkpointFlagInst, checkpointClothInst, ledgeInst].forEach((m) => { m.instanceMatrix.needsUpdate = true; interiorGroup.add(m); });
+
+        // Top-tier Vault Chest / Workbench Prop inside Building
+        const topX = (cols - 1 - xMid) * 2.72, topY = (tiers - 1) * 2.45;
+        const vaultChest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.62), new THREE.MeshStandardMaterial({ color: isSmith ? 0x334155 : 0xb45309, roughness: 0.4, metalness: 0.55 }));
+        vaultChest.position.set(topX, topY + 0.42, -0.35);
+        const vaultGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18), new THREE.MeshBasicMaterial({ color: isApoth ? 0x2dd4bf : 0xfbbf24 }));
+        vaultGem.position.set(topX, topY + 0.88, -0.35);
+        interiorGroup.add(vaultChest); interiorGroup.add(vaultGem);
+
+        // Spawn Interactive NPCs Directly Inside Building Rooms!
+        const npcSpecs = isApoth ? [
+          { name: "⚗️ Majster Apotekár", col: 1, tier: 0, robe: 0x0f766e, accent: 0x2dd4bf, tool: "staff", fn: () => { state.herbs += 1; state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 1); renderHud(); toast("⚗️ Apotekár namiešal elixír (+1 HP, +1🌿)!", "#2dd4bf"); } },
+          { name: "🧚 Bylinkárka", col: 3, tier: 1, robe: 0x6d28d9, accent: 0xa78bfa, tool: "staff", fn: () => { state.mana = Math.min(9, state.mana + 2); renderHud(); toast("🧚 Bylinkárka požehnala pôdu (+2💎)!", "#a78bfa"); } },
+        ] : isSmith ? [
+          { name: "⚒️ Hradný Kováč", col: 1, tier: 0, robe: 0x9a3412, accent: 0xfbbf24, tool: "hammer", fn: () => { state.dmgBonus = Math.min(6, state.dmgBonus + 1); renderHud(); toast("⚒️ Kováč v dielni zakalil ostrie (+1 DMG)!", "#fbbf24"); } },
+          { name: "🛡️ Zbrojár", col: 3, tier: 1, robe: 0x334155, accent: 0x38bdf8, tool: "hammer", fn: () => { state.shieldActive = true; state.ore += 1; renderHud(); toast("🛡️ Zbrojár pripevnil štít (+1🪨 & Kryt)!", "#38bdf8"); } },
+        ] : [
+          { name: "🛡️ Strážca Brány", col: 1, tier: 0, robe: 0x1d4ed8, accent: 0x38bdf8, tool: "staff", fn: () => { state.shieldActive = true; state.focus = Math.min(100, state.focus + 20); renderHud(); toast("🛡️ Strážca Brány požehnal rytiera (+20 Focus & Kryt)!", "#38bdf8"); } },
+          { name: "⚗️ Hradný Alchymista", col: 3, tier: 1, robe: 0x0f766e, accent: 0x2dd4bf, tool: "staff", fn: () => { state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 1); state.mana = Math.min(9, state.mana + 1); renderHud(); toast("⚗️ Alchymista podal posilnenie (+1 HP, +1💎)!", "#2dd4bf"); } },
+          { name: "💀 Kapitán Stráží", col: 4, tier: 2, robe: 0x881337, accent: 0xfb7185, tool: "hammer", fn: () => { state.chestsLooted = Math.min(6, state.chestsLooted + 1); state.relics += 1; state.mana = Math.min(9, state.mana + 2); grantXp(25); renderHud(); toast("👑 Kapitán porazený v priereze! Pokladnica otvorená (+2💎, +1✨)!", "#fbbf24"); } },
+        ];
+        npcSpecs.forEach((sp) => {
+          const m = buildInteriorNpcMesh(sp.robe, sp.accent, sp.tool);
+          const nx = (sp.col - xMid) * 2.72, ny = sp.tier * 2.45 + 0.14;
+          m.position.set(nx + 0.42, ny, -0.35);
+          m.rotation.y = -0.35;
+          interiorGroup.add(m);
+          interiorNpcs.push({ name: sp.name, col: sp.col, tier: sp.tier, baseY: ny, mesh: m, done: false, onInteract: sp.fn });
+        });
+
+        // Articulated Multi-Part Armored Hero Avatar for Separated Interior
+        const runner = new THREE.Group();
+        const steelM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
+        const capeM = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.7 });
+        const visorM = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.36), steelM); torso.position.y = 0.45;
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), steelM); head.position.y = 1.05;
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.08), visorM); visor.position.set(0.06, 1.05, 0.21);
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.66, 0.10), capeM); cape.position.set(-0.08, 0.42, -0.22); cape.rotation.x = 0.14;
+        const sword = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.82, 0.14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85 })); sword.position.set(0.36, 0.62, 0.18); sword.rotation.z = -0.35;
+        runner.add(torso, head, visor, cape, sword);
+        runner.position.set((0 - xMid) * 2.72, 0.16, 0.15);
+        interiorGroup.add(runner);
+        intRunnerMesh = runner;
+      }
+
+      function applyInteriorEnter(origin) {
+        state.inDungeon = true;
+        state.dungeonPacking = false;
+        state.climbingMode = true;
+        state.dungeonOrigin = origin;
+        state.dungeonTime = 0;
+        state.dungeonZoom = 0.08;
+        state.intRoomCol = 0;
+        state.intRoomTier = 0;
+        buildCrossSectionInterior(origin);
+        interiorGroup.visible = true;
+        interiorGroup.scale.setScalar(0.18);
+        document.body.classList.add("mode-interior");
+        document.getElementById("tools-drawer").classList.remove("open");
+        document.getElementById("shop-modal").classList.remove("open");
+        interiorLight.position.set(0, 6.5, 6.5);
+        controls.target.set(0, state.intTiers === 2 ? 1.8 : 2.6, 0);
+        camera.position.set(0, state.intTiers === 2 ? 3.8 : 5.4, state.intTiers === 2 ? 13.5 : 17.5);
+        camera.fov = 44; camera.updateProjectionMatrix();
+        updateInteriorHudStatus();
+        toast(`🏰 Oddelený Interiér budovy ${origin.id} · NPC čakajú vnútri!`, "#2dd4bf");
+      }
+
+      function packInteriorBackToCastle() {
+        state.inDungeon = false;
+        state.dungeonPacking = true;
+        state.climbingMode = false;
+        document.body.classList.remove("mode-interior");
+        interiorGroup.visible = false;
+        hemiLight.intensity = 0.90;
+        sunLight.intensity = ATMOS_PRESETS[state.atmosIdx].sunInt * WEATHER_PRESETS[state.weatherIdx].sunMult;
+        scene.fog.density = WEATHER_PRESETS[state.weatherIdx].fogDens;
+        resetCameraOrientation();
+        renderHud();
+        toast("🗺️ Labyrint zbalený naspäť do budovy hradu — návrat na svet!", "#38bdf8");
+      }
+
+      function toggleInteriorDungeon(castleTile = null, skipConsent = false) {
+        if (state.inDungeon) { packInteriorBackToCastle(); return; }
+        const origin = castleTile || tileMap.get("m3_s0");
+        if (skipConsent) { applyInteriorEnter(origin); return; }
+        state.pendingDungeonOrigin = origin;
+        document.getElementById("dungeon-consent-modal").style.display = "block";
+      }
+      document.getElementById("btn-consent-enter").addEventListener("click", () => {
+        document.getElementById("dungeon-consent-modal").style.display = "none";
+        applyInteriorEnter(state.pendingDungeonOrigin || tileMap.get("m3_s0"));
+      });
+      document.getElementById("btn-consent-cancel").addEventListener("click", () => {
+        document.getElementById("dungeon-consent-modal").style.display = "none";
+      });
+      document.getElementById("btn-dungeon").addEventListener("click", () => toggleInteriorDungeon(null, false));
+      function toggleAutoQuestRun() {
+        state.autoRun = !state.autoRun;
+        if (state.autoRun) {
+          const targetId = CHEST_TILES.find(c => !state.openedChests.has(c) && tileMap.get(c).sector <= state.unlockedSector)
+            || RELIC_TILES.find(r => !state.takenRelics.has(r) && tileMap.get(r).sector <= state.unlockedSector)
+            || ((getTargetEnemy() || {}).posId) || "m5_s0";
+          const path = findHexPath(state.heroPos, targetId, 16);
+          if (path.length) {
+            state.heroQueue = path;
+            if (units.hero) units.hero.playClip(["Running_A", "Running_B"], false);
+            toast(`🧭 Auto-beh s kamerou na päte -> cieľ ${targetId} (${path.length} blokov)!`, "#2dd4bf");
+          } else {
+            state.autoRun = false;
+            toast("🧭 Cieľ už na dosah alebo preleť Orlom [E]!", "#fbbf24");
+          }
+        }
+        renderHud();
+      }
+      document.getElementById("btn-autorun").addEventListener("click", toggleAutoQuestRun);
+      function triggerJumpObstacle() {
+        state.jumpArc = 1.0;
+        if (units.hero) units.hero.playClip(["Jump_Full_Short", "Jump_Full_Long", "Dodge_Forward"], true);
+        const hT = tileMap.get(state.heroPos);
+        if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x38bdf8, 3.0);
+        toast("⚡ Adrenalínový preskok prekážky!", "#a3e635");
+      }
+      document.getElementById("btn-weather").addEventListener("click", (ev) => {
+        state.weatherIdx = (state.weatherIdx + 1) % WEATHER_PRESETS.length;
+        const w = WEATHER_PRESETS[state.weatherIdx];
+        scene.fog.density = w.fogDens;
+        const a = ATMOS_PRESETS[state.atmosIdx];
+        sunLight.intensity = a.sunInt * w.sunMult;
+        rainInst.visible = w.rain;
+        ev.currentTarget.textContent = w.label;
+        if (w.storm) triggerLightningStrike();
+        toast(`🌦️ Počasie: ${w.label}`, w.storm ? "#e0f2fe" : "#38bdf8");
+      });
+      // Biome Artifact Library + Pattern Coordinators (Modifier-controlled instanced reuse across tiles)
+      const BIOME_PATTERN_LIBRARY = {
+        ROYAL_HIGHLANDS: { cragMod: 1.0, forestScaleMod: 1.0, windMod: 1.0, coordinator: "TETRA_TATRY" },
+        DESERT_STEPPE:   { cragMod: 0.92, forestScaleMod: 0.85, windMod: 1.15, coordinator: "DUNE_CORRIDOR" },
+        FAIRY_MAGE_WOODS:{ cragMod: 1.04, forestScaleMod: 1.18, windMod: 1.0, coordinator: "MYSTIC_GROVE" },
+        AOKIGAHARA_DENSE_WOODS:{ cragMod: 1.02, forestScaleMod: 1.24, windMod: 0.95, coordinator: "DENSE_CANOPY" },
+        GLACIER_FROST_FJORD:   { cragMod: 1.14, forestScaleMod: 1.08, windMod: 0.9, coordinator: "GLACIAL_RIDGE" },
+        VOLCANIC_EMBER_CALDERA:{ cragMod: 1.18, forestScaleMod: 0.92, windMod: 1.1, coordinator: "CALDERA_SPIRE" },
+      };
+
+      function toggleAutoCombat() {
+        state.autoCombat = !state.autoCombat;
+        renderHud();
+        toast(state.autoCombat ? "⚔️ Dota/LoL Auto-Útoky kartami ZAPNUTÉ!" : "⚔️ Auto-Útoky vypnuté", "#2dd4bf");
+      }
+      function recruitAlliedSquad() {
+        if (state.mana < 2) { toast("⚠️ Verbovanie vyžaduje 2 💎", "#fbbf24"); return; }
+        state.mana -= 2;
+        state.alliesRecruited += 1;
+        state.explorePeace = false;
+        const hT = tileMap.get(state.heroPos);
+        if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x38bdf8, 4.4);
+        if (units.hero) units.hero.playClip(["Cheer", "Interact"], true);
+        grantXp(10);
+        renderHud();
+        toast(`🏳️ Zverbované Aliančné Vojsko (#${state.alliesRecruited}, +1 DMG zástavy)!`, "#38bdf8");
+      }
+      function retreatStep() {
+        const hT = tileMap.get(state.heroPos);
+        if (!hT) return;
+        const tgt = getTargetEnemy();
+        const eT = tgt ? tileMap.get(tgt.posId) : null;
+        let best = null, bestScore = -999;
+        for (const [dq, dr] of HEX_DIRS) {
+          const cand = qrMap.get(`${hT.q + dq},${hT.r + dr}`);
+          if (!cand || cand.sector > state.unlockedSector) continue;
+          // Mountain Unstuck rule: if standard passable blocked, allow scrambling across non-Keep rock ledges!
+          const canUse = cand.passable || (!CASTLE_KEEPS.includes(cand.id) && cand.elev <= 1.45);
+          if (!canUse) continue;
+          const away = eT ? hexHops(cand, eT) : 1;
+          const roadBonus = cand.isRoad ? 1.5 : 0;
+          if (away + roadBonus > bestScore) { bestScore = away + roadBonus; best = cand; }
+        }
+        if (best) {
+          state.heroQueue = [best.id];
+          state.jumpArc = best.passable ? 0 : 0.85;
+          if (units.hero) units.hero.playClip(["Jump_Full_Short", "Running_A"], true);
+          toast(`💨 Strategický ústup na ${best.id}!`, "#2dd4bf");
+        } else {
+          triggerEagleFlight();
+        }
+      }
+      document.getElementById("btn-tools-toggle").addEventListener("click", () => {
+        const dr = document.getElementById("tools-drawer");
+        dr.classList.toggle("open");
+        document.getElementById("btn-tools-toggle").classList.toggle("cyan-on", dr.classList.contains("open"));
+      });
+      document.getElementById("btn-int-climb").addEventListener("click", () => {
+        state.climbingMode = !state.climbingMode;
+        updateInteriorHudStatus();
+        toast(state.climbingMode ? "🧗 Režim Lezenia (Assassin) ZAPNUTÝ" : "🚶 Režim Lezenia VYPNUTÝ", "#2dd4bf");
+      });
+      document.getElementById("btn-int-jump").addEventListener("click", () => {
+        state.intJumpArc = 1.0;
+        moveInteriorRunner(1, 0);
+        toast("🦘 Skok cez prekážku v interiéri!", "#38bdf8");
+      });
+      document.getElementById("btn-int-fwd").addEventListener("click", () => moveInteriorRunner(1, 0));
+      document.getElementById("btn-int-tier").addEventListener("click", () => moveInteriorRunner(0, 1));
+      document.getElementById("btn-int-exit").addEventListener("click", packInteriorBackToCastle);
+      document.getElementById("btn-cam-reset").addEventListener("click", resetCameraOrientation);
+      document.getElementById("btn-autocombat").addEventListener("click", toggleAutoCombat);
+      document.getElementById("btn-recruit").addEventListener("click", recruitAlliedSquad);
+      document.getElementById("btn-retreat").addEventListener("click", retreatStep);
+      document.getElementById("btn-build").addEventListener("click", () => {
+        state.buildIdx = (state.buildIdx + 1) % HERO_BUILDS.length;
+        const b = HERO_BUILDS[state.buildIdx];
+        if (b.bonusMana) state.mana = Math.min(9, state.mana + 1);
+        renderHud(); toast(`🎭 Zmenený build: ${b.label}`, "#fbbf24");
+      });
+      document.getElementById("btn-mode").addEventListener("click", () => {
+        state.modeIdx = (state.modeIdx + 1) % DUEL_MODES.length;
+        const m = DUEL_MODES[state.modeIdx];
+        if (m.id === "DUEL_1V1") { state.explorePeace = false; state.autoCombat = true; }
+        renderHud(); toast(`⚔️ Herný režim: ${m.label}`, "#fb7185");
+      });
+
+      document.getElementById("btn-env-skin").addEventListener("click", (ev) => {
+        applyBiomeSkin(state.envSkinIdx + 1);
+        const sk = ENV_SKINS[state.envSkinIdx];
+        const pat = BIOME_PATTERN_LIBRARY[sk.id] || BIOME_PATTERN_LIBRARY.ROYAL_HIGHLANDS;
+        mountainBatches.forEach((b) => { b.inst.scale.y = pat.cragMod; });
+        baseForestBatches.forEach((b) => { b.inst.scale.setScalar(pat.forestScaleMod); });
+        ev.currentTarget.textContent = sk.label;
+        toast(`🗺️ Bióm: ${sk.label} (${pat.coordinator})`, "#2dd4bf");
+      });
+      document.getElementById("btn-end-turn").addEventListener("click", executeEndTurn);
+      document.getElementById("btn-close-shop").addEventListener("click", () => document.getElementById("shop-modal").classList.remove("open"));
+      document.getElementById("btn-buy-hp").addEventListener("click", () => {
+        if (state.mana < 1 || state.heroHp >= VITAL_MAX_HP) return;
+        state.mana -= 1; state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + 1); renderHud(); toast("💚 +1 HP v Apotéke", "#2dd4bf");
+      });
+      document.getElementById("btn-buy-dmg").addEventListener("click", () => {
+        if (state.mana < 2) return;
+        state.mana -= 2; state.dmgBonus = Math.min(5, state.dmgBonus + 1);
+        triggerBladeSharpening(units.hero, 0xfbbf24); renderHud(); toast("🔥 Kováč zakalil čepeľ (+1 DMG)", "#fbbf24");
+      });
+      document.getElementById("btn-buy-eagle").addEventListener("click", () => {
+        state.mana = Math.min(9, state.mana + 2); renderHud(); toast("🦅 +2 💎 pre Orlí Prelet", "#38bdf8");
+      });
+      document.getElementById("btn-enter-building").addEventListener("click", () => {
+        const origin = tileMap.get(state.heroPos) || tileMap.get("m3_s0");
+        document.getElementById("shop-modal").classList.remove("open");
+        toggleInteriorDungeon(origin, true);
+      });
+      document.getElementById("btn-reset-match").addEventListener("click", () => {
+        state.turn = 1; state.steps = 0; state.heroHp = VITAL_MAX_HP; state.bossHp = VITAL_MAX_HP;
+        state.eagleHp = 3; state.xp = 0; state.level = 1; state.explorePeace = true; state.lairSpawned = false;
+        state.mana = 4; state.focus = 100; state.dmgBonus = 0; state.heroPos = "m4_s0";
+        state.heroQueue = []; state.heroStepAnim = null; state.bulletTime = 0; state.adrenaline = 0;
+        const hT = tileMap.get("m4_s0");
+        if (units.hero && hT) { units.hero.model.position.set(hT.x, hT.elev + 0.10, hT.z); triggerBladeSharpening(units.hero, 0x38bdf8); }
+        units.enemies.forEach((en) => {
+          en.hp = en.maxHp; en.posId = en.spawnId; en.aggro = false; en.slowed = false; en.queue = []; en.stepMove = null;
+          if (en.id === "lair_raider") { en.hiddenInLair = true; en.ctrl.model.visible = false; en.ring.visible = false; return; }
+          const st = tileMap.get(en.spawnId);
+          if (st) { en.ctrl.model.position.set(st.x, st.elev + 0.10, st.z); en.ring.position.set(st.x, st.elev + 0.12, st.z); en.ring.visible = true; }
+          triggerBladeSharpening(en.ctrl, 0xfbbf24);
+        });
+        renderHud(); toast("🕊️ Nová výprava v Fáze Prieskumu — Mor ho!", "#38bdf8");
+      });
+
+      window.addEventListener("keydown", (ev) => {
+        state.lastInputAt = performance.now();
+        state.autopilotActive = false;
+        const k = ev.key.toLowerCase();
+        if (k === "o" && !state.inDungeon) { document.getElementById("btn-tools-toggle").click(); return; }
+        if (k === "i") { toggleInteriorDungeon(null); return; }
+        if (state.inDungeon) {
+          if (k === "c") { document.getElementById("btn-int-climb").click(); }
+          else if (k === "j" || ev.code === "Space") { ev.preventDefault(); document.getElementById("btn-int-jump").click(); }
+          else if (k === "d" || ev.key === "ArrowRight") moveInteriorRunner(1, 0);
+          else if (k === "a" || ev.key === "ArrowLeft") moveInteriorRunner(-1, 0);
+          else if (k === "w" || ev.key === "ArrowUp") moveInteriorRunner(0, 1);
+          else if (k === "s" || ev.key === "ArrowDown") moveInteriorRunner(0, -1);
+          return;
+        }
+        if (k === "1" || k === "2" || k === "3" || k === "4") selectOrUseCard(Number(k) - 1);
+        else if (k === "q") { state.mortarArmed = !state.mortarArmed; renderHud(); }
+        else if (k === "e") triggerEagleFlight();
+        else if (k === "r") triggerEagleReconSweep();
+        else if (k === "f") activateSharpen();
+        else if (k === "k") document.getElementById("craft-modal").classList.toggle("open");
+        else if (k === "z") cycleCameraScope();
+        else if (k === "x") resetCameraOrientation();
+        else if (k === "l") cycleLabyrinthBlueprint();
+        else if (k === "g") toggleAutoQuestRun();
+        else if (k === "j" || k === "c") {
+          if (k === "c") { state.climbingMode = !state.climbingMode; toast(state.climbingMode ? "🧗 Režim Lezenia / Parkour (Assassin) ZAPNUTÝ" : "Lezenie vypnuté", "#2dd4bf"); }
+          triggerJumpObstacle();
+        }
+        else if (k === "t") toggleAutoCombat();
+        else if (k === "h") recruitAlliedSquad();
+        else if (k === "y") retreatStep();
+        else if (k === "b") document.getElementById("btn-build").click();
+        else if (k === "m") document.getElementById("btn-mode").click();
+        else if (k === "v") document.getElementById("btn-weather").click();
+        else if (ev.code === "Space") { ev.preventDefault(); activateBulletTime(); }
+        else if (ev.key === "Enter") executeEndTurn();
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const alive = units.enemies.filter(e => e.hp > 0);
+          if (alive.length) {
+            const idx = (alive.findIndex(e => e.id === state.selectedEnemyId) + 1) % alive.length;
+            state.selectedEnemyId = alive[idx].id; renderHud();
+          }
+        }
+        else if (k === "w" || ev.key === "ArrowUp") stepInDirection(0, -1);
+        else if (k === "s" || ev.key === "ArrowDown") stepInDirection(0, 1);
+        else if (k === "a" || ev.key === "ArrowLeft") stepInDirection(-1, 0);
+        else if (k === "d" || ev.key === "ArrowRight") stepInDirection(1, 0);
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      const rainDummy = new THREE.Object3D();
+      let fpsFrames = 0, fpsLast = performance.now(), framePhase = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const rawDt = Math.min(0.05, clock.getDelta());
+        const enemyDt = state.bulletTime > 0 ? rawDt * 0.22 : rawDt;
+        const heroDt = state.bulletTime > 0 ? rawDt * 1.15 : rawDt;
+        if (state.bulletTime > 0) state.bulletTime = Math.max(0, state.bulletTime - rawDt);
+
+        mixers.forEach((m) => m.update(state.bulletTime > 0 ? rawDt * 0.45 : rawDt));
+        const tNow = clock.elapsedTime;
+        runResourceMicroservices();
+        waterMesh.position.y = ATMOS_PRESETS[state.atmosIdx].waterY + Math.sin(tNow * 1.2) * 0.04;
+
+        // Dynamic Weather: Rain & Thunderstorm Lightning
+        const curWeather = WEATHER_PRESETS[state.weatherIdx];
+        if (curWeather.rain) {
+          rainDrops.forEach((rd, idx) => {
+            rd.y -= rd.spd * rawDt;
+            rd.x += 2.2 * rawDt;
+            if (rd.y < 0) { rd.y = 22 + Math.random() * 4; rd.x = (Math.random() - 0.5) * 65; }
+            rainDummy.position.set(rd.x, rd.y, rd.z);
+            rainDummy.rotation.set(0, 0, -0.14);
+            rainDummy.updateMatrix();
+            rainInst.setMatrixAt(idx, rainDummy.matrix);
+          });
+          rainInst.instanceMatrix.needsUpdate = true;
+        }
+        if (curWeather.storm) {
+          state.lightningTimer -= rawDt;
+          if (state.lightningTimer <= 0) {
+            state.lightningTimer = 2.0 + Math.random() * 2.4;
+            pushBufferedEvent("LIGHTNING_STORM");
+          }
+        }
+        if (state.lightningFlash > 0) {
+          state.lightningFlash = Math.max(0, state.lightningFlash - rawDt * 4.5);
+          lightningLight.intensity = state.lightningFlash * 9.0;
+          boltLine.material.opacity = state.lightningFlash;
+        } else {
+          lightningLight.intensity = 0;
+          boltLine.material.opacity = 0;
+        }
+
+        // Hero Runner & Camera Follow
+        const hCtrl = units.hero;
+        if (hCtrl) {
+          if (!state.heroStepAnim && state.heroQueue.length > 0) {
+            const fromTile = tileMap.get(state.heroPos);
+            const nextId = state.heroQueue.shift();
+            const toTile = tileMap.get(nextId);
+            if (fromTile && toTile) {
+              const cp = new THREE.CubicBezierCurve3(
+                new THREE.Vector3(fromTile.x, fromTile.elev + 0.10, fromTile.z),
+                new THREE.Vector3(fromTile.x + (toTile.x - fromTile.x) * 0.35, Math.max(fromTile.elev, toTile.elev) + 0.28, fromTile.z + (toTile.z - fromTile.z) * 0.35),
+                new THREE.Vector3(fromTile.x + (toTile.x - fromTile.x) * 0.70, Math.max(fromTile.elev, toTile.elev) + 0.28, fromTile.z + (toTile.z - fromTile.z) * 0.70),
+                new THREE.Vector3(toTile.x, toTile.elev + 0.10, toTile.z)
+              );
+              state.heroStepAnim = { curve: cp, t: 0, toTile };
+            }
+          }
+          if (state.heroStepAnim) {
+            state.heroStepAnim.t = Math.min(1.0, state.heroStepAnim.t + heroDt * 3.1);
+            const p = state.heroStepAnim.curve.getPoint(state.heroStepAnim.t);
+            const tan = state.heroStepAnim.curve.getTangent(state.heroStepAnim.t);
+            const jumpBoost = state.jumpArc > 0 ? Math.sin(state.jumpArc * Math.PI) * 1.45 : 0;
+            if (state.jumpArc > 0) state.jumpArc = Math.max(0, state.jumpArc - rawDt * 2.2);
+            hCtrl.model.position.set(p.x, p.y + jumpBoost, p.z);
+            if (Math.hypot(tan.x, tan.z) > 0.01) {
+              hCtrl.model.rotation.y = Math.atan2(tan.x, tan.z);
+              if (state.autoRun && !state.inDungeon) {
+                // Chase camera right on hero's heels during automated speedrun/quest travel!
+                camera.position.lerp(new THREE.Vector3(p.x - tan.x * 11, p.y + 8.5, p.z - tan.z * 11), rawDt * 3.5);
+              }
+            }
+            if (state.heroStepAnim.t >= 1.0) {
+              const arrived = state.heroStepAnim.toTile;
+              state.heroStepAnim = null;
+              onHeroArrivedTile(arrived);
+              if (state.heroQueue.length === 0) {
+                state.autoRun = false;
+                hCtrl.playClip(["2H_Melee_Idle", "Idle_Combat"], false);
+                renderHud();
+              }
+            }
+          } else if (state.jumpArc > 0) {
+            state.jumpArc = Math.max(0, state.jumpArc - rawDt * 2.2);
+            const curT = tileMap.get(state.heroPos);
+            if (curT) hCtrl.model.position.y = curT.elev + 0.10 + Math.sin(state.jumpArc * Math.PI) * 1.45;
+          }
+        if (state.followHero && !state.eagleFlight && !state.inDungeon) {
+            controls.target.lerp(new THREE.Vector3(hCtrl.model.position.x, 0.5, hCtrl.model.position.z), rawDt * 4.5);
+          }
+        }
+
+        // Card Cooldowns + Idle Autopilot Trigger (>=8s idle -> 0.55x XP Auto-Combat)
+        for (let ci = 0; ci < state.cardCooldowns.length; ci++) {
+          if (state.cardCooldowns[ci] > 0) state.cardCooldowns[ci] = Math.max(0, state.cardCooldowns[ci] - rawDt);
+        }
+        if (!state.autopilotActive && !state.explorePeace && (performance.now() - state.lastInputAt > 8000)) {
+          state.autopilotActive = true;
+          renderHud();
+        }
+        const hT = tileMap.get(state.heroPos);
+        if ((state.autoCombat || (!state.explorePeace && state.autopilotActive)) && hCtrl && hT) {
+          state.autoAtkTimer -= rawDt;
+          if (state.autoAtkTimer <= 0) {
+            state.autoAtkTimer = 2.4;
+            const tgt = getTargetEnemy();
+            const card = CARDS[state.selectedCard] || CARDS[0];
+            if (tgt && tgt.hp > 0 && !tgt.hiddenInLair && hexHops(hT, tileMap.get(tgt.posId)) <= (card.range || 4)) {
+              strikeEnemy(tgt, card);
+            }
+          }
+        }
+
+        // Separated Interior Scene Update ("Render musí byť oddelený v rámci interiérov")
+        if (state.inDungeon) {
+          state.dungeonTime += rawDt;
+          state.dungeonZoom = Math.min(1.0, state.dungeonZoom + rawDt * 2.1);
+          interiorGroup.scale.setScalar(0.18 + 0.82 * state.dungeonZoom);
+          const xMid = ((state.intCols || 6) - 1) * 0.5;
+          if (intRunnerMesh) {
+            if (state.intJumpArc > 0) state.intJumpArc = Math.max(0, state.intJumpArc - rawDt * 2.4);
+            const tx = (state.intRoomCol - xMid) * 2.72;
+            const ty = state.intRoomTier * 2.45 + 0.16 + (state.intJumpArc > 0 ? Math.sin(state.intJumpArc * Math.PI) * 1.15 : 0);
+            intRunnerMesh.position.lerp(new THREE.Vector3(tx, ty, 0.15), Math.min(1.0, rawDt * 8.0));
+          }
+          interiorNpcs.forEach((npc, ni) => {
+            if (!npc.mesh) return;
+            npc.mesh.position.y = npc.baseY + Math.sin(tNow * 2.4 + ni * 1.4) * 0.05;
+            if (!npc.done) npc.mesh.rotation.y = -0.35 + Math.sin(tNow * 1.1 + ni) * 0.18;
+          });
+          const tY = state.intTiers === 2 ? 1.8 : 2.6;
+          controls.target.lerp(new THREE.Vector3(0, tY, 0), rawDt * 5.0);
+          camera.position.lerp(new THREE.Vector3(0, tY + 2.4, state.intTiers === 2 ? 13.5 : 17.5), rawDt * 4.5);
+          const badge = document.getElementById("engine-badge");
+          badge.textContent = `🏰 ODDELENÝ INTERIÉR · ${state.dungeonTime.toFixed(1)}s`;
+          const tEl = document.getElementById("int-timer-lbl");
+          if (tEl) tEl.textContent = `${state.dungeonTime.toFixed(1)}s`;
+        } else if (state.dungeonPacking) {
+          state.dungeonZoom = 0;
+          state.dungeonPacking = false;
+          interiorGroup.visible = false;
+        }
+
+        // High-Altitude Scout Eagle ("A orol musí lietať vyššie", y=11.8+) + Flapping Low-Poly Mimicry Wings
+        if (units.eagle && hCtrl) {
+          const eg = units.eagle;
+          if (state.eagleFlight) {
+            state.eagleFlight.t = Math.min(1.0, state.eagleFlight.t + rawDt * 0.78);
+            const p = state.eagleFlight.curve.getPoint(state.eagleFlight.t);
+            const tan = state.eagleFlight.curve.getTangent(state.eagleFlight.t);
+            hCtrl.model.position.copy(p);
+            eg.position.set(p.x, p.y + 3.2, p.z);
+            if (Math.hypot(tan.x, tan.z) > 0.01) { eg.rotation.y = Math.atan2(tan.x, tan.z); hCtrl.model.rotation.y = eg.rotation.y; }
+            revealChunksNearWorldPos(p.x, p.z, 11.0);
+            if (state.eagleFlight.t >= 1.0) { state.eagleFlight = null; hCtrl.playClip(["Cheer", "2H_Melee_Idle"], true); }
+          } else {
+            if (state.eagleReconSweep > 0) state.eagleReconSweep = Math.max(0, state.eagleReconSweep - rawDt);
+            const speed = state.eagleReconSweep > 0 ? 1.45 : 0.40;
+            const spanX = state.eagleReconSweep > 0 ? 22.0 : 15.0;
+            const spanZ = state.eagleReconSweep > 0 ? 20.0 : 13.5;
+            const ang = tNow * speed;
+            const nx = hCtrl.model.position.x * 0.45 + Math.sin(ang) * spanX;
+            const nz = hCtrl.model.position.z * 0.45 + Math.sin(ang * 2.0) * spanZ * 0.65 - 2.0;
+            const vx = nx - eg.position.x, vz = nz - eg.position.z;
+            eg.position.set(nx, 11.8 + Math.sin(tNow * 2.0) * 0.85, nz);
+            if (Math.hypot(vx, vz) > 0.01) eg.rotation.y = Math.atan2(vx, vz);
+            revealChunksNearWorldPos(nx, nz, state.eagleReconSweep > 0 ? 13.0 : 8.5);
+          }
+          if (units.eagleWings) {
+            const flapHz = (state.eagleFlight || state.eagleReconSweep > 0) ? 10.5 : 5.4;
+            const wingAmp = (state.eagleFlight || state.eagleReconSweep > 0) ? 0.56 : 0.38;
+            const s = Math.sin(tNow * flapHz);
+            if (units.eagleWings.L) units.eagleWings.L.rotation.z = s * wingAmp;
+            if (units.eagleWings.R) units.eagleWings.R.rotation.z = -s * wingAmp;
+          }
+        }
+
+        if (hCtrl) {
+          heroBaseRing.position.set(hCtrl.model.position.x, hCtrl.model.position.y + 0.04, hCtrl.model.position.z);
+          // Smooth Opposing Combat Stance Facing toward targeted Enemy ("jeden tvoril opozíciu pre druhého")
+          const activeTgt = getTargetEnemy();
+          if (!state.heroStepAnim && !state.explorePeace && activeTgt && activeTgt.hp > 0 && !activeTgt.hiddenInLair) {
+            const at = tileMap.get(activeTgt.posId);
+            if (at) {
+              const wantYaw = Math.atan2(at.x - hCtrl.model.position.x, at.z - hCtrl.model.position.z);
+              let diff = wantYaw - hCtrl.model.rotation.y;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              hCtrl.model.rotation.y += diff * Math.min(1.0, rawDt * 6.0);
+              hCtrl.model.rotation.x = 0.07; // Forward combat lean toward opponent
+            }
+          } else {
+            hCtrl.model.rotation.x = 0;
+          }
+        }
+
+        // Smooth Non-Chaotic Coordinated NPC Loop: Peaceful Exploration First -> Staggered Max-2 Aggro -> Algebraic Obstacle Avoidance & Face-to-Face Orientation
+        if (state.npcMoveStagger > 0) state.npcMoveStagger -= enemyDt;
+        const activeAggroCount = units.enemies.filter(e => e.hp > 0 && !e.hiddenInLair && e.aggro).length;
+        const maxAllowedAggro = state.explorePeace ? 0 : Math.min(4, 1 + Math.floor(state.level / 1));
+        const modeAggroR = (DUEL_MODES[state.modeIdx % DUEL_MODES.length] || DUEL_MODES[0]).aggro;
+        const occupiedIds = new Set([state.heroPos, ...units.enemies.filter(e => e.hp > 0 && !e.hiddenInLair).map(e => e.posId)]);
+
+        units.enemies.forEach((en) => {
+          if (en.hp <= 0 || en.hiddenInLair) { en.ring.visible = false; return; }
+          const eT = tileMap.get(en.posId);
+          if (!hT || !eT) return;
+          const dist = hexHops(hT, eT);
+          // Only escalate gradually (prevent all NPCs rushing at once during exploration!)
+          if (!en.aggro && !state.explorePeace && dist <= modeAggroR && activeAggroCount < maxAllowedAggro) {
+            en.aggro = true;
+            if (state.inDungeon) packInteriorBackToCastle(); // Auto-pack castle interior if outdoor fight starts!
+            en.ctrl.playClip(["Taunt", "Taunt_Longer", "Cheer"], true);
+            spawnWhetSparks(en.ctrl, 0xfb7185, 10);
+            spawnShockwave(eT.x, eT.elev, eT.z, 0xfb7185, 4.4);
+            toast(`🚨 ${en.name} vyrazil do súboja (Staggered AI)!`, "#fb7185");
+            renderHud();
+          } else if (!state.explorePeace && dist <= 2 && !en.aggro) {
+            en.aggro = true;
+          }
+
+          if (!en.aggro) {
+            // Peaceful Patrol: sharpen blades & exchange gestures
+            en.sharpenTimer -= enemyDt;
+            if (en.sharpenTimer <= 0) {
+              en.sharpenTimer = 4.2 + Math.random() * 2.8;
+              if (Math.random() < 0.65) triggerBladeSharpening(en.ctrl, en.id === "boss" ? 0xfb7185 : 0xfbbf24);
+              else en.ctrl.playClip(["Cheer", "Taunt", "Blocking"], true);
+            }
+          } else {
+            // Face-to-Face Mutual Orientation toward Hero
+            const wantYaw = Math.atan2(hT.x - en.ctrl.model.position.x, hT.z - en.ctrl.model.position.z);
+            let diff = wantYaw - en.ctrl.model.rotation.y;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            en.ctrl.model.rotation.y += diff * Math.min(1.0, enemyDt * 5.0);
+
+            if (!en.stepMove && en.queue.length === 0 && ((en.isRanged && dist > 3) || (!en.isRanged && dist > 1))) {
+              en.attackCooldown -= enemyDt;
+              if (en.attackCooldown <= 0 && state.npcMoveStagger <= 0) {
+                const path = findHexPath(en.posId, state.heroPos, 4);
+                const nextStep = path.find(pid => !occupiedIds.has(pid));
+                if (nextStep) {
+                  occupiedIds.add(nextStep);
+                  en.queue.push(nextStep);
+                  en.ctrl.playClip(["Running_C", "Running_A"], false);
+                  state.npcMoveStagger = 1.65;
+                  en.attackCooldown = 3.2;
+                }
+              }
+            }
+            if (!en.stepMove && en.queue.length > 0) {
+              const nextId = en.queue.shift();
+              const nt = tileMap.get(nextId);
+              if (nt && nextId !== state.heroPos) { en.stepMove = { from: new THREE.Vector3(eT.x, eT.elev + 0.10, eT.z), to: new THREE.Vector3(nt.x, nt.elev + 0.10, nt.z), nt, t: 0 }; }
+            }
+            if (en.stepMove) {
+              en.stepMove.t = Math.min(1.0, en.stepMove.t + enemyDt * en.speed);
+              en.ctrl.model.position.lerpVectors(en.stepMove.from, en.stepMove.to, en.stepMove.t);
+              // Algebraic Signed Tangent Obstacle Avoidance around neighboring crags/units!
+              const u = en.stepMove.t;
+              const lateralArc = Math.sin(u * Math.PI) * 0.35;
+              const dx = en.stepMove.to.x - en.stepMove.from.x, dz = en.stepMove.to.z - en.stepMove.from.z;
+              const mag = Math.hypot(dx, dz) || 1;
+              en.ctrl.model.position.x += (-dz / mag) * lateralArc;
+              en.ctrl.model.position.z += (dx / mag) * lateralArc;
+              if (en.stepMove.t >= 1.0) { en.posId = en.stepMove.nt.id; en.stepMove = null; en.ctrl.playClip(["Idle_Combat", "Taunt"], false); renderHud(); }
+            } else {
+              en.attackCooldown -= enemyDt;
+              if (en.attackCooldown <= 0) {
+                en.attackCooldown = 4.6;
+                if (Math.random() < 0.32) triggerBladeSharpening(en.ctrl, 0xfbbf24);
+                else { enemyPerformAttack(en, hT); renderHud(); }
+              }
+            }
+          }
+          en.ring.position.set(en.ctrl.model.position.x, en.ctrl.model.position.y + 0.03, en.ctrl.model.position.z);
+        });
+
+        // Subtle Camera-Azimuth Alignment on View-Corner Throwables Panel ("v rohu mapy narotované na zorné pole")
+        const cornerEl = document.getElementById("throwables-corner");
+        if (cornerEl) {
+          const azDeg = Math.max(-14, Math.min(14, (controls.getAzimuthalAngle() * 180 / Math.PI) * 0.25));
+          cornerEl.style.transform = `perspective(700px) rotateY(${azDeg.toFixed(1)}deg)`;
+        }
+
+        for (let i = activeProjectiles.length - 1; i >= 0; i--) {
+          const pr = activeProjectiles[i];
+          const pDt = pr.isEnemy ? enemyDt : heroDt;
+          pr.t = Math.min(1.0, pr.t + pDt * 1.15);
+          const u = pr.t;
+          pr.mesh.position.set(pr.from.x + (pr.to.x - pr.from.x) * u, pr.from.elev + 0.9 + Math.sin(u * Math.PI) * 5.6, pr.from.z + (pr.to.z - pr.from.z) * u);
+          if (pr.spin) { pr.mesh.rotation.x += rawDt * 14; pr.mesh.rotation.z += rawDt * 9; }
+          if (u >= 1.0) {
+            scene.remove(pr.mesh); pr.mesh.geometry.dispose();
+            spawnShockwave(pr.to.x, pr.to.elev, pr.to.z, pr.isEnemy ? 0xfb7185 : 0xa3e635, 3.8);
+            if (pr.isEnemy) {
+              const curHT = tileMap.get(state.heroPos);
+              if (curHT && hexHops(curHT, pr.to) === 0) {
+                const dmg = state.shieldActive ? 0 : pr.dmg;
+                state.shieldActive = false;
+                if (dmg > 0) state.heroHp = Math.max(0, state.heroHp - dmg);
+                if (units.hero) units.hero.playClip(dmg === 0 ? ["Block_Attack"] : ["Hit_A"], true);
+                renderHud();
+              }
+            } else {
+              units.enemies.forEach((en) => {
+                const et = tileMap.get(en.posId);
+                if (en.hp > 0 && et && hexHops(pr.to, et) <= 1) {
+                  en.hp = Math.max(0, en.hp - pr.dmg);
+                  en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : ["Hit_A"], true);
+                }
+              });
+              evaluateQuests(); renderHud();
+            }
+            activeProjectiles.splice(i, 1);
+          }
+        }
+
+        for (let i = activeShockwaves.length - 1; i >= 0; i--) {
+          const sw = activeShockwaves[i];
+          sw.t += rawDt * 1.85;
+          sw.mesh.scale.setScalar(1.0 + sw.t * sw.cap);
+          sw.mesh.material.opacity = Math.max(0, 1.0 - sw.t);
+          if (sw.t >= 1.0) { scene.remove(sw.mesh); sw.mesh.geometry.dispose(); activeShockwaves.splice(i, 1); }
+        }
+
+        for (let i = activeSparks.length - 1; i >= 0; i--) {
+          const sp = activeSparks[i];
+          sp.t += rawDt * 2.1;
+          sp.vy -= rawDt * 7.8;
+          sp.mesh.position.x += sp.vx * rawDt;
+          sp.mesh.position.y += sp.vy * rawDt;
+          sp.mesh.position.z += sp.vz * rawDt;
+          sp.mesh.material.opacity = Math.max(0, 1.0 - sp.t);
+          if (sp.t >= 1.0) { scene.remove(sp.mesh); sp.mesh.material.dispose(); activeSparks.splice(i, 1); }
+        }
+
+        controls.update();
+        renderer.render(state.inDungeon ? interiorScene : scene, camera);
+
+        // Live Non-Cluttered Tactical Callouts (max 2 active pills; completely hidden in separated interior scene)
+        framePhase = (framePhase + 1) % 3;
+        const bLayer = document.getElementById("bubble-layer");
+        if (bLayer && state.inDungeon) {
+          bLayer.querySelectorAll(".thought-bubble").forEach((b) => { b.style.display = "none"; });
+        } else if (units.hero && bLayer && framePhase === 0) {
+          const heroPos3 = units.hero.model.position.clone().add(new THREE.Vector3(0, 3.85, 0)).project(camera);
+          const phase = Math.floor(tNow / 4.2) % 4;
+          const heroCues = [
+            { txt: "🔥 Mor ho! Brús čepeľ", hint: "[F]", fn: "sharpen" },
+            { txt: "🦅 Na Tatry & labyrint", hint: "[R]", fn: "recon" },
+            { txt: "⏱️ Bullet-Time pripravený", hint: "[Space]", fn: "bullet" },
+            { txt: "🏰 Interiér hradu", hint: "[I]", fn: "dungeon" },
+          ];
+          const renderBubble = (id, proj, cue) => {
+            let el = document.getElementById(id);
+            if (!proj || proj.z > 1 || proj.z < -1 || Math.abs(proj.x) > 0.72 || proj.y > 0.75 || proj.y < -0.58) {
+              if (el) el.style.display = "none"; return;
+            }
+            if (!el) {
+              el = document.createElement("div"); el.id = id; el.className = "thought-bubble";
+              el.addEventListener("click", () => {
+                const a = el.dataset.fn;
+                if (a === "sharpen") activateSharpen();
+                else if (a === "recon") triggerEagleReconSweep();
+                else if (a === "bullet") activateBulletTime();
+                else if (a === "dungeon") toggleInteriorDungeon(null);
+              });
+              bLayer.appendChild(el);
+            }
+            el.style.display = "block";
+            el.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
+            el.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
+            if (el.dataset.fn !== cue.fn || el.dataset.txt !== cue.txt) {
+              el.dataset.fn = cue.fn; el.dataset.txt = cue.txt;
+              el.innerHTML = `${cue.txt} <small>${cue.hint}</small>`;
+            }
+          };
+          renderBubble("bub-hero", heroPos3, heroCues[phase]);
+          const bossEn = units.enemies.find(e => e.id === "boss" && e.hp > 0);
+          if (bossEn && bossEn.aggro) {
+            const bProj = bossEn.ctrl.model.position.clone().add(new THREE.Vector3(0, 3.85, 0)).project(camera);
+            renderBubble("bub-boss-sym", bProj, { txt: "⚔️↗ Taktika: Skokový Sek", hint: "[Space]", fn: "bullet" });
+          } else {
+            const bEl = document.getElementById("bub-boss-sym");
+            if (bEl) bEl.style.display = "none";
+          }
+        }
+
+        fpsFrames++;
+        const now = performance.now();
+        if (now - fpsLast >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+          const fpsEl = document.getElementById("fps-lbl");
+          fpsEl.textContent = `${fps} FPS`;
+          fpsEl.style.color = fps >= 30 ? "#a3e635" : "#fbbf24";
+          document.getElementById("dc-lbl").textContent = `Draw calls: ${renderer.info.render.calls} · Tris: ${renderer.info.render.triangles}`;
+          fpsFrames = 0; fpsLast = now;
+        }
+      }
+
+      renderHud();
+      bootSceneAssets();
+      animate();
+    })();
+  </script>
+</body>
+</html>

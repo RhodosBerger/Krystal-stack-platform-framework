@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/krystal_vulkan_power_nodes/aether_archipelago_horizon_preset.gd" id="1_arch"]
+[ext_resource type="Script" path="res://scenes/ReactivePvpArena.gd" id="2_ctrl"]
+
+[node name="ReactivePvpArena" type="Node3D"]
+script = ExtResource("2_ctrl")
+
+[node name="ArchipelagoHorizonPreset" type="Node3D" parent="."]
+script = ExtResource("1_arch")
+
+[node name="HexArchipelagoMultiMesh" type="MultiMeshInstance3D" parent="."]
+
+[node name="OhmRailCamera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, 0, 9.5, 11.5)
+fov = 52.0
+
+[node name="CitadelSunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
+light_color = Color(0.972549, 0.945098, 0.87451, 1)
+light_energy = 1.25

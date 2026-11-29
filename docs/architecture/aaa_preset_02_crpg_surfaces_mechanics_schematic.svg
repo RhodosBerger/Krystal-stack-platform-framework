@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="60%" stop-color="#0c1526"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="cyanGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.18"/>
+    </linearGradient>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#c084fc"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="760" fill="url(#bgGrad)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="20" width="1232" height="68" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="44" y="49" fill="#38bdf8" font-family="Consolas, monospace" font-size="20" font-weight="bold">
+    NANOBANANA PRESET #2 · PRESET_CRPG_SURFACE_COMBOS + EXTENSIBLE MECHANIC SOCKETS
+  </text>
+  <text x="44" y="73" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">
+    BaseArenaSurface Inheritance (4 Biomove Triedy) · OP_OHM_SUPERCONDUCT_ARC · ActionMechanicsVisualRegistry (Zero-Rebuild Future Sockets)
+  </text>
+  <rect x="1030" y="34" width="206" height="40" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+  <text x="1044" y="59" fill="#6ee7b7" font-family="Consolas, monospace" font-size="13" font-weight="bold">
+    VITAL_MAX_HP=6 · UMA&lt;0.78
+  </text>
+
+  <!-- LEFT PANEL: RPG Surface Class Inheritance Tree -->
+  <rect x="24" y="106" width="380" height="420" rx="10" fill="#0b1220" stroke="#334155" stroke-width="1.5"/>
+  <text x="42" y="132" fill="#fbbf24" font-family="Consolas, monospace" font-size="14" font-weight="bold">
+    1. DEDIČNOSŤ RPG POVRCHOV (Python &amp; WebGL2)
+  </text>
+
+  <!-- Base Class -->
+  <rect x="64" y="150" width="300" height="66" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="80" y="173" fill="#93c5fd" font-family="Consolas, monospace" font-size="13" font-weight="bold">BaseArenaSurface (Abstract)</text>
+  <text x="80" y="191" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">bevel_padding, margin, resistance_ohm</text>
+  <text x="80" y="206" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">interact(op_name) -&gt; SurfaceReactionSpec</text>
+
+  <!-- Inheritance arrows -->
+  <line x1="120" y1="216" x2="120" y2="250" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowAmber)"/>
+  <line x1="214" y1="216" x2="214" y2="316" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowCyan)"/>
+  <line x1="294" y1="216" x2="294" y2="382" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <line x1="340" y1="216" x2="340" y2="448" stroke="#f97316" stroke-width="1.5"/>
+
+  <!-- Subclass 1 -->
+  <rect x="44" y="252" width="340" height="54" rx="6" fill="#1c1917" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="58" y="274" fill="#fbbf24" font-family="Consolas, monospace" font-size="12" font-weight="bold">BastionCitadelSurface (Amber Aegis)</text>
+  <text x="58" y="293" fill="#e7e5e4" font-family="Consolas, monospace" font-size="10.5">shield_barrier=+1 · elev=+0.45 · basalt bevel</text>
+
+  <!-- Subclass 2 -->
+  <rect x="44" y="318" width="340" height="54" rx="6" fill="#082f49" stroke="#22d3ee" stroke-width="1.4"/>
+  <text x="58" y="340" fill="#22d3ee" font-family="Consolas, monospace" font-size="12" font-weight="bold">LeyManaConduitSurface (Cyan Superconduct)</text>
+  <text x="58" y="359" fill="#cffafe" font-family="Consolas, monospace" font-size="10.5">ohm_conductance=0.96 · OP_OHM_SUPERCONDUCT_ARC</text>
+
+  <!-- Subclass 3 -->
+  <rect x="44" y="384" width="340" height="54" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.4"/>
+  <text x="58" y="406" fill="#6ee7b7" font-family="Consolas, monospace" font-size="12" font-weight="bold">LivingGroveSanctuarySurface (Bio-Spore)</text>
+  <text x="58" y="425" fill="#d1fae5" font-family="Consolas, monospace" font-size="10.5">spore_heal=+1 (cap HP&lt;=6) · mana tether anchor</text>
+
+  <!-- Subclass 4 -->
+  <rect x="44" y="450" width="340" height="54" rx="6" fill="#431407" stroke="#f97316" stroke-width="1.4"/>
+  <text x="58" y="472" fill="#fb923c" font-family="Consolas, monospace" font-size="12" font-weight="bold">RiftCataclysmCrucibleSurface (Lava Vent)</text>
+  <text x="58" y="491" fill="#ffedd5" font-family="Consolas, monospace" font-size="10.5">burn_hazard · triggers shock/blast surface combos</text>
+
+  <!-- CENTER PANEL: Grounded Topological Projection of NanoBanana #2 -->
+  <rect x="422" y="106" width="440" height="420" rx="10" fill="#090f1d" stroke="#22d3ee" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="440" y="132" fill="#e2e8f0" font-family="Consolas, monospace" font-size="14" font-weight="bold">
+    2. IZOMETRICKÁ PROJEKCIA ARÉNY (FOV 32° · 3 Socket Slots)
+  </text>
+
+  <!-- Stylized hex clusters matching aaa_preset_02_crpg_surfaces_mechanics -->
+  <!-- Bastion Citadel Cluster (left) -->
+  <polygon points="480,260 510,242 540,260 540,292 510,310 480,292" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="540,260 570,242 600,260 600,292 570,310 540,292" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="510,310 540,292 570,310 570,342 540,360 510,342" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
+  <text x="478" y="232" fill="#fbbf24" font-family="Consolas, monospace" font-size="11">Bastion (Shield Walls)</text>
+
+  <!-- Living Grove Cluster (top-right) -->
+  <polygon points="690,235 720,217 750,235 750,267 720,285 690,267" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <polygon points="750,235 780,217 810,235 810,267 780,285 750,267" fill="#065f46" stroke="#34d399" stroke-width="2"/>
+  <circle cx="720" cy="245" r="4" fill="#5eead4"/>
+  <circle cx="780" cy="240" r="4" fill="#5eead4"/>
+  <text x="698" y="206" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11">Living Grove (Spores)</text>
+
+  <!-- Ley Mana Conduit Diagonal -->
+  <polygon points="600,320 630,302 660,320 660,352 630,370 600,352" fill="#0c4a6e" stroke="#22d3ee" stroke-width="2.2"/>
+  <polygon points="540,365 570,347 600,365 600,397 570,415 540,397" fill="#0c4a6e" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="588" y="340" fill="#67e8f9" font-family="Consolas, monospace" font-size="10.5">Valkyrie</text>
+
+  <!-- Rift Crucible Bottom-Right -->
+  <polygon points="710,385 740,367 770,385 770,417 740,435 710,417" fill="#451a03" stroke="#f97316" stroke-width="2"/>
+  <polygon points="770,385 800,367 830,385 830,417 800,435 770,417" fill="#451a03" stroke="#f97316" stroke-width="2"/>
+  <text x="735" y="405" fill="#fed7aa" font-family="Consolas, monospace" font-size="10.5">Colossus</text>
+
+  <!-- Superconduct Arc Valkyrie -> Colossus -->
+  <path d="M642,338 Q680,355 705,368 T745,392" fill="none" stroke="#67e8f9" stroke-width="2.5" stroke-dasharray="6,3"/>
+  <text x="665" y="346" fill="#a5f3fc" font-family="Consolas, monospace" font-size="10">OP_OHM_ARC</text>
+
+  <!-- Holographic Future Socket 1: GRAVITY_VORTEX_PULL -->
+  <ellipse cx="520" cy="186" rx="34" ry="11" fill="none" stroke="#c084fc" stroke-width="2.2"/>
+  <ellipse cx="520" cy="186" rx="22" ry="7" fill="none" stroke="#22d3ee" stroke-width="1.6"/>
+  <text x="444" y="164" fill="#d8b4fe" font-family="Consolas, monospace" font-size="10.5">[F1] GRAVITY_VORTEX_PULL</text>
+
+  <!-- Holographic Future Socket 2: TOTEM_SYNAPSE_LINK -->
+  <polygon points="638,162 658,184 638,206 618,184" fill="#22d3ee" fill-opacity="0.16" stroke="#fbbf24" stroke-width="1.8"/>
+  <line x1="652" y1="196" x2="720" y2="245" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="580" y="152" fill="#fde68a" font-family="Consolas, monospace" font-size="10.5">[F2] TOTEM_SYNAPSE_LINK</text>
+
+  <!-- Holographic Future Socket 3: SURFACE_TRANSMUTE_ALCH -->
+  <polygon points="606,458 636,442 666,458 666,482 636,498 606,482" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="2"/>
+  <text x="560" y="514" fill="#fbbf24" font-family="Consolas, monospace" font-size="10.5">[F3] SURFACE_TRANSMUTE_ALCH</text>
+
+  <!-- RIGHT PANEL: ActionMechanicsVisualRegistry & Zero-Rebuild Primitives -->
+  <rect x="880" y="106" width="376" height="420" rx="10" fill="#0b1220" stroke="#c084fc" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="898" y="132" fill="#d8b4fe" font-family="Consolas, monospace" font-size="14" font-weight="bold">
+    3. EXTENSIBLE MECHANIC VISUAL REGISTRY
+  </text>
+  <text x="898" y="152" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">
+    Pridávanie budúcich mechaník bez zmeny jadra GPU
+  </text>
+
+  <!-- Primitives mapping -->
+  <rect x="898" y="166" width="340" height="72" rx="6" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="912" y="187" fill="#c7d2fe" font-family="Consolas, monospace" font-size="12" font-weight="bold">4 Zero-Rebuild WebGL2 Primitíva:</text>
+  <text x="912" y="206" fill="#e0e7ff" font-family="Consolas, monospace" font-size="11">• RING_BEACON   (Vortex / Mobility)</text>
+  <text x="912" y="222" fill="#e0e7ff" font-family="Consolas, monospace" font-size="11">• TWIN_ARC      (Conduit / Synapse Tether)</text>
+  <text x="1088" y="206" fill="#e0e7ff" font-family="Consolas, monospace" font-size="11">• PRISM_HOLO</text>
+  <text x="1088" y="222" fill="#e0e7ff" font-family="Consolas, monospace" font-size="11">• PYRAMID_SIGIL</text>
+
+  <!-- Core Actions -->
+  <rect x="898" y="248" width="340" height="92" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="912" y="269" fill="#38bdf8" font-family="Consolas, monospace" font-size="12" font-weight="bold">Core Combat Signifiers (4 aktivne):</text>
+  <text x="912" y="288" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">CHESS_MOVE · MORTAR_VOLLEY</text>
+  <text x="912" y="305" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">CHAIN_LIGHTNING · PARRY_DOME</text>
+  <text x="912" y="324" fill="#67e8f9" font-family="Consolas, monospace" font-size="10.5">GET/POST /api/showcase/action_signifiers</text>
+
+  <!-- Future Pluggable Mechanics -->
+  <rect x="898" y="352" width="340" height="156" rx="6" fill="#1f122b" stroke="#c084fc" stroke-width="1.4"/>
+  <text x="912" y="374" fill="#e879f9" font-family="Consolas, monospace" font-size="12" font-weight="bold">Future Mechanic Sockets (register_mechanic):</text>
+  <text x="912" y="395" fill="#f3e8ff" font-family="Consolas, monospace" font-size="11">1. GRAVITY_VORTEX_PULL  [RING_BEACON]</text>
+  <text x="912" y="413" fill="#f3e8ff" font-family="Consolas, monospace" font-size="11">2. TOTEM_SYNAPSE_LINK   [TWIN_ARC]</text>
+  <text x="912" y="431" fill="#f3e8ff" font-family="Consolas, monospace" font-size="11">3. SURFACE_TRANSMUTE    [PRISM_HOLO]</text>
+  <text x="912" y="449" fill="#f3e8ff" font-family="Consolas, monospace" font-size="11">4. PHASE_CLONE_DECOY    [PYRAMID_SIGIL]</text>
+  <text x="912" y="472" fill="#86efac" font-family="Consolas, monospace" font-size="10.5">+ Dynamic runtime registration via JSON/API</text>
+  <text x="912" y="490" fill="#fca5a5" font-family="Consolas, monospace" font-size="10.5">ContractViolation if UMA &gt;= 0.78 (ΔS = 0)</text>
+
+  <!-- BOTTOM PIPELINE & INVARIANTS BAR -->
+  <rect x="24" y="546" width="1232" height="190" rx="10" fill="#0b1220" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="44" y="574" fill="#34d399" font-family="Consolas, monospace" font-size="14" font-weight="bold">
+    4. DETERMINISTICKÁ PIPELINE &amp; EPISTEMICKÁ KONTROLA PRESETU #2
+  </text>
+
+  <!-- Pipeline Boxes -->
+  <rect x="44" y="594" width="218" height="72" rx="8" fill="#172554" stroke="#60a5fa"/>
+  <text x="58" y="618" fill="#93c5fd" font-family="Consolas, monospace" font-size="12" font-weight="bold">PromptCompositionSolver</text>
+  <text x="58" y="638" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Inherit RPG surfaces +</text>
+  <text x="58" y="653" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">heuristic beam pairs</text>
+
+  <line x1="262" y1="630" x2="294" y2="630" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <rect x="296" y="594" width="226" height="72" rx="8" fill="#1e1b4b" stroke="#c084fc"/>
+  <text x="310" y="618" fill="#d8b4fe" font-family="Consolas, monospace" font-size="12" font-weight="bold">ActionMechanicsRegistry</text>
+  <text x="310" y="638" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Bind Core + Future Sockets</text>
+  <text x="310" y="653" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Budgeted per MB/frame</text>
+
+  <line x1="522" y1="630" x2="554" y2="630" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <rect x="556" y="594" width="226" height="72" rx="8" fill="#064e3b" stroke="#34d399"/>
+  <text x="570" y="618" fill="#6ee7b7" font-family="Consolas, monospace" font-size="12" font-weight="bold">WebGL2 Hologram Layer</text>
+  <text x="570" y="638" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Render 4 primitive types</text>
+  <text x="570" y="653" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">over inherited hexes</text>
+
+  <line x1="782" y1="630" x2="814" y2="630" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+  <rect x="816" y="594" width="212" height="72" rx="8" fill="#31102f" stroke="#f472b6"/>
+  <text x="830" y="618" fill="#f9a8d4" font-family="Consolas, monospace" font-size="12" font-weight="bold">Proposer != Evaluator</text>
+  <text x="830" y="638" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Zero bare asserts (0)</text>
+  <text x="830" y="653" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">Pytest CI + User Gate #2</text>
+
+  <line x1="1028" y1="630" x2="1058" y2="630" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <rect x="1060" y="594" width="176" height="72" rx="8" fill="#0f172a" stroke="#fbbf24"/>
+  <text x="1074" y="618" fill="#fbbf24" font-family="Consolas, monospace" font-size="12" font-weight="bold">Preset #3 Queue</text>
+  <text x="1074" y="638" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">LOCKED until User</text>
+  <text x="1074" y="653" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">approves Preset #2</text>
+
+  <text x="44" y="704" fill="#94a3b8" font-family="Consolas, monospace" font-size="12">
+    Grounded in: aaa_preset_02_crpg_surfaces_mechanics_1795956985712.jpg · procedural_scene_compositor.py · hub_router.py · krystal_stack_webgl2_arena.html
+  </text>
+</svg>

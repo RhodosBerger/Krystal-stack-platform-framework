@@ -780,6 +780,11 @@ class KrystalHubHandler(BaseHTTPRequestHandler):
         if rails_api.is_rails_path(self.path):
             rails_api.handle(self, "GET")
             return
+        # ── Isolated Last Tribe × Krystal Showcase Subproject API ──
+        from projects.last_tribe_vulkan_hybrid_showcase import hub_router as showcase_hub_router
+        if showcase_hub_router.is_showcase_path(self.path):
+            showcase_hub_router.handle_showcase_request(self, "GET")
+            return
         parsed = urlparse(self.path)
         path = parsed.path
         norm_path = path.rstrip("/") if path != "/" else "/"
@@ -4333,6 +4338,10 @@ class KrystalHubHandler(BaseHTTPRequestHandler):
         from krystal_web_hub import rails_api
         if rails_api.is_rails_path(self.path):
             rails_api.handle(self, "POST")
+            return
+        from projects.last_tribe_vulkan_hybrid_showcase import hub_router as showcase_hub_router
+        if showcase_hub_router.is_showcase_path(self.path):
+            showcase_hub_router.handle_showcase_request(self, "POST")
             return
         content_length = int(self.headers.get("Content-Length", 0))
         body = self.rfile.read(content_length).decode("utf-8", errors="replace")

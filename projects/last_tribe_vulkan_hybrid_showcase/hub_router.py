@@ -1,0 +1,804 @@
+#!/usr/bin/env python3
+"""
+LAST TRIBE × KRYSTAL STACK // ISOLATED MISSION CONTROL SHOWCASE HTTP ROUTER
+===========================================================================
+Cleanly bridges `krystal_web_hub/server.py` (`/api/showcase/*`) to the isolated
+`projects/last_tribe_vulkan_hybrid_showcase/` engine without coupling game logic
+into core `krystal_kernel` or `krystal_web_hub` internals.
+
+Constitutional Invariants:
+  - VITAL_MAX_HP == 6 (ContractViolation -> HTTP 400, Delta S == 0)
+  - Capped POST body (max 65,536 bytes)
+  - Zero bare `assert` statements.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict
+from urllib.parse import parse_qs, urlparse
+
+from krystal_kernel.constants import VITAL_MAX_HP, ContractViolation
+from projects.last_tribe_vulkan_hybrid_showcase.action_knowledge_model import ActionKnowledgeBase
+from projects.last_tribe_vulkan_hybrid_showcase.derived_game_pattern_io_modules import (
+    evaluate_all_derived_pattern_io,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.godot_mortar_benchmark_template import (
+    HexStepwiseMortarBenchmarkTemplate,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+    ART_DIRECTOR_MODE_DIRECTIVES,
+    ModularDisplaySystem,
+    PredictiveEventChannel,
+    ProceduralSceneCompositor,
+    PromptCompositionSolver,
+    SelfImprovingCalibrationModule,
+    Sims3SocialMatrixAndLLMSubsystem,
+    TransitionCombinatoricsEngine,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.aaa_knowledge_pipeline import AAAKnowledgePipeline
+from projects.last_tribe_vulkan_hybrid_showcase.spatial_movement_bounds_and_adventure_ms import (
+    AdventureParallelAIMicroservice,
+    HardwareSemaphoreScenePipeline,
+    SpatialMovementBoundsSolver,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.tactical_enemy_director import TacticalEnemyDirector
+from projects.last_tribe_vulkan_hybrid_showcase.xerj_dusan_krystal_synthesis import run_unified_synthesis_probe
+from projects.last_tribe_vulkan_hybrid_showcase.showcase_engine import (
+    AccelerationCalibrationLoop,
+    BackOfficeManagerAndLoreAuditScaler,
+    BranchAlignmentDebugger,
+    FrameRateSynchronizedScenarioGenerator,
+    GoogleMapsArLocationGenerator,
+    KrystalMultiTensorTacticalModel,
+    LocalComputeUtilizationPredictor,
+    PersistentSceneMemoryGenerator,
+    SovereignScenarioAndDlcHorizonEngine,
+    SpatialDirectiveSpec,
+    UnthrottledGoCoreObserverAndArCorpusBridge,
+    WslGnomeMultimodalPodBackend,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.wsl_gnome_pod_daemon import WslGnomePodDaemonBridge
+
+MAX_SHOWCASE_BODY_BYTES: int = 65_536
+
+
+def is_showcase_path(raw_path: str) -> bool:
+    route = raw_path.split("?", 1)[0].rstrip("/")
+    return route == "/api/showcase" or route.startswith("/api/showcase/")
+
+
+def _read_capped_json_body(handler: Any) -> Dict[str, Any]:
+    raw_len = handler.headers.get("Content-Length", "0")
+    try:
+        length = int(raw_len)
+    except ValueError as exc:
+        raise ContractViolation("Invalid Content-Length header", violation_code="ERR_HTTP_LEN") from exc
+    if length < 0 or length > MAX_SHOWCASE_BODY_BYTES:
+        raise ContractViolation(
+            f"Payload size {length} exceeds cap {MAX_SHOWCASE_BODY_BYTES}",
+            violation_code="ERR_HTTP_BODY_CAP",
+        )
+    if length == 0:
+        return {}
+    raw = handler.rfile.read(length).decode("utf-8", errors="replace")
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ContractViolation("Malformed JSON payload", violation_code="ERR_HTTP_JSON") from exc
+    if not isinstance(parsed, dict):
+        raise ContractViolation("JSON payload must be an object", violation_code="ERR_HTTP_JSON_OBJ")
+    return parsed
+
+
+def handle_showcase_request(handler: Any, method: str) -> None:
+    parsed = urlparse(handler.path)
+    route = parsed.path.rstrip("/")
+    qs = parse_qs(parsed.query)
+
+    try:
+        if method == "GET" and route == "/api/showcase/status":
+            audit = BranchAlignmentDebugger.audit_workspace_and_branches()
+            go_obs = UnthrottledGoCoreObserverAndArCorpusBridge.scrape_isolated_telemetry_snapshot()
+            local_pred = LocalComputeUtilizationPredictor.predict_local_requirements(target_fps=120, active_pvp_arenas=1)
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "branch_audit": audit,
+                    "go_core_observer": go_obs,
+                    "local_compute_prediction": local_pred,
+                }
+            )
+            return
+
+        if method == "GET" and route == "/api/showcase/pvp_step":
+            tribe = str(qs.get("tribe", ["crystal"])[0])
+            bonus_tier = int(qs.get("bonus_tier", ["3"])[0])
+            uma = float(qs.get("uma", ["0.34"])[0])
+            directive = SpatialDirectiveSpec(
+                directive_id="HUB_PVP_STEP",
+                scene_id="DEMO_01_TABLETOP_6ZONE_SYNC",
+                tribe=tribe,
+                terrain_function="border",
+                seed=101,
+                hex_radius=3,
+                base_radius_px=140.0,
+                harmonic_lobes=6,
+                payload_bytes=16384,
+                uma_utilization=uma,
+                voltage_v=11.4,
+                resistance_ohms=1.8,
+            )
+            kmttm = KrystalMultiTensorTacticalModel.evaluate_and_calibrate(directive, bonus_tier=bonus_tier)
+            pod = WslGnomeMultimodalPodBackend().orchestrate_pod_session({"webgpu": True, "webgl2": True}, uma_utilization=uma)
+            gen = PersistentSceneMemoryGenerator()
+            gen.generate_and_memorize_scene(directive)
+            paced = FrameRateSynchronizedScenarioGenerator(gen).synthesize_into_engine_refresh_rate(refresh_hz=120)
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "kmttm_16d": kmttm,
+                    "wsl_gnome_pod": pod,
+                    "frame_paced_scenario": paced,
+                }
+            )
+            return
+
+        if route == "/api/showcase/gmaps_ar":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            city = str(body.get("city", qs.get("city", ["bratislava_castle_danube"])[0]))
+            folds = int(body.get("dihedral_folds_n", qs.get("folds", ["6"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.38"])[0]))
+            ar_res = GoogleMapsArLocationGenerator.transform_city_to_ar_location(
+                city_key=city,
+                dihedral_folds_n=folds,
+                uma_utilization=uma,
+                memory_gen=PersistentSceneMemoryGenerator(),
+            )
+            handler.send_json({"status": "OK", **ar_res})
+            return
+
+        if method == "POST" and route == "/api/showcase/calibration_loop":
+            body = _read_capped_json_body(handler)
+            steps = int(body.get("steps", 4))
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = AccelerationCalibrationLoop.run_stepwise_loop(steps=steps, vital_hp=vital_hp)
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if method == "POST" and route == "/api/showcase/backoffice":
+            body = _read_capped_json_body(handler)
+            events = body.get("events", [])
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = BackOfficeManagerAndLoreAuditScaler.scale_user_inputs_for_backoffice(events, vital_hp=vital_hp)
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if method == "POST" and route == "/api/showcase/scenario_horizon":
+            body = _read_capped_json_body(handler)
+            psi = float(body.get("wave_disturbance_delta_psi", 0.15))
+            dlc = str(body.get("owned_dlc_id", "DLC_01_HORIZON_CROSSING_PACK"))
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = SovereignScenarioAndDlcHorizonEngine.evaluate_player_choice_and_horizon(
+                wave_disturbance_delta_psi=psi,
+                owned_dlc_id=dlc,
+                vital_hp=vital_hp,
+            )
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/pod_daemon":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0]))
+            gear = int(body.get("gear", qs.get("gear", ["3"])[0]))
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = WslGnomePodDaemonBridge().run_pod_daemon_tick(
+                client_capabilities=body.get("client_capabilities"),
+                uma_utilization=uma,
+                gear=gear,
+                vital_hp=vital_hp,
+            )
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/mortar_hex_benchmark":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            oq = int(body.get("origin_q", qs.get("oq", ["-2"])[0]))
+            or_ = int(body.get("origin_r", qs.get("or", ["1"])[0]))
+            tq = int(body.get("target_q", qs.get("tq", ["2"])[0]))
+            tr = int(body.get("target_r", qs.get("tr", ["-1"])[0]))
+            biome = str(body.get("biome", qs.get("biome", ["GLACIER"])[0]))
+            tribe = str(body.get("tribe", qs.get("tribe", ["crystal"])[0]))
+            preset_id = str(body.get("preset_id", qs.get("preset", ["PRESET_INTEL_UMA_24GB_120HZ"])[0]))
+            vel = float(body.get("muzzle_velocity_mps", qs.get("v", ["36.0"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0]))
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = HexStepwiseMortarBenchmarkTemplate.evaluate_benchmark_turn(
+                origin_q=oq,
+                origin_r=or_,
+                target_q=tq,
+                target_r=tr,
+                biome=biome,
+                tribe=tribe,
+                preset_id=preset_id,
+                muzzle_velocity_mps=vel,
+                uma_utilization=uma,
+                vital_hp=vital_hp,
+                run_live_llm_probe=bool(body.get("run_live_llm_probe", True)),
+            )
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/chatbot":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            query = str(body.get("query", qs.get("q", ["Vysvetli mortar a Krystal vykon"])[0]))
+            biome = str(body.get("biome", qs.get("biome", ["GLACIER"])[0]))
+            tribe = str(body.get("tribe", qs.get("tribe", ["crystal"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0]))
+            vital_hp = int(body.get("vital_max_hp", VITAL_MAX_HP))
+            res = HexStepwiseMortarBenchmarkTemplate.answer_showcase_chatbot(
+                query=query,
+                biome=biome,
+                tribe=tribe,
+                uma_utilization=uma,
+                vital_hp=vital_hp,
+            )
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/knowledge_segments":
+            kb = ActionKnowledgeBase()
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                act_res = kb.record_action(
+                    action_type=str(body.get("action_type", "BENCHMARK_INTERACTION")),
+                    segment_target=str(body.get("segment_target", "SEG_1_FROST_BASTION")),
+                    uma_utilization=float(body.get("uma_utilization", 0.34)),
+                    vital_hp=int(body.get("vital_max_hp", VITAL_MAX_HP)),
+                    mission_completed=body.get("mission_completed"),
+                    state_delta=body.get("state_delta"),
+                )
+                handler.send_json({"status": "OK", "action_receipt": act_res, "summary": kb.export_summary()})
+                return
+            handler.send_json({"status": "OK", **kb.export_summary()})
+            return
+
+        if route == "/api/showcase/enemy_strategy":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = TacticalEnemyDirector.evaluate_synchronized_turn(
+                player_q=int(body.get("player_q", qs.get("pq", ["-3"])[0])),
+                player_r=int(body.get("player_r", qs.get("pr", ["0"])[0])),
+                enemy_q=int(body.get("enemy_q", qs.get("eq", ["3"])[0])),
+                enemy_r=int(body.get("enemy_r", qs.get("er", ["0"])[0])),
+                player_hp=int(body.get("player_hp", VITAL_MAX_HP)),
+                enemy_hp=int(body.get("enemy_hp", VITAL_MAX_HP)),
+                difficulty=str(body.get("difficulty", qs.get("difficulty", ["tactical_fair"])[0])),
+                wave_disturbance_delta_psi=float(body.get("wave_disturbance_delta_psi", 0.12)),
+                uma_utilization=float(body.get("uma_utilization", 0.34)),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/pattern_io":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = evaluate_all_derived_pattern_io(
+                system_id=str(body.get("system_id", qs.get("system", ["ARENA_REACTIVE_SKIRMISH"])[0])),
+                q=int(body.get("q", qs.get("q", ["0"])[0])),
+                r=int(body.get("r", qs.get("r", ["0"])[0])),
+                biome=str(body.get("biome", qs.get("biome", ["TOXIC_SWAMP"])[0])),
+                reaction_ms=float(body.get("reaction_ms", qs.get("reaction_ms", ["190"])[0])),
+                incoming_dmg=int(body.get("incoming_dmg", 2)),
+                combo_chain=int(body.get("combo_chain", 2)),
+                player_hp=int(body.get("player_hp", VITAL_MAX_HP)),
+                wave_psi=float(body.get("wave_psi", 0.14)),
+                uma_utilization=float(body.get("uma_utilization", 0.34)),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/synthesis_diff":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = run_unified_synthesis_probe(
+                tribe=str(body.get("tribe", qs.get("tribe", ["crystal"])[0])),
+                tile_id=str(body.get("tile_id", qs.get("tile", ["m5_s0"])[0])),
+                biome=str(body.get("biome", qs.get("biome", ["TOXIC_SWAMP"])[0])),
+                voltage_v=float(body.get("voltage_v", 3.4)),
+                resistance_ohms=float(body.get("resistance_ohms", 1.0)),
+                uma_utilization=float(body.get("uma_utilization", 0.36)),
+                vital_hp=int(body.get("vital_max_hp", VITAL_MAX_HP)),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/webgl2_arena":
+            arena_path = Path(__file__).resolve().parent / "web" / "krystal_stack_webgl2_arena.html"
+            if not arena_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {arena_path.name}"}, status=404)
+                return
+            handler.send_text(arena_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
+            return
+
+        if route == "/api/showcase/krystal_engine_v2":
+            v2_path = Path(__file__).resolve().parent / "web" / "krystal_engine_v2.html"
+            if not v2_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {v2_path.name}"}, status=404)
+                return
+            handler.send_text(v2_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
+            return
+
+        if route == "/api/showcase/chunks_and_characters":
+            tile_count = int(qs.get("tiles", ["63"])[0])
+            scale = float(qs.get("scale", ["1.58"])[0])
+            uma = float(qs.get("uma", ["0.36"])[0])
+            res = ProceduralSceneCompositor.build_chunked_arena_spec(
+                tile_count=tile_count, combat_scale_multiplier=scale, uma_utilization=uma
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/hero_builds":
+            cat = str(qs.get("category", ["STR"])[0])
+            bld = str(qs.get("build", ["VANGUARD_AEGIS"])[0])
+            char_id = qs.get("character", [None])[0]
+            uma = float(qs.get("uma", ["0.36"])[0])
+            res = ProceduralSceneCompositor.resolve_hero_build_spec(
+                category_id=cat, build_id=bld, character_id=char_id, uma_utilization=uma
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/minecraft_biome_growth":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            coords = [tuple(c) for c in body.get("existing_coords", [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)])]
+            res = ProceduralSceneCompositor.expand_minecraft_biome_chunks(
+                existing_coords=coords,
+                sophistication_score=int(body.get("sophistication_score", qs.get("sophistication", ["4"])[0])),
+                incoming_players_count=int(body.get("incoming_players_count", qs.get("incoming", ["2"])[0])),
+                map_elements_count=int(body.get("map_elements_count", len(coords))),
+                seed=int(body.get("seed", qs.get("seed", ["42"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/display_layout":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            coords = [tuple(c) for c in body.get("existing_coords", [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)])]
+            res = ModularDisplaySystem.compute_dynamic_grid_layout(
+                existing_coords=coords,
+                base_padding=float(body.get("padding", qs.get("padding", ["0.08"])[0])),
+                base_margin=float(body.get("margin", qs.get("margin", ["0.14"])[0])),
+                combat_scale=float(body.get("combat_scale", qs.get("scale", ["1.85"])[0])),
+                extra_modules=body.get("extra_modules"),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/predictive_channel":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            cal = SelfImprovingCalibrationModule.step_calibration(
+                observed_frame_ms=float(body.get("observed_frame_ms", qs.get("ft", ["16.6"])[0])),
+                neighbor_density_avg=float(body.get("neighbor_density_avg", 3.6)),
+                active_entities_per_hex=int(body.get("active_entities_per_hex", 3)),
+                prev_ece=float(body.get("prev_ece", 0.18)),
+                iteration=int(body.get("iteration", qs.get("iter", ["1"])[0])),
+                uma_utilization=uma,
+            )
+            player_pred = PredictiveEventChannel.emit_event_prediction(
+                actor_role="PLAYER_HERO",
+                event_type=str(body.get("event_type", qs.get("event", ["MORTAR_VOLLEY"])[0])),
+                origin_q=int(body.get("origin_q", qs.get("pq", ["-2"])[0])),
+                origin_r=int(body.get("origin_r", qs.get("pr", ["0"])[0])),
+                target_q=int(body.get("target_q", qs.get("eq", ["2"])[0])),
+                target_r=int(body.get("target_r", qs.get("er", ["0"])[0])),
+                turn_index=int(body.get("turn_index", 1)),
+                horizon_hops=cal["calibrated_params"]["prediction_horizon_hops"],
+                uma_utilization=uma,
+            )
+            npc_pred = PredictiveEventChannel.emit_event_prediction(
+                actor_role="NPC_TRIAD_CHAMPION",
+                event_type=str(body.get("npc_event", "NPC_FLANK")),
+                origin_q=int(body.get("target_q", qs.get("eq", ["2"])[0])),
+                origin_r=int(body.get("target_r", qs.get("er", ["0"])[0])),
+                target_q=int(body.get("origin_q", qs.get("pq", ["-2"])[0])),
+                target_r=int(body.get("origin_r", qs.get("pr", ["0"])[0])),
+                turn_index=int(body.get("turn_index", 1)),
+                horizon_hops=cal["calibrated_params"]["prediction_horizon_hops"],
+                uma_utilization=uma,
+            )
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "calibration": cal,
+                    "player_prediction": player_pred,
+                    "npc_prediction": npc_pred,
+                }
+            )
+            return
+
+        if route == "/api/showcase/art_director_modes":
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "modes": ART_DIRECTOR_MODE_DIRECTIVES,
+                }
+            )
+            return
+
+        if route == "/api/showcase/combinatorics_transition":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = TransitionCombinatoricsEngine.evaluate_transition(
+                src_biome=str(body.get("src_biome", qs.get("sb", ["GLACIER"])[0])),
+                src_arch=str(body.get("src_arch", qs.get("sa", ["BEVELED_HEX"])[0])),
+                src_node=str(body.get("src_node", qs.get("sn", ["NONE"])[0])),
+                src_elev=float(body.get("src_elev", qs.get("se", ["0.0"])[0])),
+                dst_biome=str(body.get("dst_biome", qs.get("db", ["TOXIC_SWAMP"])[0])),
+                dst_arch=str(body.get("dst_arch", qs.get("da", ["MONOLITH_PLINTH"])[0])),
+                dst_node=str(body.get("dst_node", qs.get("dn", ["NONE"])[0])),
+                dst_elev=float(body.get("dst_elev", qs.get("de", ["0.18"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/sims_llm_dialogue":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = Sims3SocialMatrixAndLLMSubsystem.interact_and_generate_dialogue(
+                speaker_id=str(body.get("speaker_id", qs.get("speaker", ["STR_KNIGHT"])[0])),
+                listener_id=str(body.get("listener_id", qs.get("listener", ["NPC_MAGE"])[0])),
+                interaction=str(body.get("interaction", qs.get("interaction", ["BIOME_STORY_CHAT"])[0])),
+                biome=str(body.get("biome", qs.get("biome", ["LUSH_FOREST"])[0])),
+                active_operation=str(body.get("active_operation", "OP_GROVE_SYMBIOSIS_REGEN")),
+                prev_affinity=int(body.get("prev_affinity", qs.get("affinity", ["10"])[0])),
+                player_prompt=str(body.get("prompt", qs.get("prompt", [""])[0])),
+                allow_live_llm=bool(body.get("allow_live_llm", False)),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/aaa_pipeline":
+            res = AAAKnowledgePipeline.evaluate_cycle(
+                cycle_index=int(qs.get("cycle", ["1"])[0]),
+                observed_fps=float(qs.get("fps", ["60.0"])[0]),
+                active_event=str(qs.get("event", ["MORTAR_VOLLEY"])[0]),
+                active_op=str(qs.get("op", ["OP_OHM_SUPERCONDUCT_ARC"])[0]),
+                biome=str(qs.get("biome", ["TOXIC_SWAMP"])[0]),
+                uma_utilization=float(qs.get("uma", ["0.36"])[0]),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/compile_prompt_scene":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = PromptCompositionSolver.compile_from_prompt(
+                prompt_text=str(body.get("prompt", qs.get("prompt", ["AAA Dota birds-eye lush forest stitched arena"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+                vital_hp=int(body.get("vital_max_hp", VITAL_MAX_HP)),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/adventure_movement_micro":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            q = int(body.get("q", qs.get("q", ["0"])[0]))
+            r = int(body.get("r", qs.get("r", ["0"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            bounds = SpatialMovementBoundsSolver().compute_movement_spectrum(
+                origin_q=q, origin_r=r, uma_utilization=uma
+            )
+            story = AdventureParallelAIMicroservice.dispatch_parallel_story_query(
+                q=q,
+                r=r,
+                biome=str(body.get("biome", qs.get("biome", ["LUSH_FOREST"])[0])),
+                movement_mode=str(body.get("movement_mode", qs.get("mode", ["BLINK_LEAP"])[0])),
+                allow_live_llm=bool(body.get("allow_live_llm", False)),
+                uma_utilization=uma,
+            )
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "movement_bounds": bounds,
+                    "parallel_adventure_story": story,
+                }
+            )
+            return
+
+        if route == "/api/showcase/semaphore_and_uma_scaler":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = HardwareSemaphoreScenePipeline.orchestrate_dual_scene(
+                scene_1_phase=str(body.get("scene_1_phase", qs.get("phase", ["LIGHT_DISPLAY_ONLY"])[0])),
+                scene_1_duty_pct=float(body.get("scene_1_duty_pct", qs.get("duty", ["0.22"])[0])),
+                historical_runs_mb=body.get("historical_runs_mb"),
+                scene_2_prompt=str(body.get("scene_2_prompt", qs.get("prompt", ["AAA Dota birds-eye glacier nexus 3 NPCs"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/action_signifiers":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                ActionMechanicsVisualRegistry,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            registry = ActionMechanicsVisualRegistry()
+            custom_id = body.get("register_id")
+            if custom_id:
+                registry.register_mechanic_visual(
+                    mechanic_id=str(custom_id),
+                    primitive=str(body.get("primitive", "PRISM_HOLO")),
+                    rgb=list(body.get("rgb", [0.40, 0.95, 0.85])),
+                    compatible_surfaces=list(body.get("compatible_surfaces", ["LeyManaConduitSurface"])),
+                    hud_tag=str(body.get("hud_tag", "Custom Mechanic")),
+                    is_future_extensible=bool(body.get("is_future_extensible", True)),
+                )
+            include_future = str(body.get("include_future", qs.get("future", ["true"])[0])).lower() != "false"
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            preset_id = str(body.get("preset_id", qs.get("preset", ["PRESET_CRPG_SURFACE_COMBOS"])[0]))
+            handler.send_json(
+                registry.export_render_payload(
+                    preset_id=preset_id,
+                    include_future=include_future,
+                    uma_utilization=uma,
+                )
+            )
+            return
+
+        if route == "/api/showcase/card_action_chain":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                CARD_ACTION_SEQUENCES,
+                CardActionSequenceCompiler,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            card_id = str(body.get("card_id", qs.get("card_id", ["cryoLance"])[0]))
+            origin = str(body.get("origin_tile", qs.get("origin", ["m0_s0"])[0]))
+            target = str(body.get("target_tile", qs.get("target", ["m5_s0"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            res = CardActionSequenceCompiler.compile_sequence(
+                card_id=card_id,
+                origin_tile=origin,
+                target_tile=target,
+                uma_utilization=uma,
+            )
+            res["all_cards_supported"] = len(CARD_ACTION_SEQUENCES)
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/protagonist_anim_presets":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                ProtagonistAnimationPresetRegistry,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            role = body.get("role", qs.get("role", [None])[0])
+            preset_id = body.get("preset_id", qs.get("preset_id", [None])[0])
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            if role and preset_id:
+                handler.send_json(
+                    ProtagonistAnimationPresetRegistry.resolve_role_preset(
+                        role=str(role), preset_id=str(preset_id), uma_utilization=uma
+                    )
+                )
+            else:
+                handler.send_json(
+                    ProtagonistAnimationPresetRegistry.export_all_role_defaults(uma_utilization=uma)
+                )
+            return
+
+        if route == "/api/showcase/tactical_32_synthesis":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                Combinatorial32PatternSynthesizer,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = Combinatorial32PatternSynthesizer.synthesize_32_combinations(
+                player_hp=int(body.get("player_hp", qs.get("player_hp", ["6"])[0])),
+                enemy_hp=int(body.get("enemy_hp", qs.get("enemy_hp", ["6"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+                player_tile=str(body.get("player_tile", qs.get("player_tile", ["m3_s0"])[0])),
+                ally_tile=str(body.get("ally_tile", qs.get("ally_tile", ["m4_s0"])[0])),
+                npc_tile=str(body.get("npc_tile", qs.get("npc_tile", ["m5_s0"])[0])),
+            )
+            handler.send_json(res)
+            return
+
+
+        if route == "/api/showcase/expansion_regulator":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                ExpansionTravelEncounterRegulator,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = ExpansionTravelEncounterRegulator.evaluate_expansion_request(
+                current_tiles_count=int(body.get("current_tiles_count", qs.get("tiles", ["63"])[0])),
+                travel_hops_to_nearest_encounter=int(body.get("travel_hops_to_nearest_encounter", qs.get("hops", ["3"])[0])),
+                active_encounters_count=int(body.get("active_encounters_count", qs.get("encounters", ["1"])[0])),
+                requested_growth_hexes=int(body.get("requested_growth_hexes", qs.get("growth", ["7"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/state_multiplier":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                MatrixStateMultiplier,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = MatrixStateMultiplier.derive_mode_functions(
+                kernel_id=str(body.get("kernel_id", qs.get("kernel", ["THERMAL_OVERDRIVE_MODE"])[0])),
+                player_hp=int(body.get("player_hp", qs.get("player_hp", ["6"])[0])),
+                enemy_hp=int(body.get("enemy_hp", qs.get("enemy_hp", ["6"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/matrix_generator":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                MatrixGenerator,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = MatrixGenerator.generate_ruleset_batch(
+                seed=int(body.get("seed", qs.get("seed", ["1337"])[0])),
+                multiplier_kernel=str(body.get("multiplier_kernel", qs.get("kernel", ["THERMAL_OVERDRIVE_MODE"])[0])),
+                count=int(body.get("count", qs.get("count", ["8"])[0])),
+                player_hp=int(body.get("player_hp", qs.get("player_hp", ["6"])[0])),
+                enemy_hp=int(body.get("enemy_hp", qs.get("enemy_hp", ["6"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/world_architecture":
+            from projects.last_tribe_vulkan_hybrid_showcase.procedural_scene_compositor import (
+                HexWorldArchitectureGenerator,
+            )
+
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = HexWorldArchitectureGenerator.build_world_blueprint(
+                seed=int(body.get("seed", qs.get("seed", ["2026"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0])),
+            )
+            handler.send_json(res)
+            return
+        if route == "/api/showcase/godot_asset":
+            raw_name = str(qs.get("name", ["cybernetic_titan_mech.obj"])[0])
+            safe_name = Path(raw_name).name
+            if not safe_name.endswith(".obj") or safe_name != raw_name:
+                handler.send_json({"status": "VETO", "error": "Invalid .obj asset name", "delta_s": 0}, status=400)
+                return
+            assets_dir = Path(__file__).resolve().parents[2] / "krystal_web_hub" / "godot_assets"
+            asset_file = (assets_dir / safe_name).resolve()
+            if assets_dir.resolve() not in asset_file.parents or not asset_file.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Asset missing: {safe_name}"}, status=404)
+                return
+            handler.send_text(asset_file.read_text(encoding="utf-8"), content_type="text/plain; charset=utf-8", status=200)
+            return
+        if route == "/api/showcase/glb_asset":
+            raw_name = str(qs.get("name", ["generated_glb/krystal_bastion_castle.glb"])[0]).replace("\\", "/").lstrip("/")
+            if not raw_name.endswith(".glb") or ".." in raw_name.split("/"):
+                handler.send_json({"status": "VETO", "error": "Invalid .glb asset path", "delta_s": 0}, status=400)
+                return
+            assets_dir = Path(__file__).resolve().parents[2] / "krystal_web_hub" / "godot_assets"
+            asset_file = (assets_dir / raw_name).resolve()
+            if assets_dir.resolve() not in asset_file.parents or not asset_file.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"GLB missing: {raw_name}"}, status=404)
+                return
+            payload = asset_file.read_bytes()
+            handler.send_response(200)
+            handler.send_header("Content-Type", "model/gltf-binary")
+            handler.send_header("Content-Length", str(len(payload)))
+            handler.send_header("Cache-Control", "public, max-age=3600")
+            handler.end_headers()
+            handler.wfile.write(payload)
+            return
+
+        if route == "/api/showcase/full_turn_pipeline":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            tribe = str(body.get("tribe", "crystal"))
+            tile_id = str(body.get("tile_id", "m5_s0"))
+            biome = str(body.get("biome", "TOXIC_SWAMP"))
+            system_id = str(body.get("system_id", "ARENA_REACTIVE_SKIRMISH"))
+            pq = int(body.get("player_q", -2))
+            pr = int(body.get("player_r", 0))
+            eq = int(body.get("enemy_q", 2))
+            er = int(body.get("enemy_r", 0))
+            p_hp = int(body.get("player_hp", VITAL_MAX_HP))
+            e_hp = int(body.get("enemy_hp", VITAL_MAX_HP))
+            uma = float(body.get("uma_utilization", 0.36))
+            psi = float(body.get("wave_psi", 0.14))
+            voltage_v = float(body.get("voltage_v", 3.4))
+            resistance_ohms = float(body.get("resistance_ohms", 1.0))
+
+            mortar = HexStepwiseMortarBenchmarkTemplate.evaluate_benchmark_turn(
+                origin_q=pq,
+                origin_r=pr,
+                target_q=eq,
+                target_r=er,
+                biome=biome,
+                tribe=tribe,
+                uma_utilization=uma,
+                vital_hp=p_hp if p_hp == VITAL_MAX_HP else VITAL_MAX_HP,
+                run_live_llm_probe=False,
+            )
+            enemy_ai = TacticalEnemyDirector.evaluate_synchronized_turn(
+                player_q=pq,
+                player_r=pr,
+                enemy_q=eq,
+                enemy_r=er,
+                player_hp=p_hp,
+                enemy_hp=e_hp,
+                wave_disturbance_delta_psi=psi,
+                uma_utilization=uma,
+            )
+            pattern_io = evaluate_all_derived_pattern_io(
+                system_id=system_id,
+                q=pq,
+                r=pr,
+                biome=biome,
+                reaction_ms=float(body.get("reaction_ms", 200.0)),
+                incoming_dmg=enemy_ai.get("counter_damage", 1),
+                combo_chain=int(body.get("combo_chain", 1)),
+                player_hp=p_hp,
+                wave_psi=psi,
+                uma_utilization=uma,
+            )
+            synthesis = run_unified_synthesis_probe(
+                tribe=tribe,
+                tile_id=tile_id,
+                biome=biome,
+                voltage_v=voltage_v,
+                resistance_ohms=resistance_ohms,
+                uma_utilization=uma,
+                vital_hp=p_hp,
+            )
+            kb_receipt = ActionKnowledgeBase().record_action(
+                action_type=str(body.get("action_type", "FULL_TURN_SYNC")),
+                segment_target=tile_id,
+                uma_utilization=uma,
+                vital_hp=p_hp,
+                mission_completed=body.get("mission_completed"),
+                state_delta={"enemy_next": [enemy_ai["next_q"], enemy_ai["next_r"]]},
+            )
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "mortar": mortar["mortar_targeting_design"],
+                    "enemy_ai": enemy_ai,
+                    "pattern_io": pattern_io,
+                    "synthesis": synthesis["model_features"],
+                    "knowledge_receipt": kb_receipt,
+                }
+            )
+            return
+
+        if route == "/api/showcase/scene_compositor":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            market_id = str(body.get("market_preset_id", qs.get("market", ["MARKET_AAA_CINEMATIC_PAINTERLY"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+            turn_idx = int(body.get("turn_index", qs.get("turn", ["1"])[0]))
+            composed = ProceduralSceneCompositor.compose_cached_scene_protocol(
+                market_preset_id=market_id, uma_utilization=uma, turn_index=turn_idx
+            )
+            coords = [tuple(c) for c in body.get("existing_coords", [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)])]
+            frontier = ProceduralSceneCompositor.generate_procedural_frontier_ring(
+                existing_coords=coords,
+                batch_count=int(body.get("batch_count", 7)),
+                seed=int(body.get("seed", turn_idx * 17 + 42)),
+                market_preset_id=market_id,
+                uma_utilization=uma,
+            )
+            handler.send_json({"status": "OK", "vital_max_hp": VITAL_MAX_HP, "compositor": composed, "frontier": frontier})
+            return
+
+        handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)
+    except ContractViolation as cv:
+        handler.send_json(
+            {
+                "status": "VETO",
+                "error": str(cv),
+                "violation_code": cv.violation_code,
+                "delta_s": 0,
+                "vital_max_hp": VITAL_MAX_HP,
+            },
+            status=400,
+        )
+    except Exception as exc:
+        handler.send_json({"status": "ERROR", "error": f"{type(exc).__name__}: {exc}"}, status=500)
