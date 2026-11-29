@@ -2,7 +2,7 @@ name: Krystal Verification & Cross-ISA Publication CI
 
 on:
   push:
-    branches: [main, develop, phase-q-full-path, 'claude/*', 'feat/*']
+    branches: [main, develop, phase-q-full-path, 'claude/*', 'feat/*', 'benchmark-pod/*']
   pull_request:
     branches: [main, develop, phase-q-full-path]
   workflow_dispatch:

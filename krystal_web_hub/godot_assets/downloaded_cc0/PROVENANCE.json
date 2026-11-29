@@ -1,0 +1,62 @@
+[
+  {
+    "obj": "cc0_kaykit_knight.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/Knight.glb",
+    "sha256_glb": "60428e3abc09ba83e595d256e3af8c5c976b46cdae599f0802fc82b4a3445168",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "STR",
+    "verts": 7024,
+    "tris": 6952,
+    "obj_bytes": 317869
+  },
+  {
+    "obj": "cc0_kaykit_barbarian.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb",
+    "sha256_glb": "cefc311a0e10c7858b6141f5ada7e33268727564fb8ac1347aab97d000669cc6",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "STR",
+    "verts": 5922,
+    "tris": 6543,
+    "obj_bytes": 279434
+  },
+  {
+    "obj": "cc0_kaykit_mage.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/Mage.glb",
+    "sha256_glb": "cf898585da33fab50c724d31605fb931eb2912e6d2280092141e98ca81ad507d",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "INT",
+    "verts": 5279,
+    "tris": 5683,
+    "obj_bytes": 246006
+  },
+  {
+    "obj": "cc0_kaykit_rogue_hooded.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/main/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue_Hooded.glb",
+    "sha256_glb": "93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "AGI",
+    "verts": 5586,
+    "tris": 6035,
+    "obj_bytes": 262131
+  },
+  {
+    "obj": "cc0_kaykit_skeleton_warrior.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/main/addons/kaykit_character_pack_skeletons/Characters/gltf/Skeleton_Warrior.glb",
+    "sha256_glb": "178b6fda810b814c250d8a2010c24dfd9b458b9006dd323353e620b7ff118bbe",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "STR",
+    "verts": 6117,
+    "tris": 5934,
+    "obj_bytes": 275140
+  },
+  {
+    "obj": "cc0_kaykit_skeleton_mage.obj",
+    "source_glb": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/main/addons/kaykit_character_pack_skeletons/Characters/gltf/Skeleton_Mage.glb",
+    "sha256_glb": "e05b0f5cfa395271c9f75fd07c0a0613c56f401ece4ab644e080001a79971075",
+    "license": "CC0-1.0 (KayKit)",
+    "attr": "INT",
+    "verts": 4056,
+    "tris": 4588,
+    "obj_bytes": 192423
+  }
+]

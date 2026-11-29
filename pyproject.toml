@@ -5,10 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "krystal-stack"
 version = "0.1.0"
-description = "Krystal Stack: Heterogeneous AI Runtime, OpenVINO & Vulkan Compute Orchestrator, 128B Zero-Copy UMA IPC & Deterministic Safety Gate (x86/ARM)"
-keywords = ["openvino", "vulkan-compute", "heterogeneous-computing", "zero-copy-ipc", "uma-memory", "npu-acceleration", "llm-inference", "arm64", "x86-64", "keras", "formal-verification", "xerj"]
+description = "Krystal Stack: Deterministic Heterogeneous AI Runtime (OpenVINO, Vulkan, WebGL2), 192B Zero-Copy IPC & Modular Path Game Benchmark"
+keywords = ["openvino", "vulkan-compute", "webgl2", "heterogeneous-computing", "zero-copy-ipc", "uma-memory", "npu-acceleration", "llm-inference", "godot4", "formal-verification", "xerj", "ai-agents"]
 readme = "README.md"
+license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
+
+[project.urls]
+Homepage = "https://github.com/dusankopecky/Krystal-stack-platform-framework"
+Documentation = "https://github.com/dusankopecky/Krystal-stack-platform-framework/blob/main/README.md"
+
+[project.scripts]
+krystal-hub = "krystal_web_hub.server:start_server"
+krystal-mvp-gate = "scripts.run_mvp_ci_gate:main"
 dependencies = [
     "fastapi>=0.100.0",
     "pydantic>=2.0.0",
@@ -20,7 +29,7 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*", "krystal_*"]
+include = ["src*", "krystal_*", "projects*", "scripts*"]
 
 [tool.ruff]
 target-version = "py311"

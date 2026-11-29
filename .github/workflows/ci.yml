@@ -2,7 +2,7 @@ name: GAMESA CI/CD
 
 on:
   push:
-    branches: [main, develop, claude/*]
+    branches: [main, develop, claude/*, 'benchmark-pod/*']
   pull_request:
     branches: [main]
 
@@ -97,6 +97,7 @@ jobs:
             tests/test_v_os_coordination_resilience.py \
             tests/test_polymorphic_ingress_and_api_endpoints.py \
             tests/test_sovereign_openvino_oneapi_app.py \
+            tests/test_kmttm_pvp_hybrid_community_build.py \
             --import-mode=importlib -v --cov=src/python --cov-report=xml
 
       - name: KrystalSDK smoke test

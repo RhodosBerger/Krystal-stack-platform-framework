@@ -29,7 +29,9 @@
 ## 🏆 External Validation & OpenVINO / Vulkan Reference Highlights
 
 * **Selected for XERJ Corpus Hub (Apache-2.0 Reference Implementation):**
-  Our OpenVINO tensor substrate with cryptographic SHA-256 weight fingerprinting and Win32 OS Memory Headroom Guard ([`krystal_kernel/slovak_llm_adapter.py`](krystal_kernel/slovak_llm_adapter.py)) was independently selected by **XERJ** as a worked reference architecture for coding agents.
+  Our OpenVINO tensor substrate with cryptographic SHA-256 weight fingerprinting and Win32 OS Memory Headroom Guard ([`krystal_kernel/slovak_llm_adapter.py`](krystal_kernel/slovak_llm_adapter.py), `836 LOC`) was documented as selected by **XERJ** (`Ivan Novikov` · `xerj.org`) as a worked reference architecture for coding agents.
+  - Deep Integration Spec: [`docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md`](docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md)
+  - 5-Minute Partner Quickstart & Adoption Guide: [`docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md`](docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md)
 * **Intel OpenVINO Innovator Validation & Positioning Dossier:**
   Full architectural breakdown of the Adaptive Execution Processor (AEP) closed-loop orchestration above OpenVINO Runtime: [`docs/openvino/OPENVINO_INNOVATOR_VALIDATION_POSITIONING.md`](docs/openvino/OPENVINO_INNOVATOR_VALIDATION_POSITIONING.md).
 * **Verified 20.35x Vulkan Compute UMA Speedup & Zero-Copy Telemetry:**
@@ -57,6 +59,47 @@
 * **⚖️ Proprietary Extensions & Fair Commercial / Personal Licensing Notice (All Rights Reserved — Dušan Kopecký):**
   All proprietary Krystal Stack extensions (`Intel Adrenalin Panel + Krystal CMS`, `16 KB mmap` MMIO Kernel, Shadow-Price Resource Arbitration, and Driver-Assist Layers) have **All Rights Reserved by codebase owner Dušan Kopecký (`dusan.kopecky0101@gmail.com` · `@RhodosBerger`)**. Personal use requires prior owner consent; commercial deployment requires contacting the owner and submitting a commercial licensing proposal (with fair high-ROI tiers starting from Indie `€19/mo` up to value-shared Enterprise agreements).
   * **Authorized Partner Addendum (`XERJ` / `xerj.org`):** **Ivan Novikov** is expressly granted permission by codebase owner **Dušan Kopecký** to use the newly delivered Krystal Stack features—specifically highlighting the **zero-copy shared-memory tensor integrations (`kuMallocUMA`, `ov.Tensor` `GPU_USM_MEMORY`, `64 B / 64 KB` boundary alignment, IEEE-754 subnormal `FTZ/DAZ` guards) and data-driven OpenVINO configurations (`OV_MT_01..05` multithreading presets, `HETERO` / `AUTO` accelerator routing, and warm blob caching)**—on his project (**XERJ**, `xerj.org` / `github.com/xerj-org/xerj`) in accordance with their mutual agreement, with appreciation for the collaboration with `xerj.org`.
+
+---
+
+## ⚡ 5-Minute Core Tensor-Weight & Pipeline Quickstart (Apache-2.0)
+
+Want to evaluate just the **core OpenVINO tensor-weight & zero-copy dispatch pipeline** without grid simulations or showcases? This is the standalone substrate documented in [`docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md`](docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md):
+
+```mermaid
+flowchart LR
+    REQ["InferenceRequest\n(prompt, strategy, VITAL_MAX_HP=6)"] --> GUARD["License + OS RAM Guard\n(GlobalMemoryStatusEx / /proc/meminfo)"]
+    GUARD --> OV["OpenVINO opset13 Tensor Weights\n+ SHA-256 weight_fingerprint"]
+    OV --> DISP["CPU / GPU / GPU_PREFILL_CPU_DECODE\n(no_model_reload=True)"]
+    DISP --> TELEM["Phase Telemetry\nTTFT_us · TPOT_us · RSS_MB"]
+```
+
+```python
+from krystal_kernel.slovak_llm_adapter import SlovakLLMAdapter, ModelSpec, InferenceRequest
+from krystal_kernel.intel_vulkan_concurrent_process_sorter import (
+    ConcurrentIntelVulkanProcessSorter, HardwareProcessTask,
+)
+
+# 1. Deterministic OpenVINO / NumPy tensor weights + SHA-256 fingerprint + RAM headroom check
+adapter = SlovakLLMAdapter(ModelSpec(model_id="krystal/quickstart-2b", parameter_count_b=2.0, target_device="CPU"))
+fits, avail_mb, req_mb = adapter.check_memory_headroom()
+resp = adapter.execute_inference(InferenceRequest(prompt="Overenie pipeline", max_new_tokens=16, target_device="CPU"))
+print(resp.weight_fingerprint, resp.actual_device, resp.ttft_us, fits)
+
+# 2. Heterogeneous CPU / NPU / Vulkan lane sorting (UMA < 0.78)
+sorter = ConcurrentIntelVulkanProcessSorter()
+dispatch = sorter.sort_and_assign_lanes(
+    [
+        HardwareProcessTask("t1", "AST_CONTROL", 4096, 1200, "CPU_AVX512"),
+        HardwareProcessTask("t2", "INFERENCE_INT8", 32768, 3200, "NPU_OPENVINO"),
+        HardwareProcessTask("t3", "RENDER_PASS", 98304, 5200, "VULKAN_POWER_PROFILE"),
+    ],
+    uma_utilization=0.36, scanout_active=False, npu_available=True,
+)
+print(dispatch["sort_execution_us"], dispatch["schedule_receipt_digest"])
+```
+
+> **Clear Licensing Separation for External Adopters:** The core runtime (`krystal_kernel/` tensor pipeline, process sorter, neurosymbolic Query-1 engine, and tests) is **Apache-2.0** ([`LICENSE`](LICENSE)). Separate proprietary commercial add-ons remain explicitly scoped above. See [`docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md`](docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md) for the full integration matrix.
 
 ---
 
