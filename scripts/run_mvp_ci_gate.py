@@ -43,6 +43,7 @@ CRITICAL_PYTHON_MODULES: List[str] = [
     "projects/last_tribe_vulkan_hybrid_showcase/experimental_theory_aggregator.py",
     "projects/last_tribe_vulkan_hybrid_showcase/best_practices_game_engine.py",
     "projects/last_tribe_vulkan_hybrid_showcase/render_pipeline_algorithms.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/purposeful_artifact_forge.py",
 ]
 
 

@@ -1367,3 +1367,68 @@ def test_3d_render_pipeline_algorithms_and_glsl_v2():
         "btn-render-algo",
     ):
         assert tok in v2_text
+
+
+def test_purposeful_artifact_forge_and_cross_game_artifacts(tmp_path):
+    """Verify Purposeful Artifact Forge synthesis, independent verification, vault persistence & cross-game UI."""
+    from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
+        create_initial_game_state,
+        step_best_practices_game,
+    )
+    from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import (
+        CANONICAL_GAME_ARTIFACTS,
+        GEOMETRY_BLUEPRINTS,
+        PURPOSE_DEFINITIONS,
+        list_forged_artifacts,
+        synthesize_and_audit_artifact,
+    )
+
+    assert len(CANONICAL_GAME_ARTIFACTS) == 5
+    assert len(PURPOSE_DEFINITIONS) == 5 and len(GEOMETRY_BLUEPRINTS) == 5
+
+    vault = tmp_path / "forged_vault.jsonl"
+    forged_res = synthesize_and_audit_artifact(
+        name="Tatranský Hranol D6",
+        purpose_id="TACTICAL_ENCIRCLEMENT",
+        geometry_id="HEX_STAR_RING",
+        tribe_affinity="HORALI",
+        cycle="CYCLE_DIHEDRAL_TURN_PARITY",
+        methodology="COUNTERFACTUAL_PARITY",
+        uma_utilization=0.30,
+        vital_hp=6,
+        persist=True,
+        vault_file=vault,
+    )
+    assert forged_res["status"] == "OK"
+    assert forged_res["separation_of_concerns"] is True
+    art = forged_res["artifact"]
+    assert art["epistemic_status"] == "FORGED_WITH_SCOPE"
+    assert len(list_forged_artifacts(vault_file=vault)) == 6
+
+    # Equipping a canonical purposeful artifact in Best-Practices Game adds codex bonus
+    init = create_initial_game_state(runs_file=tmp_path / "runs.jsonl")
+    assert len(init["artifacts"]) >= 5
+    s = step_best_practices_game(
+        init["state"], action="equip_artifact", payload={"artifact_id": "ART_DIHEDRAL_FLANK_COMPASS"}
+    )["state"]
+    assert s["active_artifact"]["artifact_id"] == "ART_DIHEDRAL_FLANK_COMPASS"
+    s2 = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"})["state"]
+    assert s2["areas"][0]["boss_hp"] == 2  # 6 - (2 base + 1 resonance + 1 artifact) = 2
+
+    # Constitutional boundaries
+    with pytest.raises(ContractViolation):
+        synthesize_and_audit_artifact(name="Bad", purpose_id="UNKNOWN_PURPOSE", geometry_id="HEX_STAR_RING")
+    with pytest.raises(ContractViolation):
+        synthesize_and_audit_artifact(name="Bad", purpose_id="SURVIVAL_SHIELDING", geometry_id="BAD_GEOM")
+    with pytest.raises(ContractViolation):
+        synthesize_and_audit_artifact(name="Bad", purpose_id="SURVIVAL_SHIELDING", geometry_id="HEX_STAR_RING", uma_utilization=0.80)
+    with pytest.raises(ContractViolation):
+        synthesize_and_audit_artifact(name="Bad", purpose_id="SURVIVAL_SHIELDING", geometry_id="HEX_STAR_RING", vital_hp=7)
+
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/artifact_forge" in router_text
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    for tok in ("artifact-forge-panel", "spawnOrbitalArtifactMesh", "heroOrbitalArtifact", "btn-forge-artifact"):
+        assert tok in v2_text
+    bp_html = Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
+    assert "artifacts-list" in bp_html and "equip_artifact" in bp_html

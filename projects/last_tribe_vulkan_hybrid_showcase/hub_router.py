@@ -52,6 +52,12 @@ from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine impor
 from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
     aggregate_experimental_theories,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import (
+    GEOMETRY_BLUEPRINTS,
+    PURPOSE_DEFINITIONS,
+    list_forged_artifacts,
+    synthesize_and_audit_artifact,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.render_pipeline_algorithms import (
     compute_hysteretic_lod_step,
     verify_render_pipeline_state,
@@ -905,6 +911,34 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                     vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
                 )
             handler.send_json(res)
+            return
+
+        if route == "/api/showcase/artifact_forge":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            if method == "POST" and (body.get("action") == "forge" or "name" in body or "purpose_id" in body):
+                res = synthesize_and_audit_artifact(
+                    name=str(body.get("name", "Krystal Sigil")),
+                    purpose_id=str(body.get("purpose_id", "SURVIVAL_SHIELDING")),
+                    geometry_id=str(body.get("geometry_id", "OCTAHEDRON_HALO")),
+                    tribe_affinity=str(body.get("tribe_affinity", "HORALI")),
+                    cycle=str(body.get("cycle", "CYCLE_THERMAL_HYSTERESIS_12F")),
+                    methodology=str(body.get("methodology", "CDT_ABLATION")),
+                    uma_utilization=float(body.get("uma_utilization", 0.32)),
+                    vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
+                    persist=bool(body.get("persist", True)),
+                )
+                res["artifacts"] = list_forged_artifacts()
+                handler.send_json(res)
+                return
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "purposes": list(PURPOSE_DEFINITIONS.values()),
+                    "geometries": GEOMETRY_BLUEPRINTS,
+                    "artifacts": list_forged_artifacts(),
+                }
+            )
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

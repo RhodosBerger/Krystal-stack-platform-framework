@@ -236,12 +236,17 @@
     <section class="panel scroll-col">
       <div class="tabs" id="left-tabs">
         <button class="tab-btn active" data-ltab="traj">🧭 Trajektórie</button>
+        <button class="tab-btn" data-ltab="art">🔮 Artefakty</button>
         <button class="tab-btn" data-ltab="dir">📁 Katalóg</button>
         <button class="tab-btn" data-ltab="runs">🏆 Behy</button>
       </div>
       <div class="col-body">
         <div id="ltab-traj">
           <div id="trajectories-list"></div>
+        </div>
+        <div id="ltab-art" style="display:none;">
+          <div style="font-size:10px;color:var(--muted);">Účelové herné artefakty z <code>PurposefulArtifactForge</code> (<code>+DMG</code>, <code>+CDT</code>, <code>-UMA</code>):</div>
+          <div id="artifacts-list"></div>
         </div>
         <div id="ltab-dir" style="display:none;">
           <div style="font-size:10px;color:var(--muted);">Klikni na šablónu pre bezpečné načítanie modifikátora (UMA/Brier/Energia):</div>
@@ -371,6 +376,7 @@
         if (data.trajectories) session.trajectories = data.trajectories;
         if (data.directory_catalog) session.directory_catalog = data.directory_catalog;
         if (data.saved_runs) session.saved_runs = data.saved_runs;
+        if (data.artifacts) session.artifacts = data.artifacts;
         if (data.theory_summary) session.theory_summary = data.theory_summary;
         if (data.state) session.state = data.state;
         renderGame();
@@ -460,6 +466,24 @@
           <div style="color:var(--muted);font-size:9px;">${rn.trajectory_id} · Kolo ${rn.turn} · Brier ${Number(rn.brier_score).toFixed(3)} · HP ${rn.hero_hp}/6</div>
         </div>
       `).join("") : `<div class="dir-item" style="color:var(--muted);">Zatiaľ bez archivovaných behov — vyhraj alebo klikni 💾 Uložiť.</div>`;
+
+      // Left Tab 4: Purposeful Artifacts
+      const arts = session.artifacts || [];
+      const activeArtId = s.active_artifact && s.active_artifact.artifact_id;
+      document.getElementById("artifacts-list").innerHTML = arts.map((a) => {
+        const isEq = a.artifact_id === activeArtId;
+        const gCol = (a.geometry_spec && a.geometry_spec.color_hex) || "#38bdf8";
+        return `<div class="dir-item" style="border-color:${isEq ? gCol : "rgba(148,163,184,0.2)"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <strong style="color:${gCol};">🔮 ${a.name}</strong>
+            <button class="btn ${isEq ? "" : "gold"} equip-art-btn" data-aid="${a.artifact_id}" ${isEq ? "disabled" : ""} style="padding:2px 6px;font-size:9px;">${isEq ? "✓ Aktívny" : "Nasadiť"}</button>
+          </div>
+          <div style="color:var(--muted);font-size:9px;margin-top:2px;">${a.purpose_label} · Brier ${Number(a.brier_score).toFixed(3)} · #${a.provenance_digest}</div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll(".equip-art-btn").forEach((btn) => {
+        btn.addEventListener("click", () => callApi("equip_artifact", { artifact_id: btn.dataset.aid }));
+      });
 
       // Planned areas SVG trajectory
       const svg = document.getElementById("trajectory-svg");
@@ -604,7 +628,7 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll("#left-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        ["traj", "dir", "runs"].forEach((t) => {
+        ["traj", "art", "dir", "runs"].forEach((t) => {
           document.getElementById(`ltab-${t}`).style.display = t === btn.dataset.ltab ? "block" : "none";
         });
       });

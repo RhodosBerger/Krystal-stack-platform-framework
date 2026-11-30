@@ -202,6 +202,31 @@
       <tbody id="theory-tbl-body"></tbody>
     </table>
     <div id="emergent-patterns-box" style="margin-top:8px;font-size:10px;font-family:ui-monospace,monospace;color:#cbd5e1;"></div>
+    <div id="artifact-forge-panel" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(251,191,36,0.28);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong style="font-size:11.5px;color:var(--cyan);">⚒️ Kováčňa Účelových 3D Herných Artefaktov (Purposeful Forge)</strong>
+        <span style="font-size:9.5px;color:var(--muted);">PROPOSER ≠ EVALUATOR · SHA-256 Vault</span>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+        <input id="forge-name" type="text" value="Tatranský Hranol D6" maxlength="40" style="padding:4px 7px;border-radius:6px;border:1px solid rgba(56,189,248,0.4);background:#0f172a;color:#f1f5f9;font-size:10px;width:150px;" />
+        <select id="forge-purpose" class="act-btn" style="font-size:10px;">
+          <option value="SURVIVAL_SHIELDING">Účel: Prežitie (VITAL_MAX_HP)</option>
+          <option value="CONFLICT_RESOLUTION">Účel: CDT Rozlíšenie Rozporov</option>
+          <option value="UMA_THERMAL_STEWARD">Účel: UMA Strážca (&lt;0.78)</option>
+          <option value="TACTICAL_ENCIRCLEMENT">Účel: D6 Obkľúčenie (+1 DMG)</option>
+          <option value="ANTI_PROMOTION_GATE">Účel: Brána Proti Ilúzii</option>
+        </select>
+        <select id="forge-geom" class="act-btn" style="font-size:10px;">
+          <option value="OCTAHEDRON_HALO">3D Tvar: Oktaéder Halo</option>
+          <option value="BIPYRAMID_PRISM">3D Tvar: Bipyramídový Hranol</option>
+          <option value="DOUBLE_GYRO_TORUS">3D Tvar: Gyroskop Torus</option>
+          <option value="HEX_STAR_RING">3D Tvar: Hex Hviezdicový Kruh</option>
+          <option value="DODECAHEDRON_CORE">3D Tvar: Dodekaéder Jadro</option>
+        </select>
+        <button id="btn-forge-artifact" class="act-btn cyan-on" style="padding:4px 9px;">⚒️ Vykovať 3D Artefakt</button>
+      </div>
+      <div id="forged-artifacts-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:7px;"></div>
+    </div>
   </div>
 
   <div id="left-col">
@@ -3116,10 +3141,116 @@
           toast("⚠️ Agregátor offline — skontroluj Hub 8765", "#fb7185");
         }
       }
+      let heroOrbitalArtifact = null;
+      let heroArtifactSpin = 1.8;
+      window.__equippedV2Artifact = null;
+
+      function spawnOrbitalArtifactMesh(art) {
+        if (!art) return;
+        if (heroOrbitalArtifact) {
+          scene.remove(heroOrbitalArtifact);
+          if (heroOrbitalArtifact.geometry) heroOrbitalArtifact.geometry.dispose();
+          if (heroOrbitalArtifact.material) heroOrbitalArtifact.material.dispose();
+          heroOrbitalArtifact = null;
+        }
+        const gs = art.geometry_spec || {};
+        const shape = gs.shape || "octahedron";
+        let geo = new THREE.OctahedronGeometry(0.32, 0);
+        if (shape === "bipyramid") geo = new THREE.ConeGeometry(0.28, 0.56, 4);
+        else if (shape === "torus") geo = new THREE.TorusGeometry(0.28, 0.08, 10, 20);
+        else if (shape === "hex_ring") geo = new THREE.CylinderGeometry(0.32, 0.32, 0.14, 6);
+        else if (shape === "dodecahedron") geo = new THREE.DodecahedronGeometry(0.30, 0);
+        const col = new THREE.Color(gs.color_hex || "#38bdf8");
+        const mat = new THREE.MeshStandardMaterial({
+          color: col, emissive: col.clone().multiplyScalar(0.45), metalness: 0.72, roughness: 0.18
+        });
+        heroOrbitalArtifact = new THREE.Mesh(geo, mat);
+        heroOrbitalArtifact.castShadow = true;
+        scene.add(heroOrbitalArtifact);
+        heroArtifactSpin = Number(gs.spin_speed || 1.8);
+        window.__equippedV2Artifact = art;
+        const b = art.v2_bonus || {};
+        if (b.heal_delta) state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + Number(b.heal_delta));
+        if (b.dmg_delta && !window.__artDmgGranted) {
+          state.dmgBonus = (state.dmgBonus || 0) + Number(b.dmg_delta);
+          window.__artDmgGranted = true;
+        }
+        renderHud();
+      }
+
+      function renderForgedArtifactsList(artifacts) {
+        const box = document.getElementById("forged-artifacts-list");
+        if (!box || !Array.isArray(artifacts)) return;
+        const activeId = window.__equippedV2Artifact && window.__equippedV2Artifact.artifact_id;
+        box.innerHTML = artifacts.slice(-6).reverse().map((a) => {
+          const isEq = a.artifact_id === activeId;
+          const col = (a.geometry_spec && a.geometry_spec.color_hex) || "#38bdf8";
+          return `<div style="padding:6px;border-radius:7px;background:rgba(15,23,42,0.8);border:1px solid ${isEq ? col : "rgba(148,163,184,0.22)"};font-size:9.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <strong style="color:${col};">🔮 ${a.name}</strong>
+              <button class="act-btn equip-v2-art" data-aid="${a.artifact_id}" style="padding:2px 6px;font-size:9px;">${isEq ? "✓ Na Rytierovi" : "Nasadiť 3D"}</button>
+            </div>
+            <div style="color:#94a3b8;margin-top:2px;">${a.purpose_id} · ${a.epistemic_status} · Brier=${Number(a.brier_score).toFixed(3)}</div>
+          </div>`;
+        }).join("");
+        box.querySelectorAll(".equip-v2-art").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = artifacts.find(x => x.artifact_id === btn.dataset.aid);
+            if (!found) return;
+            spawnOrbitalArtifactMesh(found);
+            renderForgedArtifactsList(artifacts);
+            toast(`🔮 3D Artefakt nad Rytierom: ${found.name} (#${found.provenance_digest})`, (found.geometry_spec && found.geometry_spec.color_hex) || "#38bdf8");
+          });
+        });
+      }
+
+      async function loadArtifactForge(autoEquipFirst = false) {
+        try {
+          const resp = await fetch("/api/showcase/artifact_forge");
+          const data = await resp.json();
+          if (!data || data.status !== "OK") return;
+          renderForgedArtifactsList(data.artifacts || []);
+          if (autoEquipFirst && !heroOrbitalArtifact && data.artifacts && data.artifacts.length) {
+            spawnOrbitalArtifactMesh(data.artifacts[data.artifacts.length - 1]);
+          }
+        } catch (_) {}
+      }
+      loadArtifactForge(true);
+
+      document.getElementById("btn-forge-artifact").addEventListener("click", async () => {
+        try {
+          const resp = await fetch("/api/showcase/artifact_forge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "forge",
+              name: document.getElementById("forge-name").value,
+              purpose_id: document.getElementById("forge-purpose").value,
+              geometry_id: document.getElementById("forge-geom").value,
+              cycle: document.getElementById("sel-cycle").value,
+              methodology: document.getElementById("sel-method").value,
+              uma_utilization: state.umaUtil,
+              vital_hp: state.heroHp,
+              persist: true,
+            }),
+          });
+          const data = await resp.json();
+          if (data && data.status === "OK") {
+            spawnOrbitalArtifactMesh(data.artifact);
+            renderForgedArtifactsList(data.artifacts || [data.artifact]);
+            toast(`⚒️ Vykovaný 3D artefakt: ${data.artifact.name} (${data.artifact.epistemic_status})`, "#2dd4bf");
+          } else if (data && data.error) {
+            toast(`🛡️ VETO: ${data.error}`, "#fb7185");
+          }
+        } catch (_) {
+          toast("⚠️ Kováčňa artefaktov nedostupná", "#fb7185");
+        }
+      });
+
       document.getElementById("btn-theory-deck").addEventListener("click", () => {
         const tm = document.getElementById("theory-aggregator-modal");
         tm.classList.toggle("open");
-        if (tm.classList.contains("open")) runTheoryAggregator(null);
+        if (tm.classList.contains("open")) { runTheoryAggregator(null); loadArtifactForge(false); }
       });
       document.getElementById("btn-close-theory").addEventListener("click", () => {
         document.getElementById("theory-aggregator-modal").classList.remove("open");
@@ -3451,6 +3582,16 @@
 
         if (hCtrl) {
           heroBaseRing.position.set(hCtrl.model.position.x, hCtrl.model.position.y + 0.04, hCtrl.model.position.z);
+          if (heroOrbitalArtifact) {
+            heroOrbitalArtifact.visible = !state.inDungeon;
+            heroOrbitalArtifact.position.set(
+              hCtrl.model.position.x + Math.cos(tNow * 1.45) * 0.72,
+              hCtrl.model.position.y + 2.25 + Math.sin(tNow * 2.6) * 0.14,
+              hCtrl.model.position.z + Math.sin(tNow * 1.45) * 0.72
+            );
+            heroOrbitalArtifact.rotation.y += rawDt * heroArtifactSpin;
+            heroOrbitalArtifact.rotation.x += rawDt * (heroArtifactSpin * 0.5);
+          }
           // Smooth Opposing Combat Stance Facing toward targeted Enemy ("jeden tvoril opozíciu pre druhého")
           const activeTgt = getTargetEnemy();
           if (!state.heroStepAnim && !state.explorePeace && activeTgt && activeTgt.hp > 0 && !activeTgt.hiddenInLair) {

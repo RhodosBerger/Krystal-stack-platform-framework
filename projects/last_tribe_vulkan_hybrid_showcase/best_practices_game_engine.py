@@ -26,6 +26,7 @@ from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator i
     aggregate_experimental_theories,
     evaluate_template_cycle,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import list_forged_artifacts
 
 SHOWCASE_ROOT: Path = Path(__file__).resolve().parent
 ALLOWLISTED_TEMPLATE_DIRS: Tuple[str, ...] = ("configs", "storage")
@@ -510,6 +511,7 @@ def create_initial_game_state(
         "preserved_conflicts": len(conflicts_list),
         "conflicts": conflicts_list,
         "loaded_templates": [],
+        "active_artifact": None,
         "hand_card_ids": hand_card_ids,
         "deck_queue": deck_queue,
         "boss_intent": _intent_for_turn(1),
@@ -539,6 +541,7 @@ def create_initial_game_state(
         "trajectories": list(TRAJECTORY_MODES.values()),
         "directory_catalog": list_synthesized_template_directory(),
         "saved_runs": list_recorded_runs(runs_file=runs_file),
+        "artifacts": list_forged_artifacts(),
         "theory_summary": {
             "total_trials": agg["total_trials"],
             "conflicts": conflicts_list,
@@ -631,6 +634,35 @@ def step_best_practices_game(
         next_state["history"] = (next_state["history"] + [next_state["last_receipt"]])[-8:]
         return {"status": "OK", "state": next_state, "applied_modifier": mod}
 
+    if action == "equip_artifact":
+        aid = str(payload.get("artifact_id", ""))
+        art = next((a for a in list_forged_artifacts() if a["artifact_id"] == aid), None)
+        if art is None:
+            raise ContractViolation(f"Unknown purposeful artifact '{aid}'", violation_code="ERR_BP_UNKNOWN_ARTIFACT")
+        if art.get("epistemic_status") != "FORGED_WITH_SCOPE":
+            raise ContractViolation(
+                f"Artifact '{aid}' is quarantined ({art.get('epistemic_status')})",
+                violation_code="ERR_BP_QUARANTINED_ARTIFACT",
+            )
+        _push_undo_snapshot(next_state)
+        bonus = art.get("codex_bonus", {})
+        next_state["active_artifact"] = art
+        next_state["hero_hp"] = min(VITAL_MAX_HP, int(next_state["hero_hp"]) + int(bonus.get("heal_on_equip", 0)))
+        next_state["uma_utilization"] = round(
+            max(0.14, min(UMA_SATURATION_THRESHOLD - 0.02, float(next_state["uma_utilization"]) + float(bonus.get("uma_offset", 0.0)))),
+            4,
+        )
+        next_state["last_receipt"] = {
+            "claim": f"Equipped purposeful artifact '{art['name']}' ({art['purpose_label']})",
+            "evidence": "LOCAL-MEASURED",
+            "authority": "PURPOSEFUL_ARTIFACT_FORGE",
+            "invariant": f"provenance={art['provenance_digest']} && UMA={next_state['uma_utilization']:.2f}<0.78",
+            "falsifier": art["falsifier"],
+            "verdict": "VERIFIED_WITH_SCOPE",
+        }
+        next_state["history"] = (next_state["history"] + [next_state["last_receipt"]])[-8:]
+        return {"status": "OK", "state": next_state}
+
     if action == "resolve_conflict_cdt":
         cid = str(payload.get("conflict_id", ""))
         conflicts = list(next_state.get("conflicts") or [])
@@ -654,7 +686,8 @@ def step_best_practices_game(
         next_state["conflicts"] = conflicts
         next_state["energy"] = int(next_state["energy"]) - 1
         next_state["brier_score"] = round(max(0.02, float(next_state["brier_score"]) - 0.03), 4)
-        next_state["best_practice_score"] += 30
+        art_cdt = int((next_state.get("active_artifact") or {}).get("codex_bonus", {}).get("cdt_bonus", 0))
+        next_state["best_practice_score"] += 30 + art_cdt
         next_state["turn"] += 1
         next_state["last_receipt"] = {
             "claim": f"CDT isolated '{cid}' (pass={cdt['pass_rate']:.2f}, Brier={cdt['brier_score']:.3f})",
@@ -729,7 +762,8 @@ def step_best_practices_game(
 
         _push_undo_snapshot(next_state)
         is_resonance = card_id == area_spec["recommended_practice"]
-        dmg = int(card["base_dmg"]) + (1 if is_resonance else 0)
+        art_dmg = int((next_state.get("active_artifact") or {}).get("codex_bonus", {}).get("dmg_bonus", 0))
+        dmg = int(card["base_dmg"]) + (1 if is_resonance else 0) + art_dmg
         active_area["boss_hp"] = max(0, int(active_area["boss_hp"]) - dmg)
         next_state["energy"] = int(next_state["energy"]) - cost
         next_state["uma_utilization"] = uma_after_card
