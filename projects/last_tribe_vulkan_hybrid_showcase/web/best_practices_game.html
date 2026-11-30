@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #070b14;
-      --panel: rgba(13, 19, 32, 0.92);
-      --border: rgba(217, 155, 56, 0.36);
+      --panel: rgba(13, 19, 32, 0.94);
+      --border: rgba(217, 155, 56, 0.38);
       --sky: #38bdf8;
       --cyan: #2dd4bf;
       --gold: #fbbf24;
@@ -18,39 +18,44 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 18%, #16223a 0%, #070b14 68%);
+      background: radial-gradient(circle at 50% 15%, #16223a 0%, #070b14 70%);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      gap: 10px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      padding: 8px 12px;
+      gap: 8px;
+      overflow-x: hidden;
+    }
+    @media (min-width: 1080px) {
+      body { height: 100vh; overflow: hidden; }
     }
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      border-radius: 11px;
+      padding: 8px 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.45);
     }
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
-    .pips { display: flex; gap: 4px; margin-top: 4px; }
-    .pip { width: 15px; height: 9px; border-radius: 3px; background: #1e293b; border: 1px solid rgba(255,255,255,0.18); }
-    .pip.hp-on { background: var(--sky); box-shadow: 0 0 8px rgba(56,189,248,0.65); }
-    .pip.en-on { background: var(--gold); box-shadow: 0 0 8px rgba(251,191,36,0.65); }
-    .pip.boss-on { background: var(--rose); box-shadow: 0 0 8px rgba(251,113,133,0.65); }
+    .pips { display: flex; gap: 3px; margin-top: 2px; }
+    .pip { width: 13px; height: 8px; border-radius: 2px; background: #1e293b; border: 1px solid rgba(255,255,255,0.18); }
+    .pip.hp-on { background: var(--sky); box-shadow: 0 0 7px rgba(56,189,248,0.65); }
+    .pip.en-on { background: var(--gold); box-shadow: 0 0 7px rgba(251,191,36,0.65); }
+    .pip.boss-on { background: var(--rose); box-shadow: 0 0 7px rgba(251,113,133,0.65); }
     .badge {
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-family: ui-monospace, monospace;
       font-weight: 700;
       background: rgba(56,189,248,0.14);
@@ -59,170 +64,273 @@
     }
     .btn {
       cursor: pointer;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 5px 8px;
+      border-radius: 7px;
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(15,23,42,0.92);
       color: var(--text);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-decoration: none;
-      transition: border-color .15s, transform .12s;
+      transition: border-color .14s, transform .12s;
     }
     .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
     .btn.gold { border-color: rgba(251,191,36,0.58); background: rgba(180,83,9,0.28); color: #fde68a; }
     .btn.rose { border-color: rgba(251,113,133,0.55); background: rgba(159,18,57,0.25); color: #fecdd3; }
+    .btn.cyan { border-color: rgba(45,212,191,0.55); background: rgba(13,148,136,0.24); color: #ccfbf1; }
     .main-grid {
       display: grid;
-      grid-template-columns: 290px 1fr 330px;
-      gap: 10px;
-      flex: 1;
-      align-items: start;
+      grid-template-columns: 280px 1fr 315px;
+      gap: 8px;
+      min-height: 0;
+      height: 100%;
     }
-    @media (max-width: 1100px) {
-      .main-grid { grid-template-columns: 1fr; }
+    @media (max-width: 1079px) {
+      .main-grid { grid-template-columns: 1fr; height: auto; }
     }
-    .sec-title { font-size: 11.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
-    .traj-item, .dir-item, .trap-item {
-      padding: 7px 8px;
-      border-radius: 8px;
-      margin-top: 6px;
-      background: rgba(15,23,42,0.72);
+    .scroll-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    .col-body { flex: 1; overflow-y: auto; padding-right: 2px; margin-top: 6px; }
+    .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid rgba(148,163,184,0.2); padding-bottom: 5px; }
+    .tab-btn {
+      cursor: pointer;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.24);
+      background: rgba(15,23,42,0.8);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .tab-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(180,83,9,0.22); }
+    .traj-item, .dir-item, .trap-item, .conf-item {
+      padding: 6px 8px;
+      border-radius: 7px;
+      margin-top: 5px;
+      background: rgba(15,23,42,0.75);
       border: 1px solid rgba(148,163,184,0.2);
-      font-size: 11px;
+      font-size: 10.5px;
     }
     .traj-item { cursor: pointer; }
     .traj-item.active { border-color: var(--cyan); background: rgba(13,148,136,0.22); }
     .arena-card {
-      background: linear-gradient(180deg, rgba(30,22,18,0.94), rgba(11,15,24,0.96));
+      background: linear-gradient(180deg, rgba(30,22,18,0.95), rgba(11,15,24,0.97));
       border: 2px solid rgba(251,191,36,0.48);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      overflow-y: auto;
     }
     .boss-box {
-      margin-top: 10px;
-      padding: 12px;
+      margin-top: 8px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: radial-gradient(circle at 50% 0%, rgba(159,18,57,0.28), rgba(15,23,42,0.88));
+      background: radial-gradient(circle at 50% 0%, rgba(159,18,57,0.28), rgba(15,23,42,0.9));
       border: 1px solid rgba(251,113,133,0.48);
+      transition: box-shadow .18s, border-color .18s, transform .14s;
     }
-    .uma-track { height: 8px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .boss-box.hit-flash { box-shadow: 0 0 26px rgba(251,191,36,0.7); border-color: var(--gold); transform: scale(1.01); }
+    .boss-box.shield-flash { box-shadow: 0 0 24px rgba(45,212,191,0.65); border-color: var(--cyan); }
+    .intent-pill {
+      margin-top: 7px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(127,29,29,0.34);
+      border: 1px solid rgba(251,113,133,0.45);
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .uma-track { height: 7px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; margin-top: 3px; }
     .uma-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold), var(--rose)); transition: width .25s; }
-    .receipt-kv { font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.45; }
-    .receipt-kv div { margin-top: 4px; padding-bottom: 3px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .receipt-kv { font-family: ui-monospace, monospace; font-size: 10px; line-height: 1.4; }
+    .receipt-kv div { margin-top: 3px; padding-bottom: 2px; border-bottom: 1px solid rgba(148,163,184,0.12); }
     .dock {
-      background: linear-gradient(180deg, rgba(28, 21, 16, 0.95), rgba(11, 14, 22, 0.98));
-      border: 2px solid rgba(217, 155, 56, 0.48);
-      border-radius: 14px;
-      padding: 12px 14px 10px;
+      background: linear-gradient(180deg, rgba(28, 21, 16, 0.96), rgba(11, 14, 22, 0.99));
+      border: 2px solid rgba(217, 155, 56, 0.52);
+      border-radius: 12px;
+      padding: 8px 12px 9px;
     }
     .hs-hand {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-top: 6px;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 9px;
+      margin-top: 5px;
+    }
+    @media (max-width: 780px) {
+      .hs-hand { grid-template-columns: repeat(2, 1fr); }
     }
     .hs-card {
       position: relative;
       text-align: center;
       cursor: pointer;
-      padding: 9px 8px 12px;
-      border-radius: 12px;
+      padding: 7px 7px 10px;
+      border-radius: 11px;
       background: linear-gradient(180deg, #3a2a1d 0%, #241b15 55%, #161822 100%);
       border: 2px solid #8a642c;
       color: var(--text);
-      box-shadow: 0 5px 14px rgba(0,0,0,0.58), inset 0 0 12px rgba(251,191,36,0.12);
-      transition: transform .15s ease, border-color .15s, box-shadow .15s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.58), inset 0 0 10px rgba(251,191,36,0.12);
+      transition: transform .14s ease, border-color .14s, box-shadow .14s;
     }
-    .hs-card:hover { transform: translateY(-7px) scale(1.03); border-color: var(--gold); box-shadow: 0 10px 22px rgba(251,191,36,0.34); }
-    .hs-card.recommended { border-color: var(--cyan); box-shadow: 0 0 16px rgba(45,212,191,0.42); }
-    .hs-mana { position: absolute; top: -7px; left: -6px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 65%, #0c4a6e); border: 1.5px solid #bae6fd; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
-    .hs-key { position: absolute; top: 4px; right: 6px; font-size: 9px; font-family: ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.48); color: var(--gold); border: 1px solid rgba(251,191,36,0.32); }
-    .hs-art { margin: 2px auto 5px; width: 58px; height: 34px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle, rgba(56,189,248,0.22), rgba(15,23,42,0.92)); border: 1.5px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; }
-    .hs-rarity { width: 8px; height: 8px; border-radius: 50%; margin: -7px auto 4px; border: 1px solid #0f172a; }
+    .hs-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--gold); box-shadow: 0 8px 18px rgba(251,191,36,0.34); }
+    .hs-card.recommended { border-color: var(--cyan); box-shadow: 0 0 14px rgba(45,212,191,0.45); }
+    .hs-mana { position: absolute; top: -6px; left: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 65%, #0c4a6e); border: 1.5px solid #bae6fd; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
+    .hs-key { position: absolute; top: 3px; right: 5px; font-size: 8.5px; font-family: ui-monospace, monospace; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,0.48); color: var(--gold); border: 1px solid rgba(251,191,36,0.32); }
+    .hs-art { margin: 1px auto 3px; width: 48px; height: 27px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle, rgba(56,189,248,0.22), rgba(15,23,42,0.92)); border: 1.5px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; }
+    .hs-rarity { width: 7px; height: 7px; border-radius: 50%; margin: -5px auto 3px; border: 1px solid #0f172a; }
     .hs-rarity.COMMON { background: #cbd5e1; }
     .hs-rarity.RARE { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
     .hs-rarity.EPIC { background: #a855f7; box-shadow: 0 0 6px #a855f7; }
     .hs-rarity.LEGENDARY { background: #f59e0b; box-shadow: 0 0 8px #fbbf24; }
-    .hs-ribbon { background: linear-gradient(90deg, #43301c, #6b4e2b, #43301c); border: 1px solid rgba(251,191,36,0.48); border-radius: 5px; padding: 2px 5px; font-size: 11px; font-weight: 800; color: #fef3c7; }
-    .hs-desc { font-size: 9.5px; color: #cbd5e1; margin-top: 5px; line-height: 1.3; min-height: 28px; }
-    .hs-atk { position: absolute; bottom: -6px; left: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fde047, #b45309); border: 1.5px solid #fef08a; color: #1c1917; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
-    .hs-def { position: absolute; bottom: -6px; right: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fb7185, #9f1239); border: 1.5px solid #fecdd3; color: #fff; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
-    #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(15,23,42,0.95); border: 1px solid var(--sky); font-family: ui-monospace, monospace; font-size: 11.5px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+    .hs-ribbon { background: linear-gradient(90deg, #43301c, #6b4e2b, #43301c); border: 1px solid rgba(251,191,36,0.48); border-radius: 5px; padding: 2px 4px; font-size: 10.5px; font-weight: 800; color: #fef3c7; }
+    .hs-desc { font-size: 9px; color: #cbd5e1; margin-top: 4px; line-height: 1.25; min-height: 24px; }
+    .hs-atk { position: absolute; bottom: -5px; left: -4px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fde047, #b45309); border: 1.5px solid #fef08a; color: #1c1917; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    .hs-def { position: absolute; bottom: -5px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fb7185, #9f1239); border: 1.5px solid #fecdd3; color: #fff; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    #toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 13px; border-radius: 999px; background: rgba(15,23,42,0.96); border: 1px solid var(--sky); font-family: ui-monospace, monospace; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
   </style>
 </head>
 <body>
   <div id="toast"></div>
 
   <header class="panel top-bar">
-    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
       <div>
-        <strong style="font-size:14px;color:var(--gold);">🏛️ KRYSTAL: Kódex Lepších Praktík</strong>
-        <div style="font-size:10.5px;color:var(--muted);">Render(S) ≠ S · Autorita v Python jadre · Proposer ≠ Evaluator</div>
+        <strong style="font-size:13.5px;color:var(--gold);">🏛️ KRYSTAL: Kódex Lepších Praktík</strong>
+        <div style="font-size:10px;color:var(--muted);">Render(S) ≠ S · Autorita v Python jadre · Proposer ≠ Evaluator</div>
       </div>
       <div>
-        <div style="font-size:10px;font-family:ui-monospace,monospace;">Vital HP (<span id="hp-text">6/6</span>)</div>
+        <div style="font-size:9.5px;font-family:ui-monospace,monospace;">Vital HP (<span id="hp-text">6/6</span>)</div>
         <div id="hp-pips" class="pips"></div>
       </div>
       <div>
-        <div style="font-size:10px;font-family:ui-monospace,monospace;">Energia (<span id="en-text">4/6</span>)</div>
+        <div style="font-size:9.5px;font-family:ui-monospace,monospace;">Energia (<span id="en-text">4/6</span>)</div>
         <div id="en-pips" class="pips"></div>
       </div>
-      <div style="min-width:165px;">
-        <div style="font-size:10px;font-family:ui-monospace,monospace;">UMA Zbernica: <span id="uma-text">0.28</span> / 0.78</div>
+      <div style="min-width:145px;">
+        <div style="font-size:9.5px;font-family:ui-monospace,monospace;">UMA: <span id="uma-text">0.28</span> / 0.78</div>
         <div class="uma-track"><div id="uma-fill" class="uma-fill" style="width:36%;"></div></div>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
       <span id="badge-turn" class="badge">Kolo 1</span>
       <span id="badge-brier" class="badge">Brier: 0.240</span>
       <span id="badge-score" class="badge" style="color:var(--lime);border-color:rgba(163,230,53,0.4);">Skóre: 0</span>
-      <button id="btn-recover" class="btn gold" title="[R] Fázový oddych & zníženie UMA">🌊 Oddych [R]</button>
+      <button id="btn-undo" class="btn cyan" title="[Z] Vrátiť posledný ťah (ΔS=0 Undo)">↺ Undo [Z]</button>
+      <button id="btn-recover" class="btn gold" title="[R] Fázový oddych & rotácia karty">🌊 Oddych [R]</button>
+      <button id="btn-save-run" class="btn" title="Uložiť aktuálny beh do storage/">💾 Uložiť</button>
+      <button id="btn-sfx" class="btn" title="Zapnúť / vypnúť zvuk">🔊</button>
       <button id="btn-reset" class="btn">↺ Reset</button>
-      <a href="/api/showcase/krystal_engine_v2" class="btn">⚔️ Krystal Engine V2</a>
+      <a href="/api/showcase/krystal_engine_v2" class="btn">⚔️ 3D Aréna V2</a>
     </div>
   </header>
 
   <main class="main-grid">
-    <section class="panel">
-      <div class="sec-title">🧭 Trajektórie Cez Plánované Oblasti</div>
-      <div id="trajectories-list"></div>
-
-      <div class="sec-title" style="margin-top:12px;">📁 Adresárový Katalóg Šablón (Read-Only)</div>
-      <div id="directory-list" style="font-family:ui-monospace,monospace;font-size:10px;"></div>
+    <section class="panel scroll-col">
+      <div class="tabs" id="left-tabs">
+        <button class="tab-btn active" data-ltab="traj">🧭 Trajektórie</button>
+        <button class="tab-btn" data-ltab="dir">📁 Katalóg</button>
+        <button class="tab-btn" data-ltab="runs">🏆 Behy</button>
+      </div>
+      <div class="col-body">
+        <div id="ltab-traj">
+          <div id="trajectories-list"></div>
+        </div>
+        <div id="ltab-dir" style="display:none;">
+          <div style="font-size:10px;color:var(--muted);">Klikni na šablónu pre bezpečné načítanie modifikátora (UMA/Brier/Energia):</div>
+          <div id="directory-list"></div>
+        </div>
+        <div id="ltab-runs" style="display:none;">
+          <div style="font-size:10px;color:var(--muted);">Archivované behy v <code>storage/best_practices_runs.jsonl</code>:</div>
+          <div id="saved-runs-list"></div>
+        </div>
+      </div>
     </section>
 
     <section class="panel arena-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-        <div class="sec-title" style="margin:0;">🗺️ Plánované Sektory & Pravidlová Aréna</div>
-        <span id="area-law-badge" class="badge">P4 Epistemic Type Safety</span>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:11px;color:var(--gold);text-transform:uppercase;">🗺️ Plánované Sektory & Pravidlová Aréna</strong>
+          <span id="area-law-badge" class="badge">P4 Epistemic Type Safety</span>
+        </div>
+        <svg id="trajectory-svg" viewBox="0 0 640 100" style="width:100%;height:96px;margin-top:6px;background:rgba(7,11,20,0.65);border-radius:9px;border:1px solid rgba(148,163,184,0.2);"></svg>
       </div>
-      <svg id="trajectory-svg" viewBox="0 0 640 120" style="width:100%;height:122px;margin-top:8px;background:rgba(7,11,20,0.62);border-radius:10px;border:1px solid rgba(148,163,184,0.2);"></svg>
 
       <div id="boss-container" class="boss-box"></div>
     </section>
 
-    <section class="panel">
-      <div class="sec-title">⚖️ Epistemický Receipt (6-Zložkový Audit)</div>
-      <div id="receipt-box" class="receipt-kv"></div>
-
-      <div class="sec-title" style="margin-top:12px;color:var(--rose);">☠️ Pokúšajúce Skratky (Anti-Patterny)</div>
-      <div id="traps-list"></div>
-
-      <div class="sec-title" style="margin-top:12px;">🧬 Teórie & Zachované Rozpory</div>
-      <div id="theory-summary-box" style="font-family:ui-monospace,monospace;font-size:10px;color:#cbd5e1;"></div>
+    <section class="panel scroll-col">
+      <div class="tabs" id="right-tabs">
+        <button class="tab-btn active" data-rtab="audit">⚖️ Audit & CDT</button>
+        <button class="tab-btn" data-rtab="traps">☠️ Pasce</button>
+        <button class="tab-btn" data-rtab="hist">📜 História</button>
+      </div>
+      <div class="col-body">
+        <div id="rtab-audit">
+          <div id="receipt-box" class="receipt-kv"></div>
+          <div style="margin-top:8px;font-size:10.5px;font-weight:800;color:var(--gold);">⚡ Zachované Rozpory (CDT Duel)</div>
+          <div id="conflicts-cdt-list"></div>
+          <div id="theory-summary-box" style="margin-top:7px;font-family:ui-monospace,monospace;font-size:9.5px;color:#cbd5e1;"></div>
+        </div>
+        <div id="rtab-traps" style="display:none;">
+          <div style="font-size:10px;color:var(--muted);">Skúsanti-pattern skratky a sleduj ich okamžitú falzifikáciu (FALSIFIED):</div>
+          <div id="traps-list"></div>
+        </div>
+        <div id="rtab-hist" style="display:none;">
+          <div id="history-list" class="receipt-kv"></div>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="dock">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-      <strong style="font-size:12px;color:var(--gold);">🃏 Karty Lepších Praktík [1–6] — Zvýraznená karta rezonuje s aktívnym zákonom oblasti</strong>
-      <span id="conflict-counter" class="badge">Rozpory zachované: 2</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <strong style="font-size:11.5px;color:var(--gold);">🃏 Aktívna ruka [1–4] — Tyrkysový rám rezonuje so zákonom oblasti</strong>
+      <span id="deck-next-pill" class="badge">Ďalšia karta v balíčku: — · Rozpory: 2</span>
     </div>
     <div id="cards-hand" class="hs-hand"></div>
   </footer>
 
   <script>
     const API_URL = "/api/showcase/best_practices_api";
-    let session = { state: null, cards: [], traps: [], trajectories: [], directory_catalog: [], theory_summary: null };
+    let session = { state: null, cards: [], traps: [], trajectories: [], directory_catalog: [], saved_runs: [], theory_summary: null };
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function playSfx(kind) {
+      if (!sfxEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        const freqs = { hit: 420, shield: 560, trap: 170, win: 720, undo: 310 };
+        osc.type = kind === "trap" ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(freqs[kind] || 440, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (_) {}
+    }
+
+    function flashBoss(cls) {
+      const box = document.getElementById("boss-container");
+      if (!box) return;
+      box.classList.remove("hit-flash", "shield-flash");
+      void box.offsetWidth;
+      box.classList.add(cls);
+      setTimeout(() => box.classList.remove(cls), 260);
+    }
 
     function showToast(msg, color = "#38bdf8") {
       const el = document.getElementById("toast");
@@ -231,15 +339,15 @@
       el.style.color = color;
       el.style.opacity = "1";
       clearTimeout(window.__bpToast);
-      window.__bpToast = setTimeout(() => { el.style.opacity = "0"; }, 2600);
+      window.__bpToast = setTimeout(() => { el.style.opacity = "0"; }, 2500);
     }
 
     function cardIcon(cid) {
-      if (cid === "CDT_MINIMAL_PROBE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="#38bdf8" stroke-width="2"/><path d="M16 16l4 4" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-      if (cid === "INERTIAL_DWELL_12F") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 14c4-6 12-6 16 0" stroke="#2dd4bf" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="#fde68a"/></svg>`;
-      if (cid === "CONFLICT_FORK_PRESERVE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 20v-7l-6-7M12 13l6-7" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-      if (cid === "INDEPENDENT_AUDIT_GATE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2"/></svg>`;
-      return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
+      if (cid === "CDT_MINIMAL_PROBE") return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="#38bdf8" stroke-width="2"/><path d="M16 16l4 4" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      if (cid === "INERTIAL_DWELL_12F") return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 14c4-6 12-6 16 0" stroke="#2dd4bf" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="#fde68a"/></svg>`;
+      if (cid === "CONFLICT_FORK_PRESERVE") return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 20v-7l-6-7M12 13l6-7" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      if (cid === "INDEPENDENT_AUDIT_GATE") return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2"/></svg>`;
+      return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
     }
 
     async function callApi(action, payload = {}) {
@@ -254,6 +362,7 @@
         });
         const data = await resp.json();
         if (!resp.ok || data.status === "VETO") {
+          playSfx("trap");
           showToast(`🛡️ ΔS=0 VETO (${data.violation_code || "GUARD"}): ${data.error}`, "#fb7185");
           return;
         }
@@ -261,10 +370,23 @@
         if (data.traps) session.traps = data.traps;
         if (data.trajectories) session.trajectories = data.trajectories;
         if (data.directory_catalog) session.directory_catalog = data.directory_catalog;
+        if (data.saved_runs) session.saved_runs = data.saved_runs;
         if (data.theory_summary) session.theory_summary = data.theory_summary;
         if (data.state) session.state = data.state;
         renderGame();
         const rc = session.state && session.state.last_receipt;
+        if (session.state && session.state.victory) {
+          playSfx("win");
+          flashBoss("shield-flash");
+        } else if (action === "play_card") {
+          const shielded = payload.card_id === "PROVENANCE_QUARANTINE" || payload.card_id === "D6_REVERSIBLE_ROLLBACK";
+          playSfx(shielded ? "shield" : "hit");
+          flashBoss(shielded ? "shield-flash" : "hit-flash");
+        } else if (action === "trigger_antipattern") {
+          playSfx("trap");
+        } else if (action === "undo") {
+          playSfx("undo");
+        }
         if (rc && action !== "init") {
           showToast(`${rc.verdict}: ${rc.claim}`, rc.verdict === "FALSIFIED" ? "#fb7185" : "#a3e635");
         }
@@ -293,28 +415,55 @@
       document.getElementById("badge-turn").textContent = `Kolo ${s.turn}`;
       document.getElementById("badge-brier").textContent = `Brier: ${Number(s.brier_score).toFixed(3)}`;
       document.getElementById("badge-score").textContent = `Skóre: ${s.best_practice_score}`;
-      document.getElementById("conflict-counter").textContent = `Rozpory zachované: ${s.preserved_conflicts}`;
+      document.getElementById("btn-undo").disabled = !(s.undo_stack && s.undo_stack.length > 0);
+      document.getElementById("btn-undo").style.opacity = (s.undo_stack && s.undo_stack.length > 0) ? "1" : "0.45";
 
-      // Trajectories
+      const cardMap = Object.fromEntries((session.cards || []).map((c) => [c.card_id, c]));
+      const nextQueueId = (s.deck_queue && s.deck_queue[0]) || "";
+      const nextQueueName = (cardMap[nextQueueId] && cardMap[nextQueueId].name) || "—";
+      const openConflicts = (s.conflicts || []).filter((c) => !c.resolved).length;
+      document.getElementById("deck-next-pill").textContent = `Ďalšia v balíčku: ${nextQueueName} · Otvorené rozpory: ${openConflicts}`;
+
+      // Left Tab 1: Trajectories
       document.getElementById("trajectories-list").innerHTML = session.trajectories.map((tr) => `
         <div class="traj-item ${tr.trajectory_id === s.trajectory_id ? "active" : ""}" data-tid="${tr.trajectory_id}">
           <div style="font-weight:800;color:${tr.trajectory_id === s.trajectory_id ? "var(--cyan)" : "var(--text)"};">${tr.label}</div>
-          <div style="color:var(--muted);font-size:10px;margin-top:2px;">${tr.strategy}</div>
-          <div style="color:var(--gold);font-size:9.5px;margin-top:3px;font-family:ui-monospace,monospace;">UMA peak ~${tr.expected_uma_peak} · Riziko: ${tr.risk_profile}</div>
+          <div style="color:var(--muted);font-size:9.5px;margin-top:2px;">${tr.strategy}</div>
+          <div style="color:var(--gold);font-size:9px;margin-top:2px;font-family:ui-monospace,monospace;">UMA ~${tr.expected_uma_peak} · ${tr.risk_profile}</div>
         </div>
       `).join("");
       document.querySelectorAll(".traj-item").forEach((el) => {
         el.addEventListener("click", () => callApi("select_trajectory", { trajectory_id: el.dataset.tid }));
       });
 
-      // Directory catalog
-      document.getElementById("directory-list").innerHTML = session.directory_catalog.map((d) => `
-        <div class="dir-item">📄 <strong>${d.relative_path}</strong><br/><span style="color:var(--muted);">${d.kind.toUpperCase()} · ${d.size_bytes} B · ${d.access}</span></div>
-      `).join("");
+      // Left Tab 2: Interactive Allowlisted Directory Catalog
+      const loadedSet = new Set(s.loaded_templates || []);
+      document.getElementById("directory-list").innerHTML = session.directory_catalog.map((d) => {
+        const used = loadedSet.has(d.relative_path);
+        return `<div class="dir-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <strong style="word-break:break-all;">${d.relative_path}</strong>
+            <button class="btn ${used ? "" : "cyan"} apply-dir-btn" data-path="${d.relative_path}" ${used ? "disabled" : ""} style="padding:2px 6px;font-size:9px;">${used ? "✓ Načítané" : "Načítať"}</button>
+          </div>
+          <div style="color:var(--muted);font-size:9px;margin-top:2px;">${d.kind.toUpperCase()} · ${d.size_bytes} B · ${d.access}</div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll(".apply-dir-btn").forEach((btn) => {
+        btn.addEventListener("click", () => callApi("apply_directory_template", { relative_path: btn.dataset.path }));
+      });
+
+      // Left Tab 3: Saved Runs
+      const runs = session.saved_runs || [];
+      document.getElementById("saved-runs-list").innerHTML = runs.length ? runs.map((rn) => `
+        <div class="dir-item">
+          <strong style="color:${rn.victory ? "var(--lime)" : "var(--sky)"};">${rn.victory ? "🏆 VÝHRA" : "📌 ZÁZNAM"} · Skóre ${rn.best_practice_score}</strong>
+          <div style="color:var(--muted);font-size:9px;">${rn.trajectory_id} · Kolo ${rn.turn} · Brier ${Number(rn.brier_score).toFixed(3)} · HP ${rn.hero_hp}/6</div>
+        </div>
+      `).join("") : `<div class="dir-item" style="color:var(--muted);">Zatiaľ bez archivovaných behov — vyhraj alebo klikni 💾 Uložiť.</div>`;
 
       // Planned areas SVG trajectory
       const svg = document.getElementById("trajectory-svg");
-      const pts = s.areas.map((a, idx) => ({ x: 80 + idx * 160, y: idx % 2 === 0 ? 48 : 74, a, idx }));
+      const pts = s.areas.map((a, idx) => ({ x: 80 + idx * 160, y: idx % 2 === 0 ? 40 : 62, a, idx }));
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
       svg.innerHTML = `
         <path d="${linePath}" stroke="rgba(56,189,248,0.45)" stroke-width="3" stroke-dasharray="6 4" fill="none" />
@@ -324,9 +473,9 @@
           const fill = cleared ? "#a3e635" : (isCur ? "#fbbf24" : "#334155");
           const stroke = isCur ? "#2dd4bf" : "#94a3b8";
           return `<g class="area-node" data-aidx="${p.idx}" style="cursor:pointer;">
-            <circle cx="${p.x}" cy="${p.y}" r="${isCur ? 18 : 14}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
-            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#070b14" font-size="11" font-weight="800">${cleared ? "✓" : (p.idx + 1)}</text>
-            <text x="${p.x}" y="${p.y + 30}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="700">${p.a.area_id.replace("REGION_", "")}</text>
+            <circle cx="${p.x}" cy="${p.y}" r="${isCur ? 16 : 13}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#070b14" font-size="10.5" font-weight="800">${cleared ? "✓" : (p.idx + 1)}</text>
+            <text x="${p.x}" y="${p.y + 26}" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="700">${p.a.area_id.replace("REGION_", "")}</text>
           </g>`;
         }).join("")}
       `;
@@ -334,82 +483,107 @@
         g.addEventListener("click", () => callApi("move_area", { area_idx: Number(g.dataset.aidx) }));
       });
 
-      // Active Boss / Victory / Game Over
+      // Active Boss / Intent / Victory
       const curArea = s.areas[s.active_area_idx];
       document.getElementById("area-law-badge").textContent = curArea.law_focus;
       const bossBox = document.getElementById("boss-container");
+      const intent = s.boss_intent || {};
       if (s.victory) {
-        bossBox.innerHTML = `<div style="text-align:center;padding:10px;">
-          <div style="font-size:18px;font-weight:900;color:var(--lime);">🏆 VÝHRA FILOZOFIE LEPŠÍCH PRAKTÍK!</div>
-          <div style="font-size:12px;margin-top:6px;">Všetky 4 plánované oblasti sú overené (<code>VERIFIED_WITH_SCOPE</code>). Skóre: <strong>${s.best_practice_score}</strong> · Brier: <strong>${Number(s.brier_score).toFixed(3)}</strong> · Penále: ${s.anti_pattern_penalties}.</div>
+        bossBox.innerHTML = `<div style="text-align:center;padding:8px;">
+          <div style="font-size:17px;font-weight:900;color:var(--lime);">🏆 VÝHRA FILOZOFIE LEPŠÍCH PRAKTÍK!</div>
+          <div style="font-size:11.5px;margin-top:5px;">Všetky 4 oblasti overené (<code>VERIFIED_WITH_SCOPE</code>). Skóre: <strong>${s.best_practice_score}</strong> · Brier: <strong>${Number(s.brier_score).toFixed(3)}</strong> · Penále: ${s.anti_pattern_penalties}.</div>
+          <div style="margin-top:8px;"><a href="/api/showcase/krystal_engine_v2" class="btn gold">⚔️ Preniesť do 3D Arény V2</a></div>
         </div>`;
       } else if (s.game_over) {
-        bossBox.innerHTML = `<div style="text-align:center;padding:10px;">
-          <div style="font-size:18px;font-weight:900;color:var(--rose);">💥 VITAL_MAX_HP KLESLO NA 0 — AUDIT ZLYHAL</div>
-          <div style="font-size:12px;margin-top:6px;">Anti-patterny alebo kumulované zlyhania vyčerpali integritu. Klikni ↺ Reset pre čistý beh.</div>
+        bossBox.innerHTML = `<div style="text-align:center;padding:8px;">
+          <div style="font-size:16px;font-weight:900;color:var(--rose);">💥 VITAL_MAX_HP KLESLO NA 0 — AUDIT ZLYHAL</div>
+          <div style="font-size:11px;margin-top:5px;">Použi <strong>↺ Undo [Z]</strong> pre krok späť alebo ↺ Reset pre novú partiu.</div>
         </div>`;
       } else {
         const bossCleared = curArea.boss_hp <= 0;
         bossBox.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
             <div>
-              <div style="font-size:11px;color:var(--cyan);font-weight:700;">${curArea.name}</div>
-              <div style="font-size:15px;font-weight:900;color:${bossCleared ? "var(--lime)" : "var(--rose)"};">${bossCleared ? "✅ Oblasť vyčistená — klikni na ďalší uzol mapy" : "👹 " + curArea.boss_name}</div>
+              <div style="font-size:10.5px;color:var(--cyan);font-weight:700;">${curArea.name}</div>
+              <div style="font-size:14.5px;font-weight:900;color:${bossCleared ? "var(--lime)" : "var(--rose)"};">${bossCleared ? "✅ Oblasť overená — postúp ďalej!" : "👹 " + curArea.boss_name}</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:10.5px;font-family:ui-monospace,monospace;">Boss HP: ${curArea.boss_hp}/${curArea.boss_max_hp}</div>
+              <div style="font-size:10px;font-family:ui-monospace,monospace;">Boss HP: ${curArea.boss_hp}/${curArea.boss_max_hp}</div>
               <div class="pips">${Array.from({length: curArea.boss_max_hp}, (_, i) => `<span class="pip ${i < curArea.boss_hp ? "boss-on" : ""}"></span>`).join("")}</div>
             </div>
           </div>
-          <div style="margin-top:8px;font-size:11px;color:#e2e8f0;">
-            <strong>Zákon oblasti:</strong> ${curArea.law_focus}<br/>
-            <strong>Odporúčaná praktika (+1 bonus & +15 bodov):</strong> <span style="color:var(--gold);">${curArea.weakness_card}</span>
+          <div style="margin-top:6px;font-size:10.5px;color:#e2e8f0;">
+            <strong>Odporúčaná praktika (+1 DMG & +15 bodov):</strong> <span style="color:var(--gold);">${(cardMap[curArea.weakness_card] && cardMap[curArea.weakness_card].name) || curArea.weakness_card}</span>
           </div>
-          ${bossCleared && s.active_area_idx + 1 < s.areas.length ? `<button id="btn-next-area" class="btn gold" style="margin-top:8px;">➡ Postúpiť do ďalšej plánovanej oblasti</button>` : ""}
+          ${!bossCleared ? `<div class="intent-pill">
+            <span>⚠️ <strong>Úmysel bossa:</strong> ${intent.label || "—"}</span>
+            <span style="color:var(--gold);">${intent.counter_hint || ""}</span>
+          </div>` : ""}
+          ${bossCleared && s.active_area_idx + 1 < s.areas.length ? `<button id="btn-next-area" class="btn gold" style="margin-top:7px;">➡ Postúpiť do ďalšej plánovanej oblasti</button>` : ""}
         `;
         const nxt = document.getElementById("btn-next-area");
         if (nxt) nxt.addEventListener("click", () => callApi("move_area", { area_idx: s.active_area_idx + 1 }));
       }
 
-      // Epistemic receipt
+      // Right Tab 1: Epistemic receipt + CDT Conflict Duels
       const r = s.last_receipt || {};
       const vCol = r.verdict === "FALSIFIED" ? "var(--rose)" : (r.verdict === "VERIFIED_WITH_SCOPE" ? "var(--lime)" : "var(--sky)");
       document.getElementById("receipt-box").innerHTML = `
         <div><strong>Claim:</strong> ${r.claim || "—"}</div>
-        <div><strong>Evidence:</strong> ${r.evidence || "—"}</div>
-        <div><strong>Authority:</strong> ${r.authority || "—"}</div>
+        <div><strong>Evidence:</strong> ${r.evidence || "—"} · <strong>Authority:</strong> ${r.authority || "—"}</div>
         <div><strong>Invariant:</strong> ${r.invariant || "—"}</div>
         <div><strong>Falsifier:</strong> ${r.falsifier || "—"}</div>
         <div><strong>Verdict:</strong> <span style="color:${vCol};font-weight:800;">${r.verdict || "—"}</span></div>
       `;
 
-      // Anti-pattern traps
+      document.getElementById("conflicts-cdt-list").innerHTML = (s.conflicts || []).map((c) => `
+        <div class="conf-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <strong style="color:${c.resolved ? "var(--lime)" : "var(--rose)"};">${c.conflict_id.replace("CONFLICT_", "")}</strong>
+            <button class="btn ${c.resolved ? "" : "gold"} resolve-cdt-btn" data-cid="${c.conflict_id}" ${c.resolved ? "disabled" : ""} style="padding:2px 6px;font-size:9px;">${c.resolved ? "✓ CDT OK" : "🔬 CDT (-1 E)"}</button>
+          </div>
+          <div style="color:var(--muted);font-size:9px;margin-top:2px;">Spread Δ=${(c.spread * 100).toFixed(0)}% (${(c.low_rate * 100).toFixed(0)}%..${(c.high_rate * 100).toFixed(0)}%)</div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".resolve-cdt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => callApi("resolve_conflict_cdt", { conflict_id: btn.dataset.cid }));
+      });
+
+      if (session.theory_summary) {
+        const ts = session.theory_summary;
+        document.getElementById("theory-summary-box").innerHTML = (ts.emergent_patterns || []).map((p) =>
+          `<div style="margin-top:3px;border-left:2px solid var(--gold);padding-left:5px;">[${p.epistemic_status}] ${p.name}</div>`
+        ).join("");
+      }
+
+      // Right Tab 2: Anti-pattern traps
       document.getElementById("traps-list").innerHTML = session.traps.map((t) => `
         <div class="trap-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;">
             <strong style="color:var(--rose);">${t.name}</strong>
-            <button class="btn rose trigger-trap-btn" data-trap="${t.trap_id}" style="padding:3px 7px;font-size:9.5px;">Skúsiť</button>
+            <button class="btn rose trigger-trap-btn" data-trap="${t.trap_id}" style="padding:2px 6px;font-size:9px;">Skúsiť</button>
           </div>
-          <div style="color:var(--muted);font-size:9.5px;margin-top:2px;">${t.temptation}</div>
+          <div style="color:var(--muted);font-size:9px;margin-top:2px;">${t.temptation}</div>
         </div>
       `).join("");
       document.querySelectorAll(".trigger-trap-btn").forEach((b) => {
         b.addEventListener("click", () => callApi("trigger_antipattern", { trap_id: b.dataset.trap }));
       });
 
-      // Theory summary
-      if (session.theory_summary) {
-        const ts = session.theory_summary;
-        document.getElementById("theory-summary-box").innerHTML = `
-          <div>Σ Triálov: <strong>${ts.total_trials}</strong> · Aktívne rozpory: <strong>${(ts.conflicts || []).length}</strong></div>
-          ${(ts.emergent_patterns || []).map((p) => `<div style="margin-top:4px;border-left:2px solid var(--gold);padding-left:5px;">[${p.epistemic_status}] ${p.name}</div>`).join("")}
-        `;
-      }
+      // Right Tab 3: Audit History
+      const hist = (s.history || []).slice().reverse();
+      document.getElementById("history-list").innerHTML = hist.length ? hist.map((h) => `
+        <div><strong style="color:${h.verdict === "FALSIFIED" ? "var(--rose)" : "var(--lime)"};">[${h.verdict}]</strong> ${h.claim}</div>
+      `).join("") : `<div style="color:var(--muted);">Zatiaľ bez histórie ťahov.</div>`;
 
-      // Hearthstone cards hand
-      document.getElementById("cards-hand").innerHTML = session.cards.map((c, idx) => {
+      // Active 4-card Hearthstone hand
+      const handIds = s.hand_card_ids || session.cards.slice(0, 4).map((c) => c.card_id);
+      document.getElementById("cards-hand").innerHTML = handIds.map((cid, idx) => {
+        const c = cardMap[cid];
+        if (!c) return "";
         const rec = c.card_id === curArea.weakness_card && curArea.boss_hp > 0;
-        return `<button class="hs-card ${rec ? "recommended" : ""}" data-cid="${c.card_id}">
+        const canAfford = s.energy >= c.cost_mana;
+        return `<button class="hs-card ${rec ? "recommended" : ""}" data-cid="${c.card_id}" style="${canAfford ? "" : "opacity:0.55;"}">
           <span class="hs-mana">${c.cost_mana}</span>
           <span class="hs-key">${idx + 1}</span>
           <div class="hs-art">${cardIcon(c.card_id)}</div>
@@ -425,15 +599,44 @@
       });
     }
 
+    // Tab switching
+    document.querySelectorAll("#left-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#left-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["traj", "dir", "runs"].forEach((t) => {
+          document.getElementById(`ltab-${t}`).style.display = t === btn.dataset.ltab ? "block" : "none";
+        });
+      });
+    });
+    document.querySelectorAll("#right-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#right-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["audit", "traps", "hist"].forEach((t) => {
+          document.getElementById(`rtab-${t}`).style.display = t === btn.dataset.rtab ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("btn-undo").addEventListener("click", () => callApi("undo"));
     document.getElementById("btn-recover").addEventListener("click", () => callApi("recover_turn"));
+    document.getElementById("btn-save-run").addEventListener("click", () => callApi("save_run"));
     document.getElementById("btn-reset").addEventListener("click", () => callApi("reset"));
+    document.getElementById("btn-sfx").addEventListener("click", (ev) => {
+      sfxEnabled = !sfxEnabled;
+      ev.currentTarget.textContent = sfxEnabled ? "🔊" : "🔇";
+    });
+
     window.addEventListener("keydown", (ev) => {
       const k = ev.key.toLowerCase();
-      if (k >= "1" && k <= "6") {
-        const c = session.cards[Number(k) - 1];
-        if (c) callApi("play_card", { card_id: c.card_id });
+      if (k >= "1" && k <= "4" && session.state) {
+        const cid = (session.state.hand_card_ids || [])[Number(k) - 1];
+        if (cid) callApi("play_card", { card_id: cid });
       } else if (k === "r") {
         callApi("recover_turn");
+      } else if (k === "z") {
+        callApi("undo");
       }
     });
 

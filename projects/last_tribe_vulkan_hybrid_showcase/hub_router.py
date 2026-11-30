@@ -46,6 +46,7 @@ from projects.last_tribe_vulkan_hybrid_showcase.spatial_movement_bounds_and_adve
 from projects.last_tribe_vulkan_hybrid_showcase.algebraic_formation_tactics import evaluate_guardian_formation
 from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
     create_initial_game_state,
+    list_recorded_runs,
     step_best_practices_game,
 )
 from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
@@ -861,6 +862,21 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                     payload=body.get("payload") if isinstance(body.get("payload"), dict) else {},
                 )
             handler.send_json(res)
+            return
+
+        if route == "/api/showcase/best_practices_runs":
+            runs = list_recorded_runs(limit=10)
+            victories = sum(1 for r in runs if r.get("victory"))
+            best_score = max((int(r.get("best_practice_score", 0)) for r in runs), default=0)
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "runs": runs,
+                    "victories": victories,
+                    "best_score": best_score,
+                }
+            )
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

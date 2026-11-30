@@ -3023,6 +3023,23 @@
           patBox.innerHTML = `<div style="color:var(--gold);font-weight:700;">🧬 Emergentné Vzory (${(data.emergent_patterns || []).length}) & Nevyhladené Rozpory (${(data.conflicts || []).length}) · Σ Testov=${data.total_trials}</div>${pats}${confs}`;
         }
       }
+      async function syncBestPracticesCodexBonus() {
+        try {
+          const resp = await fetch("/api/showcase/best_practices_runs");
+          const data = await resp.json();
+          if (!data || data.status !== "OK") return;
+          const btn = document.getElementById("btn-best-practices-game");
+          if (btn && data.victories > 0) {
+            btn.textContent = `🏛️ Kódex Hra (🏆 ${data.victories})`;
+            if (!window.__codexBonusApplied) {
+              state.dmgBonus = Math.max(state.dmgBonus || 0, 1);
+              window.__codexBonusApplied = true;
+              renderHud();
+            }
+          }
+        } catch (_) {}
+      }
+      syncBestPracticesCodexBonus();
       async function runTheoryAggregator(customTrial = null) {
         try {
           const resp = await fetch("/api/showcase/theory_aggregator", {

@@ -1206,17 +1206,19 @@ def test_experimental_theory_aggregator_and_hearthstone_ui():
         assert tok in v2_text
 
 
-def test_best_practices_sovereign_game():
-    """Verify Best-Practices Game state machine, directory catalog, trajectories, and invariants."""
+def test_best_practices_sovereign_game(tmp_path):
+    """Verify full Best-Practices Game loop: hand cycling, boss intents, CDT conflict duels, directory loaders, Undo & persistence."""
     from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
         ANTI_PATTERN_TRAPS,
         BEST_PRACTICE_CARDS,
         TRAJECTORY_MODES,
         create_initial_game_state,
+        list_recorded_runs,
         step_best_practices_game,
     )
 
-    init = create_initial_game_state(trajectory_id="SAFE_AUDIT_PATH", uma_utilization=0.28)
+    runs_log = tmp_path / "best_practices_runs.jsonl"
+    init = create_initial_game_state(trajectory_id="SAFE_AUDIT_PATH", uma_utilization=0.28, runs_file=runs_log)
     assert init["status"] == "OK"
     assert len(BEST_PRACTICE_CARDS) == 6
     assert len(ANTI_PATTERN_TRAPS) == 3
@@ -1228,30 +1230,66 @@ def test_best_practices_sovereign_game():
     s = init["state"]
     assert s["hero_hp"] == 6 and s["vital_max_hp"] == 6
     assert s["uma_utilization"] < 0.78
+    assert len(s["hand_card_ids"]) == 4
+    assert "intent_id" in s["boss_intent"]
 
     # 1. Cannot skip unresolved planned area
     with pytest.raises(ContractViolation):
-        step_best_practices_game(s, action="move_area", payload={"area_idx": 1})
+        step_best_practices_game(s, action="move_area", payload={"area_idx": 1}, runs_file=runs_log)
 
-    # 2. Play weakness card + audit card to clear Area 1 and advance
-    s = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"})["state"]
-    assert s["areas"][0]["boss_hp"] == 3  # 2 base + 1 resonance = 3 dmg from 6 HP
-    assert s["hero_hp"] <= 6
-    s = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"})["state"]
+    # 2. Interactive read-only directory modifiers + path traversal guard
+    with pytest.raises(ContractViolation):
+        step_best_practices_game(
+            s, action="apply_directory_template", payload={"relative_path": "../hub_router.py"}, runs_file=runs_log
+        )
+    s = step_best_practices_game(
+        s,
+        action="apply_directory_template",
+        payload={"relative_path": "storage/acceleration_calibration_trace.jsonl"},
+        runs_file=runs_log,
+    )["state"]
+    assert s["brier_score"] <= 0.17
+
+    # 3. Hand cycling & boss clear in Area 1 -> move to Area 2
+    s = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"}, runs_file=runs_log)["state"]
+    assert s["areas"][0]["boss_hp"] == 3  # 2 base + 1 resonance = 3 dmg
+    assert "CDT_MINIMAL_PROBE" not in s["hand_card_ids"]
+    s = step_best_practices_game(
+        s, action="play_card", payload={"card_id": "CONFLICT_FORK_PRESERVE"}, runs_file=runs_log
+    )["state"]
     assert s["areas"][0]["boss_hp"] == 0
     assert s["areas"][0]["verdict"] == "VERIFIED_WITH_SCOPE"
-
-    s = step_best_practices_game(s, action="move_area", payload={"area_idx": 1})["state"]
+    s = step_best_practices_game(s, action="move_area", payload={"area_idx": 1}, runs_file=runs_log)["state"]
     assert s["active_area_idx"] == 1
 
-    # 3. Triggering an anti-pattern returns FALSIFIED receipt and degrades Brier
+    # 4. CDT conflict resolution + Undo reversibility
+    first_cid = s["conflicts"][0]["conflict_id"]
+    turn_before_cdt = s["turn"]
+    s_cdt = step_best_practices_game(
+        s, action="resolve_conflict_cdt", payload={"conflict_id": first_cid}, runs_file=runs_log
+    )["state"]
+    assert s_cdt["conflicts"][0]["resolved"] is True
+    assert s_cdt["turn"] == turn_before_cdt + 1
+    s_undone = step_best_practices_game(s_cdt, action="undo", runs_file=runs_log)["state"]
+    assert s_undone["turn"] == turn_before_cdt
+    assert s_undone["conflicts"][0]["resolved"] is False
+
+    # 5. Triggering an anti-pattern returns FALSIFIED receipt and degrades Brier
     brier_before = s["brier_score"]
-    s_trap = step_best_practices_game(s, action="trigger_antipattern", payload={"trap_id": "HACK_BLIND_AVERAGE"})["state"]
+    s_trap = step_best_practices_game(
+        s, action="trigger_antipattern", payload={"trap_id": "HACK_BLIND_AVERAGE"}, runs_file=runs_log
+    )["state"]
     assert s_trap["last_receipt"]["verdict"] == "FALSIFIED"
     assert s_trap["brier_score"] > brier_before
     assert s_trap["anti_pattern_penalties"] == 1
 
-    # 4. Constitutional boundary checks
+    # 6. Persistence via ActionKnowledgeBase + JSONL
+    saved = step_best_practices_game(s_cdt, action="save_run", runs_file=runs_log)
+    assert saved["state"]["run_saved"] is True
+    loaded_runs = list_recorded_runs(runs_file=runs_log)
+    assert len(loaded_runs) == 1 and loaded_runs[0]["best_practice_score"] == s_cdt["best_practice_score"]
+
+    # 7. Constitutional boundary checks
     with pytest.raises(ContractViolation):
         create_initial_game_state(uma_utilization=0.80)
     with pytest.raises(ContractViolation):
@@ -1259,10 +1297,12 @@ def test_best_practices_sovereign_game():
     with pytest.raises(ContractViolation):
         step_best_practices_game(s, action="play_card", payload={"card_id": "NON_EXISTENT"})
 
-    # 5. Router + HTML integration tokens
+    # 8. Router + HTML integration tokens (Best Practices + V2 cross-link)
     router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
-    assert "/api/showcase/best_practices_game" in router_text
-    assert "/api/showcase/best_practices_api" in router_text
+    for ep in ("/api/showcase/best_practices_game", "/api/showcase/best_practices_api", "/api/showcase/best_practices_runs"):
+        assert ep in router_text
     bp_html = Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
-    for tok in ("hs-mana", "hs-ribbon", "trajectories-list", "directory-list", "receipt-box", "trajectory-svg"):
+    for tok in ("hs-mana", "hs-ribbon", "btn-undo", "conflicts-cdt-list", "directory-list", "trajectory-svg"):
         assert tok in bp_html
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    assert "syncBestPracticesCodexBonus" in v2_text
