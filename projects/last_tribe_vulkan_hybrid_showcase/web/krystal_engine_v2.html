@@ -323,6 +323,7 @@
       <button id="btn-mode" class="act-btn" title="[M] Režim: Kampaň, Duel 1v1, Survival">🎭 Režim: Kampaň</button>
       <button id="btn-weather" class="act-btn" title="[V] Počasie & Blesky">☀️ Jasno [V]</button>
       <button id="btn-env-skin" class="act-btn" title="Prepínaj biómy">🌲 Tatry & Podolie</button>
+      <button id="btn-render-algo" class="act-btn cyan-on" title="Prepínaj 3D Render Pipeline: ULTRA GLSL / BALANCED UMA / ESPORTS FAST">⚡ Render: ULTRA GLSL</button>
       <a id="btn-best-practices-game" href="/api/showcase/best_practices_game" class="act-btn gold" style="text-decoration:none;" title="Otvoriť hru Kódex Lepších Praktík">🏛️ Kódex Hra</a>
     </div>
 
@@ -793,14 +794,36 @@
       lightningLight.position.set(0, 24, -8);
       scene.add(lightningLight);
 
-      // Animated Shimmering Dunaj Waterway + Ripple Bump/Env Reflections
-      const waterGeo = new THREE.PlaneGeometry(280, 280, 8, 8);
+      // Animated Shimmering Dunaj Waterway + Dual-Wave Gerstner GLSL, Fresnel & Caustic Foam
+      const waterShaderUniforms = {
+        uTime: { value: 0.0 },
+        uGlslStrength: { value: 1.0 },
+        uFoamCol: { value: new THREE.Color(0xbbeeff) },
+      };
+      const waterGeo = new THREE.PlaneGeometry(280, 280, 32, 32);
       waterGeo.rotateX(-Math.PI / 2);
       const waterMat = new THREE.MeshStandardMaterial({
         color: 0x0e5a84, roughness: 0.09, metalness: 0.68, envMapIntensity: 1.35,
         bumpMap: waterTex, bumpScale: 0.08, roughnessMap: waterTex,
-        transparent: true, opacity: 0.84
+        transparent: true, opacity: 0.86
       });
+      waterMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = waterShaderUniforms.uTime;
+        shader.uniforms.uGlslStrength = waterShaderUniforms.uGlslStrength;
+        shader.uniforms.uFoamCol = waterShaderUniforms.uFoamCol;
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uGlslStrength;\nvarying vec3 vWaterWorldPos;")
+          .replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\nvec4 wPosTmp = modelMatrix * vec4(transformed, 1.0);\ntransformed.y += (sin(wPosTmp.x * 0.28 + uTime * 1.45) + cos(wPosTmp.z * 0.34 - uTime * 1.15)) * 0.028 * uGlslStrength;\nvWaterWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;"
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uGlslStrength;\nuniform vec3 uFoamCol;\nvarying vec3 vWaterWorldPos;")
+          .replace(
+            "#include <color_fragment>",
+            "#include <color_fragment>\nfloat w1 = sin(vWaterWorldPos.x * 0.42 + uTime * 1.65) * cos(vWaterWorldPos.z * 0.38 - uTime * 1.25);\nfloat w2 = sin((vWaterWorldPos.x + vWaterWorldPos.z) * 0.78 - uTime * 2.1);\nfloat caustic = smoothstep(0.45, 0.98, abs(w1 * 0.6 + w2 * 0.4));\nfloat fresnelTerm = pow(1.0 - clamp(abs(vNormal.y), 0.0, 1.0), 3.0);\ndiffuseColor.rgb = mix(diffuseColor.rgb, uFoamCol, clamp(caustic * 0.22 + fresnelTerm * 0.28, 0.0, 0.45) * uGlslStrength);"
+          );
+      };
       const waterMesh = new THREE.Mesh(waterGeo, waterMat);
       waterMesh.position.y = -0.34;
       waterMesh.receiveShadow = true;
@@ -1053,6 +1076,12 @@
         const created = [];
         const pMat = new THREE.Matrix4();
         const dummy = new THREE.Object3D();
+        const centers = new Float32Array(placements.length * 3);
+        placements.forEach((pl, i) => {
+          centers[i * 3] = pl.x;
+          centers[i * 3 + 1] = pl.y;
+          centers[i * 3 + 2] = pl.z;
+        });
         meshParts.forEach((part) => {
           const mat = Array.isArray(part.material) ? part.material[0].clone() : part.material.clone();
           const inst = new THREE.InstancedMesh(part.geometry, mat, placements.length);
@@ -1067,8 +1096,9 @@
             inst.setMatrixAt(i, pMat);
           });
           inst.instanceMatrix.needsUpdate = true;
+          const origMatrices = new Float32Array(inst.instanceMatrix.array);
           scene.add(inst);
-          created.push({ inst, matName: mat.name || "", placements });
+          created.push({ inst, matName: mat.name || "", placements, origMatrices, centers, totalCount: placements.length });
         });
         return created;
       }
@@ -1295,9 +1325,33 @@
           }
           baseHexGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
         }
+        window.__terrainShaderUniforms = {
+          uTime: { value: 0.0 },
+          uGlslStrength: { value: 1.0 },
+        };
         const instMat = new THREE.MeshStandardMaterial({
           roughness: 0.62, metalness: 0.16, bumpMap: terrainBumpTex, bumpScale: 0.032, envMapIntensity: 0.95
         });
+        instMat.onBeforeCompile = (shader) => {
+          shader.uniforms.uTime = window.__terrainShaderUniforms.uTime;
+          shader.uniforms.uGlslStrength = window.__terrainShaderUniforms.uGlslStrength;
+          shader.vertexShader = shader.vertexShader
+            .replace("#include <common>", "#include <common>\nvarying vec3 vKrystalWorldPos;\nvarying vec3 vKrystalLocalPos;")
+            .replace(
+              "#include <begin_vertex>",
+              "#include <begin_vertex>\nvec4 kWp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n  kWp = instanceMatrix * kWp;\n#endif\nkWp = modelMatrix * kWp;\nvKrystalWorldPos = kWp.xyz;\nvKrystalLocalPos = position;"
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace("#include <common>", "#include <common>\nuniform float uTime;\nuniform float uGlslStrength;\nvarying vec3 vKrystalWorldPos;\nvarying vec3 vKrystalLocalPos;")
+            .replace(
+              "#include <color_fragment>",
+              "#include <color_fragment>\nfloat edgeR = clamp(length(vKrystalLocalPos.xz) * 0.95, 0.0, 1.0);\nfloat creviceAo = mix(1.0, 0.78, smoothstep(0.68, 0.98, edgeR));\ndiffuseColor.rgb *= mix(1.0, creviceAo, uGlslStrength);\nfloat frostCap = smoothstep(0.42, 0.95, vKrystalWorldPos.y);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.94, 1.0), frostCap * 0.24 * uGlslStrength);"
+            )
+            .replace(
+              "#include <roughnessmap_fragment>",
+              "#include <roughnessmap_fragment>\nfloat wetShore = 1.0 - smoothstep(-0.28, -0.04, vKrystalWorldPos.y);\nroughnessFactor = mix(roughnessFactor, 0.18, wetShore * 0.75 * uGlslStrength);"
+            );
+        };
         const instMesh = new THREE.InstancedMesh(baseHexGeo, instMat, tiles.length);
         hexInstMesh = instMesh;
         instMesh.receiveShadow = true;
@@ -3139,6 +3193,74 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
+      const RENDER_ALGO_MODES = [
+        { id: "RENDER_ULTRA_GLSL", label: "⚡ Render: ULTRA GLSL", pixelRatio: 1.0, lodDist: 120.0, glsl: 1.0 },
+        { id: "RENDER_BALANCED_UMA", label: "⚡ Render: BALANCED UMA", pixelRatio: 0.90, lodDist: 82.0, glsl: 0.78 },
+        { id: "RENDER_ESPORTS_FAST", label: "⚡ Render: ESPORTS FAST", pixelRatio: 0.75, lodDist: 58.0, glsl: 0.25 },
+      ];
+      let renderAlgoIdx = 0;
+      let renderDwellFrames = 0;
+      const _cullProjMat = new THREE.Matrix4();
+      const _cullFrustum = new THREE.Frustum();
+      const _cullSphere = new THREE.Sphere(new THREE.Vector3(), 2.6);
+      window.__lastCullStats = { total: 0, culled: 0 };
+
+      function applyRenderAlgoProfile(idx) {
+        renderAlgoIdx = (idx + RENDER_ALGO_MODES.length) % RENDER_ALGO_MODES.length;
+        const prof = RENDER_ALGO_MODES[renderAlgoIdx];
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prof.pixelRatio));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        waterShaderUniforms.uGlslStrength.value = prof.glsl;
+        if (window.__terrainShaderUniforms) window.__terrainShaderUniforms.uGlslStrength.value = prof.glsl;
+        const btn = document.getElementById("btn-render-algo");
+        if (btn) btn.textContent = prof.label;
+      }
+      document.getElementById("btn-render-algo").addEventListener("click", () => {
+        applyRenderAlgoProfile(renderAlgoIdx + 1);
+        toast(`${RENDER_ALGO_MODES[renderAlgoIdx].label} aktívny`, "#2dd4bf");
+      });
+
+      function runSpatialLodAndCulling() {
+        if (state.inDungeon) return;
+        camera.updateMatrixWorld();
+        _cullProjMat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        _cullFrustum.setFromProjectionMatrix(_cullProjMat);
+        const prof = RENDER_ALGO_MODES[renderAlgoIdx];
+        const maxDistSq = prof.lodDist * prof.lodDist;
+        const cx = camera.position.x, cz = camera.position.z;
+        let total = 0, culled = 0;
+        const groups = [baseForestBatches, extraForestBatches, mountainBatches, fairyBatches];
+        for (let g = 0; g < groups.length; g++) {
+          const list = groups[g];
+          for (let b = 0; b < list.length; b++) {
+            const batch = list[b];
+            if (!batch || !batch.inst || !batch.origMatrices || !batch.inst.visible) continue;
+            const n = batch.totalCount;
+            const src = batch.origMatrices;
+            const dst = batch.inst.instanceMatrix.array;
+            const cPos = batch.centers;
+            let vis = 0;
+            for (let i = 0; i < n; i++) {
+              total++;
+              const ix = cPos[i * 3], iy = cPos[i * 3 + 1], iz = cPos[i * 3 + 2];
+              const dx = ix - cx, dz = iz - cz;
+              if (dx * dx + dz * dz > maxDistSq) { culled++; continue; }
+              _cullSphere.center.set(ix, iy + 0.8, iz);
+              if (!_cullFrustum.intersectsSphere(_cullSphere)) { culled++; continue; }
+              const sOff = i * 16, dOff = vis * 16;
+              for (let k = 0; k < 16; k++) dst[dOff + k] = src[sOff + k];
+              vis++;
+            }
+            if (batch.inst.count !== vis || vis > 0) {
+              batch.inst.count = vis;
+              batch.inst.instanceMatrix.needsUpdate = true;
+            }
+          }
+        }
+        window.__lastCullStats.total = total;
+        window.__lastCullStats.culled = culled;
+      }
+
       const clock = new THREE.Clock();
       const rainDummy = new THREE.Object3D();
       let fpsFrames = 0, fpsLast = performance.now(), framePhase = 0;
@@ -3152,6 +3274,8 @@
 
         mixers.forEach((m) => m.update(state.bulletTime > 0 ? rawDt * 0.45 : rawDt));
         const tNow = clock.elapsedTime;
+        waterShaderUniforms.uTime.value = tNow;
+        if (window.__terrainShaderUniforms) window.__terrainShaderUniforms.uTime.value = tNow;
         runResourceMicroservices();
         waterMesh.position.y = ATMOS_PRESETS[state.atmosIdx].waterY + Math.sin(tNow * 1.2) * 0.04;
         waterTex.offset.x = (waterTex.offset.x + rawDt * 0.022) % 1.0;
@@ -3487,6 +3611,7 @@
         }
 
         controls.update();
+        if (framePhase === 0) runSpatialLodAndCulling();
         renderer.render(state.inDungeon ? interiorScene : scene, camera);
 
         // Live Non-Cluttered Tactical Callouts (max 2 active pills; completely hidden in separated interior scene)
@@ -3545,7 +3670,17 @@
           const fpsEl = document.getElementById("fps-lbl");
           fpsEl.textContent = `${fps} FPS`;
           fpsEl.style.color = fps >= 30 ? "#a3e635" : "#fbbf24";
-          document.getElementById("dc-lbl").textContent = `Draw calls: ${renderer.info.render.calls} · Tris: ${renderer.info.render.triangles}`;
+          if (fps < 26 && renderAlgoIdx < RENDER_ALGO_MODES.length - 1) {
+            applyRenderAlgoProfile(renderAlgoIdx + 1);
+            renderDwellFrames = 0;
+          } else if (fps >= 46 && renderAlgoIdx > 0) {
+            renderDwellFrames++;
+            if (renderDwellFrames >= 12) { applyRenderAlgoProfile(renderAlgoIdx - 1); renderDwellFrames = 0; }
+          } else {
+            renderDwellFrames = 0;
+          }
+          const cs = window.__lastCullStats || { culled: 0, total: 0 };
+          document.getElementById("dc-lbl").textContent = `Draw calls: ${renderer.info.render.calls} · Tris: ${renderer.info.render.triangles} · Cull: ${cs.culled}/${cs.total}`;
           fpsFrames = 0; fpsLast = now;
         }
       }

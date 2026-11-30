@@ -52,6 +52,10 @@ from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine impor
 from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
     aggregate_experimental_theories,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.render_pipeline_algorithms import (
+    compute_hysteretic_lod_step,
+    verify_render_pipeline_state,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.tactical_enemy_director import TacticalEnemyDirector
 from projects.last_tribe_vulkan_hybrid_showcase.uma_zero_gc_connector import evaluate_uma_connector_request
 from projects.last_tribe_vulkan_hybrid_showcase.xerj_dusan_krystal_synthesis import run_unified_synthesis_probe
@@ -877,6 +881,30 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                     "best_score": best_score,
                 }
             )
+            return
+
+        if route == "/api/showcase/render_pipeline":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            profile_id = str(body.get("profile_id", qs.get("profile", ["RENDER_ULTRA_GLSL"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0]))
+            if "measured_fps" in body:
+                res = compute_hysteretic_lod_step(
+                    current_profile_id=profile_id,
+                    measured_fps=float(body["measured_fps"]),
+                    dwell_frames=int(body.get("dwell_frames", 0)),
+                    uma_utilization=uma,
+                )
+            else:
+                res = verify_render_pipeline_state(
+                    profile_id=profile_id,
+                    draw_calls=int(body.get("draw_calls", qs.get("dc", ["120"])[0])),
+                    draw_budget=int(body.get("draw_budget", 160)),
+                    uma_utilization=uma,
+                    total_instances=int(body.get("total_instances", 140)),
+                    culled_instances=int(body.get("culled_instances", 48)),
+                    vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
+                )
+            handler.send_json(res)
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

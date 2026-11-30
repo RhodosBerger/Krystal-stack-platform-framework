@@ -1306,3 +1306,64 @@ def test_best_practices_sovereign_game(tmp_path):
         assert tok in bp_html
     v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
     assert "syncBestPracticesCodexBonus" in v2_text
+
+
+def test_3d_render_pipeline_algorithms_and_glsl_v2():
+    """Verify 3D render pipeline algorithms: KSPP P8 12F hysteresis, frustum culling, GLSL hooks & budgets."""
+    from projects.last_tribe_vulkan_hybrid_showcase.render_pipeline_algorithms import (
+        HYSTERETIC_DWELL_FRAMES,
+        RENDER_PROFILES,
+        compute_frustum_cull_savings,
+        compute_hysteretic_lod_step,
+        verify_render_pipeline_state,
+    )
+
+    assert len(RENDER_PROFILES) == 3 and HYSTERETIC_DWELL_FRAMES == 12
+
+    # 1. Fast downscale when FPS drops below 28
+    down = compute_hysteretic_lod_step(
+        current_profile_id="RENDER_ULTRA_GLSL", measured_fps=22.0, dwell_frames=0, uma_utilization=0.34
+    )
+    assert down["transition"] == "FAST_DOWNSCALE"
+    assert down["active_profile_id"] == "RENDER_BALANCED_UMA"
+
+    # 2. Anti-oscillation: hold before 12 frames, upscale at 12th frame >= 46 FPS
+    hold = compute_hysteretic_lod_step(
+        current_profile_id="RENDER_BALANCED_UMA", measured_fps=52.0, dwell_frames=10, uma_utilization=0.34
+    )
+    assert hold["transition"] == "HOLD" and hold["dwell_frames"] == 11
+    up = compute_hysteretic_lod_step(
+        current_profile_id="RENDER_BALANCED_UMA", measured_fps=52.0, dwell_frames=11, uma_utilization=0.34
+    )
+    assert up["transition"] == "HYSTERETIC_UPSCALE" and up["active_profile_id"] == "RENDER_ULTRA_GLSL"
+
+    # 3. Frustum + distance cull savings + pipeline budget audit
+    cull = compute_frustum_cull_savings(total_instances=100, culled_instances=40, triangles_per_instance=200)
+    assert cull["visible_instances"] == 60 and cull["triangles_saved"] == 8000
+    ver = verify_render_pipeline_state(
+        profile_id="RENDER_ULTRA_GLSL", draw_calls=125, draw_budget=160, uma_utilization=0.34
+    )
+    assert ver["status"] == "OK" and "WATER_DUAL_GERSTNER_FRESNEL_FOAM_GLSL" in ver["algorithms"]
+
+    # 4. ContractViolation vetoes
+    with pytest.raises(ContractViolation):
+        verify_render_pipeline_state(draw_calls=180, draw_budget=160)
+    with pytest.raises(ContractViolation):
+        verify_render_pipeline_state(uma_utilization=0.82)
+    with pytest.raises(ContractViolation):
+        compute_hysteretic_lod_step(current_profile_id="BAD_PROFILE", measured_fps=60.0, dwell_frames=0)
+
+    # 5. Router + Krystal Engine V2 GLSL shader & Zero-GC culling hooks
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/render_pipeline" in router_text
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    for tok in (
+        "waterShaderUniforms",
+        "onBeforeCompile",
+        "vKrystalWorldPos",
+        "vWaterWorldPos",
+        "runSpatialLodAndCulling",
+        "RENDER_ALGO_MODES",
+        "btn-render-algo",
+    ):
+        assert tok in v2_text
