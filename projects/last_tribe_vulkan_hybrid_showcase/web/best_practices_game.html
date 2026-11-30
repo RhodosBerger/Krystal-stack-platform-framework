@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KRYSTAL — Hra na Filozofii Lepších Praktík (Sovereign Codex)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(13, 19, 32, 0.92);
+      --border: rgba(217, 155, 56, 0.36);
+      --sky: #38bdf8;
+      --cyan: #2dd4bf;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --lime: #a3e635;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 18%, #16223a 0%, #070b14 68%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pips { display: flex; gap: 4px; margin-top: 4px; }
+    .pip { width: 15px; height: 9px; border-radius: 3px; background: #1e293b; border: 1px solid rgba(255,255,255,0.18); }
+    .pip.hp-on { background: var(--sky); box-shadow: 0 0 8px rgba(56,189,248,0.65); }
+    .pip.en-on { background: var(--gold); box-shadow: 0 0 8px rgba(251,191,36,0.65); }
+    .pip.boss-on { background: var(--rose); box-shadow: 0 0 8px rgba(251,113,133,0.65); }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      background: rgba(56,189,248,0.14);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: var(--sky);
+    }
+    .btn {
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,23,42,0.92);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color .15s, transform .12s;
+    }
+    .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .btn.gold { border-color: rgba(251,191,36,0.58); background: rgba(180,83,9,0.28); color: #fde68a; }
+    .btn.rose { border-color: rgba(251,113,133,0.55); background: rgba(159,18,57,0.25); color: #fecdd3; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 290px 1fr 330px;
+      gap: 10px;
+      flex: 1;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .sec-title { font-size: 11.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+    .traj-item, .dir-item, .trap-item {
+      padding: 7px 8px;
+      border-radius: 8px;
+      margin-top: 6px;
+      background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(148,163,184,0.2);
+      font-size: 11px;
+    }
+    .traj-item { cursor: pointer; }
+    .traj-item.active { border-color: var(--cyan); background: rgba(13,148,136,0.22); }
+    .arena-card {
+      background: linear-gradient(180deg, rgba(30,22,18,0.94), rgba(11,15,24,0.96));
+      border: 2px solid rgba(251,191,36,0.48);
+    }
+    .boss-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 0%, rgba(159,18,57,0.28), rgba(15,23,42,0.88));
+      border: 1px solid rgba(251,113,133,0.48);
+    }
+    .uma-track { height: 8px; background: rgba(148,163,184,0.18); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .uma-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold), var(--rose)); transition: width .25s; }
+    .receipt-kv { font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.45; }
+    .receipt-kv div { margin-top: 4px; padding-bottom: 3px; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .dock {
+      background: linear-gradient(180deg, rgba(28, 21, 16, 0.95), rgba(11, 14, 22, 0.98));
+      border: 2px solid rgba(217, 155, 56, 0.48);
+      border-radius: 14px;
+      padding: 12px 14px 10px;
+    }
+    .hs-hand {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .hs-card {
+      position: relative;
+      text-align: center;
+      cursor: pointer;
+      padding: 9px 8px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #3a2a1d 0%, #241b15 55%, #161822 100%);
+      border: 2px solid #8a642c;
+      color: var(--text);
+      box-shadow: 0 5px 14px rgba(0,0,0,0.58), inset 0 0 12px rgba(251,191,36,0.12);
+      transition: transform .15s ease, border-color .15s, box-shadow .15s;
+    }
+    .hs-card:hover { transform: translateY(-7px) scale(1.03); border-color: var(--gold); box-shadow: 0 10px 22px rgba(251,191,36,0.34); }
+    .hs-card.recommended { border-color: var(--cyan); box-shadow: 0 0 16px rgba(45,212,191,0.42); }
+    .hs-mana { position: absolute; top: -7px; left: -6px; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 65%, #0c4a6e); border: 1.5px solid #bae6fd; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .hs-key { position: absolute; top: 4px; right: 6px; font-size: 9px; font-family: ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.48); color: var(--gold); border: 1px solid rgba(251,191,36,0.32); }
+    .hs-art { margin: 2px auto 5px; width: 58px; height: 34px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle, rgba(56,189,248,0.22), rgba(15,23,42,0.92)); border: 1.5px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; }
+    .hs-rarity { width: 8px; height: 8px; border-radius: 50%; margin: -7px auto 4px; border: 1px solid #0f172a; }
+    .hs-rarity.COMMON { background: #cbd5e1; }
+    .hs-rarity.RARE { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .hs-rarity.EPIC { background: #a855f7; box-shadow: 0 0 6px #a855f7; }
+    .hs-rarity.LEGENDARY { background: #f59e0b; box-shadow: 0 0 8px #fbbf24; }
+    .hs-ribbon { background: linear-gradient(90deg, #43301c, #6b4e2b, #43301c); border: 1px solid rgba(251,191,36,0.48); border-radius: 5px; padding: 2px 5px; font-size: 11px; font-weight: 800; color: #fef3c7; }
+    .hs-desc { font-size: 9.5px; color: #cbd5e1; margin-top: 5px; line-height: 1.3; min-height: 28px; }
+    .hs-atk { position: absolute; bottom: -6px; left: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fde047, #b45309); border: 1.5px solid #fef08a; color: #1c1917; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
+    .hs-def { position: absolute; bottom: -6px; right: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fb7185, #9f1239); border: 1.5px solid #fecdd3; color: #fff; font-weight: 900; font-size: 10.5px; display: flex; align-items: center; justify-content: center; }
+    #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(15,23,42,0.95); border: 1px solid var(--sky); font-family: ui-monospace, monospace; font-size: 11.5px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <header class="panel top-bar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <div>
+        <strong style="font-size:14px;color:var(--gold);">🏛️ KRYSTAL: Kódex Lepších Praktík</strong>
+        <div style="font-size:10.5px;color:var(--muted);">Render(S) ≠ S · Autorita v Python jadre · Proposer ≠ Evaluator</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-family:ui-monospace,monospace;">Vital HP (<span id="hp-text">6/6</span>)</div>
+        <div id="hp-pips" class="pips"></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-family:ui-monospace,monospace;">Energia (<span id="en-text">4/6</span>)</div>
+        <div id="en-pips" class="pips"></div>
+      </div>
+      <div style="min-width:165px;">
+        <div style="font-size:10px;font-family:ui-monospace,monospace;">UMA Zbernica: <span id="uma-text">0.28</span> / 0.78</div>
+        <div class="uma-track"><div id="uma-fill" class="uma-fill" style="width:36%;"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+      <span id="badge-turn" class="badge">Kolo 1</span>
+      <span id="badge-brier" class="badge">Brier: 0.240</span>
+      <span id="badge-score" class="badge" style="color:var(--lime);border-color:rgba(163,230,53,0.4);">Skóre: 0</span>
+      <button id="btn-recover" class="btn gold" title="[R] Fázový oddych & zníženie UMA">🌊 Oddych [R]</button>
+      <button id="btn-reset" class="btn">↺ Reset</button>
+      <a href="/api/showcase/krystal_engine_v2" class="btn">⚔️ Krystal Engine V2</a>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section class="panel">
+      <div class="sec-title">🧭 Trajektórie Cez Plánované Oblasti</div>
+      <div id="trajectories-list"></div>
+
+      <div class="sec-title" style="margin-top:12px;">📁 Adresárový Katalóg Šablón (Read-Only)</div>
+      <div id="directory-list" style="font-family:ui-monospace,monospace;font-size:10px;"></div>
+    </section>
+
+    <section class="panel arena-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div class="sec-title" style="margin:0;">🗺️ Plánované Sektory & Pravidlová Aréna</div>
+        <span id="area-law-badge" class="badge">P4 Epistemic Type Safety</span>
+      </div>
+      <svg id="trajectory-svg" viewBox="0 0 640 120" style="width:100%;height:122px;margin-top:8px;background:rgba(7,11,20,0.62);border-radius:10px;border:1px solid rgba(148,163,184,0.2);"></svg>
+
+      <div id="boss-container" class="boss-box"></div>
+    </section>
+
+    <section class="panel">
+      <div class="sec-title">⚖️ Epistemický Receipt (6-Zložkový Audit)</div>
+      <div id="receipt-box" class="receipt-kv"></div>
+
+      <div class="sec-title" style="margin-top:12px;color:var(--rose);">☠️ Pokúšajúce Skratky (Anti-Patterny)</div>
+      <div id="traps-list"></div>
+
+      <div class="sec-title" style="margin-top:12px;">🧬 Teórie & Zachované Rozpory</div>
+      <div id="theory-summary-box" style="font-family:ui-monospace,monospace;font-size:10px;color:#cbd5e1;"></div>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <strong style="font-size:12px;color:var(--gold);">🃏 Karty Lepších Praktík [1–6] — Zvýraznená karta rezonuje s aktívnym zákonom oblasti</strong>
+      <span id="conflict-counter" class="badge">Rozpory zachované: 2</span>
+    </div>
+    <div id="cards-hand" class="hs-hand"></div>
+  </footer>
+
+  <script>
+    const API_URL = "/api/showcase/best_practices_api";
+    let session = { state: null, cards: [], traps: [], trajectories: [], directory_catalog: [], theory_summary: null };
+
+    function showToast(msg, color = "#38bdf8") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = color;
+      el.style.color = color;
+      el.style.opacity = "1";
+      clearTimeout(window.__bpToast);
+      window.__bpToast = setTimeout(() => { el.style.opacity = "0"; }, 2600);
+    }
+
+    function cardIcon(cid) {
+      if (cid === "CDT_MINIMAL_PROBE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" stroke="#38bdf8" stroke-width="2"/><path d="M16 16l4 4" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      if (cid === "INERTIAL_DWELL_12F") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 14c4-6 12-6 16 0" stroke="#2dd4bf" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="#fde68a"/></svg>`;
+      if (cid === "CONFLICT_FORK_PRESERVE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 20v-7l-6-7M12 13l6-7" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+      if (cid === "INDEPENDENT_AUDIT_GATE") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2"/></svg>`;
+      return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
+    }
+
+    async function callApi(action, payload = {}) {
+      try {
+        const body = action === "init"
+          ? { action: "init", trajectory_id: payload.trajectory_id || "SAFE_AUDIT_PATH" }
+          : { action, state: session.state, payload };
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.status === "VETO") {
+          showToast(`🛡️ ΔS=0 VETO (${data.violation_code || "GUARD"}): ${data.error}`, "#fb7185");
+          return;
+        }
+        if (data.cards) session.cards = data.cards;
+        if (data.traps) session.traps = data.traps;
+        if (data.trajectories) session.trajectories = data.trajectories;
+        if (data.directory_catalog) session.directory_catalog = data.directory_catalog;
+        if (data.theory_summary) session.theory_summary = data.theory_summary;
+        if (data.state) session.state = data.state;
+        renderGame();
+        const rc = session.state && session.state.last_receipt;
+        if (rc && action !== "init") {
+          showToast(`${rc.verdict}: ${rc.claim}`, rc.verdict === "FALSIFIED" ? "#fb7185" : "#a3e635");
+        }
+      } catch (err) {
+        showToast("⚠️ Hub 8765 neodpovedá", "#fb7185");
+      }
+    }
+
+    function renderPips(elId, count, maxCount, cls) {
+      const el = document.getElementById(elId);
+      let html = "";
+      for (let i = 0; i < maxCount; i++) html += `<span class="pip ${i < count ? cls : ""}"></span>`;
+      el.innerHTML = html;
+    }
+
+    function renderGame() {
+      const s = session.state;
+      if (!s) return;
+      document.getElementById("hp-text").textContent = `${s.hero_hp}/${s.vital_max_hp}`;
+      document.getElementById("en-text").textContent = `${s.energy}/${s.max_energy}`;
+      renderPips("hp-pips", s.hero_hp, s.vital_max_hp, "hp-on");
+      renderPips("en-pips", s.energy, s.max_energy, "en-on");
+
+      document.getElementById("uma-text").textContent = Number(s.uma_utilization).toFixed(2);
+      document.getElementById("uma-fill").style.width = `${Math.min(100, (s.uma_utilization / s.uma_ceiling) * 100)}%`;
+      document.getElementById("badge-turn").textContent = `Kolo ${s.turn}`;
+      document.getElementById("badge-brier").textContent = `Brier: ${Number(s.brier_score).toFixed(3)}`;
+      document.getElementById("badge-score").textContent = `Skóre: ${s.best_practice_score}`;
+      document.getElementById("conflict-counter").textContent = `Rozpory zachované: ${s.preserved_conflicts}`;
+
+      // Trajectories
+      document.getElementById("trajectories-list").innerHTML = session.trajectories.map((tr) => `
+        <div class="traj-item ${tr.trajectory_id === s.trajectory_id ? "active" : ""}" data-tid="${tr.trajectory_id}">
+          <div style="font-weight:800;color:${tr.trajectory_id === s.trajectory_id ? "var(--cyan)" : "var(--text)"};">${tr.label}</div>
+          <div style="color:var(--muted);font-size:10px;margin-top:2px;">${tr.strategy}</div>
+          <div style="color:var(--gold);font-size:9.5px;margin-top:3px;font-family:ui-monospace,monospace;">UMA peak ~${tr.expected_uma_peak} · Riziko: ${tr.risk_profile}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".traj-item").forEach((el) => {
+        el.addEventListener("click", () => callApi("select_trajectory", { trajectory_id: el.dataset.tid }));
+      });
+
+      // Directory catalog
+      document.getElementById("directory-list").innerHTML = session.directory_catalog.map((d) => `
+        <div class="dir-item">📄 <strong>${d.relative_path}</strong><br/><span style="color:var(--muted);">${d.kind.toUpperCase()} · ${d.size_bytes} B · ${d.access}</span></div>
+      `).join("");
+
+      // Planned areas SVG trajectory
+      const svg = document.getElementById("trajectory-svg");
+      const pts = s.areas.map((a, idx) => ({ x: 80 + idx * 160, y: idx % 2 === 0 ? 48 : 74, a, idx }));
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+      svg.innerHTML = `
+        <path d="${linePath}" stroke="rgba(56,189,248,0.45)" stroke-width="3" stroke-dasharray="6 4" fill="none" />
+        ${pts.map((p) => {
+          const isCur = p.idx === s.active_area_idx;
+          const cleared = p.a.boss_hp <= 0;
+          const fill = cleared ? "#a3e635" : (isCur ? "#fbbf24" : "#334155");
+          const stroke = isCur ? "#2dd4bf" : "#94a3b8";
+          return `<g class="area-node" data-aidx="${p.idx}" style="cursor:pointer;">
+            <circle cx="${p.x}" cy="${p.y}" r="${isCur ? 18 : 14}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+            <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#070b14" font-size="11" font-weight="800">${cleared ? "✓" : (p.idx + 1)}</text>
+            <text x="${p.x}" y="${p.y + 30}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="700">${p.a.area_id.replace("REGION_", "")}</text>
+          </g>`;
+        }).join("")}
+      `;
+      svg.querySelectorAll(".area-node").forEach((g) => {
+        g.addEventListener("click", () => callApi("move_area", { area_idx: Number(g.dataset.aidx) }));
+      });
+
+      // Active Boss / Victory / Game Over
+      const curArea = s.areas[s.active_area_idx];
+      document.getElementById("area-law-badge").textContent = curArea.law_focus;
+      const bossBox = document.getElementById("boss-container");
+      if (s.victory) {
+        bossBox.innerHTML = `<div style="text-align:center;padding:10px;">
+          <div style="font-size:18px;font-weight:900;color:var(--lime);">🏆 VÝHRA FILOZOFIE LEPŠÍCH PRAKTÍK!</div>
+          <div style="font-size:12px;margin-top:6px;">Všetky 4 plánované oblasti sú overené (<code>VERIFIED_WITH_SCOPE</code>). Skóre: <strong>${s.best_practice_score}</strong> · Brier: <strong>${Number(s.brier_score).toFixed(3)}</strong> · Penále: ${s.anti_pattern_penalties}.</div>
+        </div>`;
+      } else if (s.game_over) {
+        bossBox.innerHTML = `<div style="text-align:center;padding:10px;">
+          <div style="font-size:18px;font-weight:900;color:var(--rose);">💥 VITAL_MAX_HP KLESLO NA 0 — AUDIT ZLYHAL</div>
+          <div style="font-size:12px;margin-top:6px;">Anti-patterny alebo kumulované zlyhania vyčerpali integritu. Klikni ↺ Reset pre čistý beh.</div>
+        </div>`;
+      } else {
+        const bossCleared = curArea.boss_hp <= 0;
+        bossBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div>
+              <div style="font-size:11px;color:var(--cyan);font-weight:700;">${curArea.name}</div>
+              <div style="font-size:15px;font-weight:900;color:${bossCleared ? "var(--lime)" : "var(--rose)"};">${bossCleared ? "✅ Oblasť vyčistená — klikni na ďalší uzol mapy" : "👹 " + curArea.boss_name}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10.5px;font-family:ui-monospace,monospace;">Boss HP: ${curArea.boss_hp}/${curArea.boss_max_hp}</div>
+              <div class="pips">${Array.from({length: curArea.boss_max_hp}, (_, i) => `<span class="pip ${i < curArea.boss_hp ? "boss-on" : ""}"></span>`).join("")}</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:#e2e8f0;">
+            <strong>Zákon oblasti:</strong> ${curArea.law_focus}<br/>
+            <strong>Odporúčaná praktika (+1 bonus & +15 bodov):</strong> <span style="color:var(--gold);">${curArea.weakness_card}</span>
+          </div>
+          ${bossCleared && s.active_area_idx + 1 < s.areas.length ? `<button id="btn-next-area" class="btn gold" style="margin-top:8px;">➡ Postúpiť do ďalšej plánovanej oblasti</button>` : ""}
+        `;
+        const nxt = document.getElementById("btn-next-area");
+        if (nxt) nxt.addEventListener("click", () => callApi("move_area", { area_idx: s.active_area_idx + 1 }));
+      }
+
+      // Epistemic receipt
+      const r = s.last_receipt || {};
+      const vCol = r.verdict === "FALSIFIED" ? "var(--rose)" : (r.verdict === "VERIFIED_WITH_SCOPE" ? "var(--lime)" : "var(--sky)");
+      document.getElementById("receipt-box").innerHTML = `
+        <div><strong>Claim:</strong> ${r.claim || "—"}</div>
+        <div><strong>Evidence:</strong> ${r.evidence || "—"}</div>
+        <div><strong>Authority:</strong> ${r.authority || "—"}</div>
+        <div><strong>Invariant:</strong> ${r.invariant || "—"}</div>
+        <div><strong>Falsifier:</strong> ${r.falsifier || "—"}</div>
+        <div><strong>Verdict:</strong> <span style="color:${vCol};font-weight:800;">${r.verdict || "—"}</span></div>
+      `;
+
+      // Anti-pattern traps
+      document.getElementById("traps-list").innerHTML = session.traps.map((t) => `
+        <div class="trap-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="color:var(--rose);">${t.name}</strong>
+            <button class="btn rose trigger-trap-btn" data-trap="${t.trap_id}" style="padding:3px 7px;font-size:9.5px;">Skúsiť</button>
+          </div>
+          <div style="color:var(--muted);font-size:9.5px;margin-top:2px;">${t.temptation}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll(".trigger-trap-btn").forEach((b) => {
+        b.addEventListener("click", () => callApi("trigger_antipattern", { trap_id: b.dataset.trap }));
+      });
+
+      // Theory summary
+      if (session.theory_summary) {
+        const ts = session.theory_summary;
+        document.getElementById("theory-summary-box").innerHTML = `
+          <div>Σ Triálov: <strong>${ts.total_trials}</strong> · Aktívne rozpory: <strong>${(ts.conflicts || []).length}</strong></div>
+          ${(ts.emergent_patterns || []).map((p) => `<div style="margin-top:4px;border-left:2px solid var(--gold);padding-left:5px;">[${p.epistemic_status}] ${p.name}</div>`).join("")}
+        `;
+      }
+
+      // Hearthstone cards hand
+      document.getElementById("cards-hand").innerHTML = session.cards.map((c, idx) => {
+        const rec = c.card_id === curArea.weakness_card && curArea.boss_hp > 0;
+        return `<button class="hs-card ${rec ? "recommended" : ""}" data-cid="${c.card_id}">
+          <span class="hs-mana">${c.cost_mana}</span>
+          <span class="hs-key">${idx + 1}</span>
+          <div class="hs-art">${cardIcon(c.card_id)}</div>
+          <div class="hs-rarity ${c.rarity}"></div>
+          <div class="hs-ribbon">${c.name}</div>
+          <div class="hs-desc">${c.desc}</div>
+          <span class="hs-atk">${c.atk}</span>
+          <span class="hs-def">${c.def_hp}</span>
+        </button>`;
+      }).join("");
+      document.querySelectorAll(".hs-card").forEach((b) => {
+        b.addEventListener("click", () => callApi("play_card", { card_id: b.dataset.cid }));
+      });
+    }
+
+    document.getElementById("btn-recover").addEventListener("click", () => callApi("recover_turn"));
+    document.getElementById("btn-reset").addEventListener("click", () => callApi("reset"));
+    window.addEventListener("keydown", (ev) => {
+      const k = ev.key.toLowerCase();
+      if (k >= "1" && k <= "6") {
+        const c = session.cards[Number(k) - 1];
+        if (c) callApi("play_card", { card_id: c.card_id });
+      } else if (k === "r") {
+        callApi("recover_turn");
+      }
+    });
+
+    callApi("init");
+  </script>
+</body>
+</html>

@@ -38,6 +38,10 @@ CRITICAL_PYTHON_MODULES: List[str] = [
     "projects/last_tribe_vulkan_hybrid_showcase/derived_game_pattern_io_modules.py",
     "projects/last_tribe_vulkan_hybrid_showcase/xerj_dusan_krystal_synthesis.py",
     "projects/last_tribe_vulkan_hybrid_showcase/procedural_scene_compositor.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/uma_zero_gc_connector.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/algebraic_formation_tactics.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/experimental_theory_aggregator.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/best_practices_game_engine.py",
 ]
 
 

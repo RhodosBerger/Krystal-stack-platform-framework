@@ -972,3 +972,297 @@ def test_aaa_weighted_pipeline_combinatorics_calibration_and_linux_build() -> No
         assert (Path("krystal_web_hub/godot_assets/generated_glb") / glb_name).is_file()
     with pytest.raises(ContractViolation):
         HexWorldArchitectureGenerator.build_world_blueprint(seed=2026, uma_utilization=0.81)
+
+
+def test_zero_gc_uma_connector_alliance_and_slovakia_map() -> None:
+    from krystal_kernel.constants import ContractViolation
+    from projects.last_tribe_vulkan_hybrid_showcase.uma_zero_gc_connector import (
+        SLOVAKIA_CITIES,
+        evaluate_uma_connector_request,
+    )
+
+    res = evaluate_uma_connector_request(
+        {
+            "uma_utilization": 0.36,
+            "action": "SIGN_TRUCE",
+            "city_id": "banovce",
+            "map_scale": 2.0,
+            "alliance": {"trust": 50, "morale": 55, "trade_pact": 45, "truce_level": 48},
+        }
+    )
+    assert res["status"] == "OK"
+    assert res["zero_gc"] is True and res["frame_bytes"] == 128 and res["heap_allocs_in_pack"] == 0
+    assert res["vital_max_hp"] == 6
+    assert res["alliance"]["truce_level"] == 70
+    assert res["alliance"]["unity"] >= 60
+    assert len(res["patterns"]) == 8
+    city_names = {c["name"] for c in SLOVAKIA_CITIES}
+    for req_city in ("Bratislava", "Košice", "Ilava", "Leopoldov", "Dubnica nad Váhom", "Bánovce nad Bebravou"):
+        assert req_city in city_names
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/uma_connector" in router_text
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    for req_token in ("Bratislava", "Košice", "Ilava", "Leopoldov", "Dubnica", "Bánovce", "uma_connector"):
+        assert req_token in v2_text
+    with pytest.raises(ContractViolation):
+        evaluate_uma_connector_request({"uma_utilization": 0.82, "action": "GREET_ENVOY"})
+    with pytest.raises(ContractViolation):
+        evaluate_uma_connector_request({"uma_utilization": 0.34, "action": "BAD_ACTION"})
+    with pytest.raises(ContractViolation):
+        evaluate_uma_connector_request({"uma_utilization": 0.34, "action": "GREET_ENVOY", "map_scale": 9.0})
+
+
+def test_d6_algebraic_formation_and_guardian_tactics() -> None:
+    from krystal_kernel.constants import ContractViolation
+    from projects.last_tribe_vulkan_hybrid_showcase.algebraic_formation_tactics import (
+        CLASS_IDS,
+        DOCTRINE_IDS,
+        RACE_IDS,
+        evaluate_guardian_formation,
+        reflect_d6,
+        rotate_d6,
+    )
+    from projects.last_tribe_vulkan_hybrid_showcase.tactical_enemy_director import hex_distance
+    from projects.last_tribe_vulkan_hybrid_showcase.uma_zero_gc_connector import evaluate_uma_connector_request
+
+    # 1. Dihedral D6 algebraic invariants: R_6 = identity, M^2 = identity, distance preservation
+    for u in ((1, 0), (2, -1), (-1, 2), (1, -2)):
+        d0 = hex_distance(0, 0, u[0], u[1])
+        assert rotate_d6(u[0], u[1], 6) == u
+        assert reflect_d6(*reflect_d6(u[0], u[1])) == u
+        for step in range(6):
+            ru = rotate_d6(u[0], u[1], step)
+            assert hex_distance(0, 0, ru[0], ru[1]) == d0
+        mu = reflect_d6(u[0], u[1])
+        assert hex_distance(0, 0, mu[0], mu[1]) == d0
+
+    # 2. All 4 x 4 Class x Race combinations + Doctrines satisfy VITAL_MAX_HP==6 and UMA < 0.78
+    for cid in CLASS_IDS:
+        for rid in RACE_IDS:
+            out = evaluate_guardian_formation(
+                class_id=cid,
+                race_id=rid,
+                doctrine_id="INTERPOSE",
+                vip_q=0,
+                vip_r=0,
+                threat_q=2,
+                threat_r=-1,
+                turn_index=1,
+                uma_utilization=0.34,
+            )
+            assert out["status"] == "OK" and out["vital_max_hp"] == 6
+            if rid == "PODOLANCI":
+                assert all(s["ring_radius"] <= 1 for s in out["slots"])
+            if cid == "GUARD":
+                assert out["modifiers"]["guardian_cover"] >= 1
+
+    # 3. Phase shift parity for VILI_MAGOVIA across even vs odd turns
+    t_even = evaluate_guardian_formation(class_id="ARCHON", race_id="VILI_MAGOVIA", turn_index=2)
+    t_odd = evaluate_guardian_formation(class_id="ARCHON", race_id="VILI_MAGOVIA", turn_index=3)
+    assert t_even["heading_d6"] != t_odd["heading_d6"]
+
+    # 4. Obstacle fallback & Delta S = 0 when all ring-1 neighbors are blocked
+    all_nbs = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)]
+    blocked_res = evaluate_guardian_formation(
+        class_id="GUARD",
+        race_id="BRALNI",
+        doctrine_id="PHALANX_LOCK",
+        vip_q=0,
+        vip_r=0,
+        threat_q=1,
+        threat_r=0,
+        blocked_hexes=all_nbs,
+    )
+    assert blocked_res["fallbacks_applied"] >= 1
+    assert any(s["resolution"] == "HOLD_DELTA_S_ZERO" for s in blocked_res["slots"])
+
+    # 5. Zero-GC 128B UMA packing preserves formation_codes with 0 heap allocs
+    uma_res = evaluate_uma_connector_request(
+        {
+            "uma_utilization": 0.34,
+            "action": "GREET_ENVOY",
+            "city_id": "ilava",
+            "map_scale": 1.5,
+            "formation_codes": blocked_res["codes"] | {"heading_d6": blocked_res["heading_d6"]},
+        }
+    )
+    assert uma_res["zero_gc"] is True and uma_res["frame_bytes"] == 128 and uma_res["heap_allocs_in_pack"] == 0
+    assert uma_res["formation_codes"]["race_idx"] == RACE_IDS.index("BRALNI")
+
+    # 6. Constitutional ContractViolation checks + Router & V2 HTML wiring
+    with pytest.raises(ContractViolation):
+        evaluate_guardian_formation(uma_utilization=0.80)
+    with pytest.raises(ContractViolation):
+        evaluate_guardian_formation(class_id="UNKNOWN_CLASS")
+    with pytest.raises(ContractViolation):
+        evaluate_guardian_formation(race_id="UNKNOWN_RACE")
+    with pytest.raises(ContractViolation):
+        evaluate_guardian_formation(doctrine_id="UNKNOWN_DOC")
+    with pytest.raises(ContractViolation):
+        evaluate_guardian_formation(hero_hp=7)
+    assert len(DOCTRINE_IDS) == 3
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/formations" in router_text
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    for tok in ("GUARDIAN_DOCTRINES", "updateAlgebraicFormation", "btn-race", "btn-doctrine", "RANGER"):
+        assert tok in v2_text
+
+
+def test_experimental_theory_aggregator_and_hearthstone_ui():
+    """Verify multi-cycle/method/purpose Experimental Theory Aggregator & Hearthstone UI wiring."""
+    from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
+        EXPERIMENTAL_EXTENSION_TEMPLATES,
+        TEST_CYCLES,
+        TEST_METHODOLOGIES,
+        TEST_PURPOSES,
+        aggregate_experimental_theories,
+        evaluate_template_cycle,
+    )
+
+    assert len(EXPERIMENTAL_EXTENSION_TEMPLATES) == 5
+    assert len(TEST_CYCLES) == 4 and len(TEST_METHODOLOGIES) == 4 and len(TEST_PURPOSES) == 4
+
+    # 1. Single trial contract + separation of proposer vs evaluator
+    trial = evaluate_template_cycle(
+        template_id="EXT_T1_MANIFOLD_AEGIS",
+        cycle="CYCLE_THERMAL_HYSTERESIS_12F",
+        methodology="CDT_ABLATION",
+        purpose="SURVIVAL_SHIELDING",
+        uma_utilization=0.34,
+    )
+    assert trial["vital_max_hp"] == 6
+    assert trial["proposer_role"] != trial["evaluator_role"]
+    assert 0.0 <= trial["brier_score"] <= 1.0
+
+    # 2. Multi-cycle aggregation across cycles/methodologies/purposes
+    agg = aggregate_experimental_theories(
+        uma_utilization=0.34,
+        custom_trials=[
+            {
+                "template_id": "EXT_T3_UMA_SWARM_ARC",
+                "cycle": "CYCLE_CHRONO_SHADOW_PHASE",
+                "methodology": "ADVERSARIAL_STRESS",
+                "purpose": "DE_ESCALATION_ECONOMY",
+            }
+        ],
+    )
+    assert agg["status"] == "OK"
+    assert agg["vital_max_hp"] == 6
+    assert agg["total_templates"] == 5
+    assert agg["total_trials"] == 16
+    verdicts = {t["template_id"]: t["verdict"] for t in agg["theories"]}
+    assert "CONFLICT" in verdicts.values() or "HYPOTHESIS_CANDIDATE" in verdicts.values()
+    assert len(agg["conflicts"]) >= 1
+    assert any(p["epistemic_status"] == "CONFLICT_PRESERVED" for p in agg["emergent_patterns"])
+
+    # 3. Constitutional ContractViolation guards (UMA >= 0.78 & unknown enums)
+    with pytest.raises(ContractViolation):
+        aggregate_experimental_theories(uma_utilization=0.80)
+    with pytest.raises(ContractViolation):
+        evaluate_template_cycle(
+            template_id="UNKNOWN_TPL",
+            cycle=TEST_CYCLES[0],
+            methodology=TEST_METHODOLOGIES[0],
+            purpose=TEST_PURPOSES[0],
+        )
+    with pytest.raises(ContractViolation):
+        evaluate_template_cycle(
+            template_id="EXT_T1_MANIFOLD_AEGIS",
+            cycle="BAD_CYCLE",
+            methodology=TEST_METHODOLOGIES[0],
+            purpose=TEST_PURPOSES[0],
+        )
+    with pytest.raises(ContractViolation):
+        evaluate_template_cycle(
+            template_id="EXT_T1_MANIFOLD_AEGIS",
+            cycle=TEST_CYCLES[0],
+            methodology="BAD_METHOD",
+            purpose=TEST_PURPOSES[0],
+        )
+    with pytest.raises(ContractViolation):
+        evaluate_template_cycle(
+            template_id="EXT_T1_MANIFOLD_AEGIS",
+            cycle=TEST_CYCLES[0],
+            methodology=TEST_METHODOLOGIES[0],
+            purpose="BAD_PURPOSE",
+        )
+
+    # 4. Hub router + Hearthstone collectible card UX & modal tokens
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/theory_aggregator" in router_text
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    for tok in (
+        "hs-mana",
+        "hs-art",
+        "hs-rarity",
+        "hs-ribbon",
+        "hs-atk",
+        "hs-def",
+        "theory-aggregator-modal",
+        "runTheoryAggregator",
+        "btn-theory-deck",
+        "ext_theory",
+    ):
+        assert tok in v2_text
+
+
+def test_best_practices_sovereign_game():
+    """Verify Best-Practices Game state machine, directory catalog, trajectories, and invariants."""
+    from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
+        ANTI_PATTERN_TRAPS,
+        BEST_PRACTICE_CARDS,
+        TRAJECTORY_MODES,
+        create_initial_game_state,
+        step_best_practices_game,
+    )
+
+    init = create_initial_game_state(trajectory_id="SAFE_AUDIT_PATH", uma_utilization=0.28)
+    assert init["status"] == "OK"
+    assert len(BEST_PRACTICE_CARDS) == 6
+    assert len(ANTI_PATTERN_TRAPS) == 3
+    assert len(TRAJECTORY_MODES) == 3
+    rel_paths = [d["relative_path"] for d in init["directory_catalog"]]
+    assert any(p.startswith("configs/") for p in rel_paths)
+    assert any(p.startswith("storage/") for p in rel_paths)
+
+    s = init["state"]
+    assert s["hero_hp"] == 6 and s["vital_max_hp"] == 6
+    assert s["uma_utilization"] < 0.78
+
+    # 1. Cannot skip unresolved planned area
+    with pytest.raises(ContractViolation):
+        step_best_practices_game(s, action="move_area", payload={"area_idx": 1})
+
+    # 2. Play weakness card + audit card to clear Area 1 and advance
+    s = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"})["state"]
+    assert s["areas"][0]["boss_hp"] == 3  # 2 base + 1 resonance = 3 dmg from 6 HP
+    assert s["hero_hp"] <= 6
+    s = step_best_practices_game(s, action="play_card", payload={"card_id": "CDT_MINIMAL_PROBE"})["state"]
+    assert s["areas"][0]["boss_hp"] == 0
+    assert s["areas"][0]["verdict"] == "VERIFIED_WITH_SCOPE"
+
+    s = step_best_practices_game(s, action="move_area", payload={"area_idx": 1})["state"]
+    assert s["active_area_idx"] == 1
+
+    # 3. Triggering an anti-pattern returns FALSIFIED receipt and degrades Brier
+    brier_before = s["brier_score"]
+    s_trap = step_best_practices_game(s, action="trigger_antipattern", payload={"trap_id": "HACK_BLIND_AVERAGE"})["state"]
+    assert s_trap["last_receipt"]["verdict"] == "FALSIFIED"
+    assert s_trap["brier_score"] > brier_before
+    assert s_trap["anti_pattern_penalties"] == 1
+
+    # 4. Constitutional boundary checks
+    with pytest.raises(ContractViolation):
+        create_initial_game_state(uma_utilization=0.80)
+    with pytest.raises(ContractViolation):
+        create_initial_game_state(trajectory_id="UNKNOWN_TRAJ")
+    with pytest.raises(ContractViolation):
+        step_best_practices_game(s, action="play_card", payload={"card_id": "NON_EXISTENT"})
+
+    # 5. Router + HTML integration tokens
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/best_practices_game" in router_text
+    assert "/api/showcase/best_practices_api" in router_text
+    bp_html = Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
+    for tok in ("hs-mana", "hs-ribbon", "trajectories-list", "directory-list", "receipt-box", "trajectory-svg"):
+        assert tok in bp_html

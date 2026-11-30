@@ -30,15 +30,34 @@
     .center-pills { padding: 6px 11px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-family: ui-monospace, monospace; flex-wrap: wrap; }
     .badge { padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: rgba(56,189,248,0.14); color: var(--sky); border: 1px solid rgba(56,189,248,0.35); }
     .badge.bt-active { background: rgba(45,212,191,0.28); color: #99f6e4; border-color: var(--cyan); box-shadow: 0 0 12px rgba(45,212,191,0.45); }
-    .bottom-dock { align-self: center; width: 100%; max-width: 1180px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .cards-tray { display: flex; gap: 6px; flex: 1.25; min-width: 320px; }
-    .card-btn { position: relative; flex: 1; text-align: left; cursor: pointer; padding: 6px 8px; border-radius: 9px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148,163,184,0.28); color: var(--text); transition: border-color .15s, transform .12s; }
-    .card-btn:hover { border-color: var(--sky); transform: translateY(-2px); }
-    .card-btn.active { border-color: var(--cyan); background: rgba(13, 148, 136, 0.24); box-shadow: 0 0 12px rgba(45,212,191,0.28); }
-    .card-key { position: absolute; top: 4px; right: 6px; font-size: 9px; font-family: ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: var(--gold); border: 1px solid rgba(251,191,36,0.3); }
-    .card-tag { font-size: 8.5px; font-family: ui-monospace, monospace; color: var(--cyan); letter-spacing: .04em; text-transform: uppercase; }
-    .card-title { font-size: 11.5px; font-weight: 700; margin-top: 2px; }
-    .card-sub { font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+    .bottom-dock { align-self: center; width: 100%; max-width: 1220px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: linear-gradient(180deg, rgba(28, 21, 16, 0.94), rgba(11, 14, 22, 0.97)); border: 2px solid rgba(217, 155, 56, 0.42); box-shadow: 0 -6px 28px rgba(0,0,0,0.68), inset 0 1px 0 rgba(251,191,36,0.22); }
+    .cards-tray { display: flex; gap: 7px; flex: 1.45; min-width: 390px; align-items: flex-end; padding-top: 4px; }
+    .card-btn { position: relative; flex: 1; text-align: center; cursor: pointer; padding: 7px 6px 10px; border-radius: 11px; background: linear-gradient(180deg, #3a2a1d 0%, #241b15 55%, #161822 100%); border: 2px solid #8a642c; color: var(--text); box-shadow: 0 4px 12px rgba(0,0,0,0.55), inset 0 0 12px rgba(251,191,36,0.12); transition: transform .16s ease, border-color .16s, box-shadow .16s; }
+    .card-btn:nth-child(1) { transform: rotate(-1.6deg) translateY(2px); }
+    .card-btn:nth-child(2) { transform: rotate(-0.7deg); }
+    .card-btn:nth-child(3) { transform: rotate(0.0deg) translateY(-1px); }
+    .card-btn:nth-child(4) { transform: rotate(0.8deg); }
+    .card-btn:nth-child(5) { transform: rotate(1.6deg) translateY(2px); border-color: #38bdf8; }
+    .card-btn:hover { transform: translateY(-11px) scale(1.07) rotate(0deg) !important; border-color: #fbbf24; box-shadow: 0 10px 24px rgba(251,191,36,0.38); z-index: 5; }
+    .card-btn.active { transform: translateY(-6px) scale(1.03) rotate(0deg); border-color: #2dd4bf; box-shadow: 0 0 18px rgba(45,212,191,0.55), inset 0 0 14px rgba(45,212,191,0.2); z-index: 4; }
+    .hs-mana { position: absolute; top: -6px; left: -5px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 65%, #0c4a6e); border: 1.5px solid #bae6fd; color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(2,132,199,0.7); }
+    .hs-art { margin: 2px auto 4px; width: 54px; height: 32px; border-radius: 50% 50% 42% 42%; background: radial-gradient(circle, rgba(56,189,248,0.22), rgba(15,23,42,0.92)); border: 1.5px solid rgba(251,191,36,0.55); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .hs-rarity { width: 7px; height: 7px; border-radius: 50%; margin: -6px auto 3px; border: 1px solid #0f172a; }
+    .hs-rarity.COMMON { background: #cbd5e1; }
+    .hs-rarity.RARE { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .hs-rarity.EPIC { background: #a855f7; box-shadow: 0 0 6px #a855f7; }
+    .hs-rarity.LEGENDARY { background: #f59e0b; box-shadow: 0 0 8px #fbbf24; }
+    .hs-ribbon { background: linear-gradient(90deg, #43301c, #6b4e2b, #43301c); border: 1px solid rgba(251,191,36,0.48); border-radius: 5px; padding: 2px 4px; font-size: 10.5px; font-weight: 800; color: #fef3c7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-key { position: absolute; top: 3px; right: 5px; font-size: 8.5px; font-family: ui-monospace, monospace; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,0.45); color: var(--gold); border: 1px solid rgba(251,191,36,0.3); }
+    .card-sub { font-size: 8.5px; color: #cbd5e1; margin-top: 3px; line-height: 1.2; min-height: 20px; }
+    .hs-atk { position: absolute; bottom: -5px; left: -4px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fde047, #b45309); border: 1.5px solid #fef08a; color: #1c1917; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    .hs-def { position: absolute; bottom: -5px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle, #fb7185, #9f1239); border: 1.5px solid #fecdd3; color: #fff; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    #theory-aggregator-modal { position: fixed; left: 50%; top: 66px; transform: translateX(-50%); width: 780px; max-width: calc(100vw - 24px); max-height: 82vh; overflow-y: auto; padding: 14px; display: none; z-index: 30; background: linear-gradient(180deg, rgba(28,21,16,0.97), rgba(11,15,24,0.98)); border: 2px solid rgba(251,191,36,0.52); }
+    #theory-aggregator-modal.open { display: block; }
+    .hs-deck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 8px; margin-top: 8px; }
+    .theory-tbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: ui-monospace, monospace; font-size: 10px; }
+    .theory-tbl th, .theory-tbl td { border-bottom: 1px solid rgba(148,163,184,0.2); padding: 4px 6px; text-align: left; }
+    .theory-tbl th { color: var(--gold); }
     .actions-tray { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
     .act-btn { cursor: pointer; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.20); background: rgba(15,23,42,0.92); color: var(--text); font-size: 11px; font-weight: 600; transition: border-color .15s, background .15s; }
     .act-btn:hover { border-color: var(--sky); }
@@ -60,19 +79,32 @@
     .thought-bubble { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; padding: 3px 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.90); border: 1px solid rgba(56,189,248,0.55); font-size: 10.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.45); transition: transform .15s, border-color .15s; }
     .thought-bubble:hover { transform: translate(-50%, -108%) scale(1.06); border-color: var(--gold); }
     .thought-bubble small { font-family: ui-monospace, monospace; color: var(--cyan); margin-left: 4px; font-size: 9px; }
-    #throwables-corner { position: fixed; right: 14px; top: 70px; width: 226px; padding: 7px 9px; z-index: 14; pointer-events: auto; transform-style: preserve-3d; transition: transform .25s; font-family: ui-monospace, monospace; font-size: 10px; }
+    #right-col { position: fixed; right: 14px; top: 70px; width: 242px; display: flex; flex-direction: column; gap: 6px; z-index: 14; pointer-events: auto; }
+    #throwables-corner { width: 100%; padding: 7px 9px; transform-style: preserve-3d; transition: transform .25s; font-family: ui-monospace, monospace; font-size: 10px; }
+    #alliance-panel { width: 100%; padding: 7px 9px; font-family: ui-monospace, monospace; font-size: 10px; border-color: rgba(45,212,191,0.38); }
+    .ally-bar-row { display: grid; grid-template-columns: 56px 1fr 28px; align-items: center; gap: 5px; margin-top: 3px; }
+    .ally-track { height: 5px; border-radius: 99px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .ally-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--cyan)); transition: width .25s; }
+    .comm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+    .comm-btn { cursor: pointer; padding: 4px 5px; border-radius: 6px; border: 1px solid rgba(45,212,191,0.34); background: rgba(15,23,42,0.88); color: var(--text); font-size: 9.5px; font-weight: 600; text-align: center; transition: border-color .15s, background .15s; }
+    .comm-btn:hover { border-color: var(--cyan); background: rgba(13,148,136,0.24); }
+    #slovakia-atlas-modal { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); width: 610px; max-width: calc(100vw - 28px); padding: 12px 14px; display: none; z-index: 29; border-color: rgba(56,189,248,0.48); }
+    #slovakia-atlas-modal.open { display: block; }
+    .city-pill-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
     .aim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 5px; }
     .aim-btn, .throw-btn { cursor: pointer; padding: 3px 5px; border-radius: 6px; border: 1px solid rgba(148,163,184,0.24); background: rgba(15,23,42,0.86); color: var(--text); font-size: 10px; text-align: left; }
     .aim-btn.active { border-color: var(--rose); background: rgba(190,18,60,0.32); color: #ffe4e6; }
     .throw-tray { display: flex; gap: 4px; margin-top: 6px; }
     .throw-btn { flex: 1; text-align: center; border-color: rgba(251,191,36,0.38); }
     .throw-btn:hover { border-color: var(--gold); }
-    #tools-drawer { position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%); max-width: 920px; width: calc(100% - 28px); padding: 8px 10px; display: none; z-index: 24; gap: 5px; flex-wrap: wrap; justify-content: center; }
+    #tools-drawer { position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%); max-width: 960px; width: calc(100% - 28px); padding: 8px 10px; display: none; z-index: 24; gap: 5px; flex-wrap: wrap; justify-content: center; }
     #tools-drawer.open { display: flex; }
     #interior-dock { display: none; align-self: center; width: 100%; max-width: 820px; padding: 9px 14px; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-color: rgba(45,212,191,0.45); }
     #interior-status-panel { display: none; position: fixed; left: 14px; top: 70px; width: 252px; padding: 9px 11px; z-index: 14; pointer-events: auto; font-family: ui-monospace, monospace; font-size: 10.5px; border-color: rgba(45,212,191,0.45); }
     body.mode-interior #left-col,
-    body.mode-interior #throwables-corner,
+    body.mode-interior #right-col,
+    body.mode-interior #slovakia-atlas-modal,
+    body.mode-interior #theory-aggregator-modal,
     body.mode-interior #bubble-layer,
     body.mode-interior #overworld-dock,
     body.mode-interior #tools-drawer,
@@ -89,13 +121,87 @@
   <div id="bubble-layer"></div>
   <div id="toast-bar"></div>
 
-  <div id="throwables-corner" class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;">
-      <span>🎯 Zameranie & Hody</span>
-      <span id="prob-readout" style="color:var(--lime);">P=78%</span>
+  <div id="right-col">
+    <div id="throwables-corner" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;">
+        <span>🎯 Zameranie & Hody</span>
+        <span id="prob-readout" style="color:var(--lime);">P=78%</span>
+      </div>
+      <div class="aim-grid" id="aim-grid"></div>
+      <div class="throw-tray" id="throw-tray"></div>
     </div>
-    <div class="aim-grid" id="aim-grid"></div>
-    <div class="throw-tray" id="throw-tray"></div>
+
+    <div id="alliance-panel" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:700;">
+        <span>🤝 Aliancia & NPC Dopad</span>
+        <span id="uma-pill-lbl" style="color:var(--lime);font-size:9px;">0-GC 128B · 0.34</span>
+      </div>
+      <div id="city-focus-lbl" style="color:var(--gold);font-size:9.5px;margin-top:2px;">📍 Bánovce nad Bebravou · Starešina</div>
+      <div class="ally-bar-row"><span>Dôvera</span><div class="ally-track"><div class="ally-fill" id="bar-trust" style="width:42%"></div></div><span id="val-trust">42%</span></div>
+      <div class="ally-bar-row"><span>Morálka</span><div class="ally-track"><div class="ally-fill" id="bar-morale" style="width:48%"></div></div><span id="val-morale">48%</span></div>
+      <div class="ally-bar-row"><span>Obchod</span><div class="ally-track"><div class="ally-fill" id="bar-trade" style="width:36%"></div></div><span id="val-trade">36%</span></div>
+      <div class="ally-bar-row"><span>Jednota</span><div class="ally-track"><div class="ally-fill" id="bar-unity" style="width:42%;background:linear-gradient(90deg,var(--gold),var(--lime))"></div></div><span id="val-unity">42%</span></div>
+      <div class="comm-grid">
+        <button class="comm-btn" data-comm="GREET_ENVOY">🤝 Pozdrav</button>
+        <button class="comm-btn" data-comm="SIGN_TRUCE">🕊️ Prímerie</button>
+        <button class="comm-btn" data-comm="TRADE_SUPPLY">🥖 Zásoby</button>
+        <button class="comm-btn" data-comm="SING_MOR_HO">🎶 Mor ho!</button>
+      </div>
+      <div id="narrative-impact-lbl" style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.18);color:#cbd5e1;font-size:9px;line-height:1.35;">
+        📜 Naratív: Priateľská komunikácia s mestami znižuje agresiu.
+      </div>
+      <div id="formation-readout-lbl" style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.18);color:var(--sky);font-size:9px;line-height:1.35;">
+        ⬡ Formácia: Klin Štítov · Horali · Interpose
+      </div>
+    </div>
+  </div>
+
+  <div id="slovakia-atlas-modal" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:13px;color:var(--sky);">🇸🇰 Škálovateľný Atlas Slovenska (Dunaj · Váh · Bebrava · Hornád)</strong>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button class="act-btn scale-btn" data-scale="1.0" style="padding:3px 7px;font-size:10px;">1.0× Považie</button>
+        <button class="act-btn scale-btn cyan-on" data-scale="1.5" style="padding:3px 7px;font-size:10px;">1.5× SR</button>
+        <button class="act-btn scale-btn" data-scale="2.4" style="padding:3px 7px;font-size:10px;">2.4× Karpaty</button>
+        <button id="btn-close-atlas" class="act-btn" style="padding:3px 7px;font-size:11px;">✕</button>
+      </div>
+    </div>
+    <svg id="slovakia-svg" viewBox="0 0 580 220" style="width:100%;height:205px;border-radius:8px;background:linear-gradient(180deg,#0b172a,#0f293e);border:1px solid rgba(56,189,248,0.28);"></svg>
+    <div id="city-pills" class="city-pill-row"></div>
+  </div>
+
+  <div id="theory-aggregator-modal" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid rgba(251,191,36,0.28);padding-bottom:7px;">
+      <strong style="font-size:13.5px;color:var(--gold);">🃏 Agregátor Teórií, Experimentálnych Šablón & Vzorov [P]</strong>
+      <button id="btn-close-theory" class="act-btn" style="padding:3px 8px;font-size:11px;">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;font-size:10.5px;">
+      <select id="sel-cycle" class="act-btn" style="font-size:10px;">
+        <option value="CYCLE_THERMAL_HYSTERESIS_12F">Cyklus: 12F Hysteréza</option>
+        <option value="CYCLE_DIHEDRAL_TURN_PARITY">Cyklus: Dihedrálna Parita</option>
+        <option value="CYCLE_CHRONO_SHADOW_PHASE">Cyklus: Shadow Fáza</option>
+        <option value="CYCLE_CIVIC_CONVERGENCE">Cyklus: Občianska Aliancia</option>
+      </select>
+      <select id="sel-method" class="act-btn" style="font-size:10px;">
+        <option value="CDT_ABLATION">Metodika: CDT Ablácia</option>
+        <option value="COUNTERFACTUAL_PARITY">Metodika: Kontrafaktuál</option>
+        <option value="MULTI_ARMED_BENCHMARK">Metodika: Multi-Benchmark</option>
+        <option value="ADVERSARIAL_STRESS">Metodika: Adversariálny Stres</option>
+      </select>
+      <select id="sel-purpose" class="act-btn" style="font-size:10px;">
+        <option value="SURVIVAL_SHIELDING">Účel: Prežitie & Štíty</option>
+        <option value="FLANK_ARMOR_BREAK">Účel: Prelom Krídla</option>
+        <option value="BURST_CALIBRATION">Účel: Kalibrácia Výboja</option>
+        <option value="DE_ESCALATION_ECONOMY">Účel: Mier & Ekonomika</option>
+      </select>
+      <button id="btn-run-theory" class="act-btn gold" style="padding:5px 9px;">▶ Spustiť Cyklus & Agregovať</button>
+    </div>
+    <div id="theory-cards-grid" class="hs-deck-grid"></div>
+    <table class="theory-tbl">
+      <thead><tr><th>Teória / Šablóna</th><th>Testy</th><th>Pass %</th><th>σ / Brier</th><th>Verdikt (Epistemický)</th></tr></thead>
+      <tbody id="theory-tbl-body"></tbody>
+    </table>
+    <div id="emergent-patterns-box" style="margin-top:8px;font-size:10px;font-family:ui-monospace,monospace;color:#cbd5e1;"></div>
   </div>
 
   <div id="left-col">
@@ -174,6 +280,7 @@
         <span>Ťah <strong id="turn-lbl">1</strong></span>
         <span id="fps-lbl" style="color:var(--lime);">60 FPS</span>
         <span id="dc-lbl" style="color:var(--muted);">Draw calls: --</span>
+        <span id="scale-lbl" style="color:var(--cyan);">SR 1.5×</span>
         <a href="/api/showcase/webgl2_arena" style="color:var(--muted);text-decoration:none;font-size:10px;">↺ Klasik</a>
       </div>
 
@@ -204,15 +311,19 @@
       <button id="btn-craft" class="act-btn" title="[K] Podtatranský Crafting">🔨 Crafting [K]</button>
       <button id="btn-scope" class="act-btn" title="[Z] Taktické skopy kamery">📷 Skóp [Z]</button>
       <button id="btn-cam-reset" class="act-btn" title="[X] Zarovnať kameru na hrdinu">🧭 Zarovnať [X]</button>
-      <button id="btn-labyrinth" class="act-btn" title="[L] Prepínaj osnovy labyrintov">🧩 Labyrint [L]</button>
+      <button id="btn-labyrinth" class="act-btn" title="[L] Prepínaj 8 rozšírených vzorov rozloženia">🧩 Vzor [L]</button>
+      <button id="btn-map-scale" class="act-btn" title="[N] Mierka Slovenska (1.0× / 1.5× / 2.4×)">📐 Mierka SR [N]</button>
       <button id="btn-autorun" class="act-btn" title="[G] Auto-beh na quest">🧭 Auto-Beh [G]</button>
       <button id="btn-autocombat" class="act-btn" title="[T] Dota/LoL Auto-útoky">⚔️ Auto-Boj [T]</button>
       <button id="btn-recruit" class="act-btn" title="[H] Verbovať aliančné vojsko (💎2)">🏳️ Verbovať [H]</button>
       <button id="btn-retreat" class="act-btn" title="[Y] Taktický ústup">💨 Ústup [Y]</button>
-      <button id="btn-build" class="act-btn" title="[B] Prepínaj buildy hrdinu">🛡️ Build: Strážca</button>
+      <button id="btn-build" class="act-btn" title="[B] Prepínaj buildy/triedy hrdinu">🛡️ Build: Strážca</button>
+      <button id="btn-race" class="act-btn" title="Prepínaj rasu/kmeň (Horali, Podolanci, Bralní, Víli Mágovia)">⛰️ Kmeň: Horali</button>
+      <button id="btn-doctrine" class="act-btn" title="Prepínaj taktiku strážcov (Interpose, Falanga ΔS=0, Krytý Ústup)">🛡️ Taktika: Zachytenie</button>
       <button id="btn-mode" class="act-btn" title="[M] Režim: Kampaň, Duel 1v1, Survival">🎭 Režim: Kampaň</button>
       <button id="btn-weather" class="act-btn" title="[V] Počasie & Blesky">☀️ Jasno [V]</button>
       <button id="btn-env-skin" class="act-btn" title="Prepínaj biómy">🌲 Tatry & Podolie</button>
+      <a id="btn-best-practices-game" href="/api/showcase/best_practices_game" class="act-btn gold" style="text-decoration:none;" title="Otvoriť hru Kódex Lepších Praktík">🏛️ Kódex Hra</a>
     </div>
 
     <div id="overworld-dock" class="panel bottom-dock">
@@ -222,12 +333,14 @@
         <button id="btn-bullet" class="act-btn" title="[Space] Bullet-Time spomalenie útočiacich NPC">⏱️ Spomaliť</button>
         <button id="btn-mortar" class="act-btn" title="[Q] Balistický mortár">🎯 Mortár [Q]</button>
         <button id="btn-eagle" class="act-btn" title="[E] Prelet orlom ponad hory a Dunaj">🦅 Prelet [E]</button>
-        <button id="btn-dungeon" class="act-btn cyan-on" title="[I] Samostatná scéna hradu: Prierez & Assassin lezenie">🏰 Interiér [I]</button>
-        <button id="btn-tools-toggle" class="act-btn" title="[O] Pokročilé nástroje kamery, počasia a biómov">⚙️ Svet [O]</button>
+        <button id="btn-atlas" class="act-btn cyan-on" title="[U] Škálovateľný Atlas Slovenska: Bratislava, Ilava, Dubnica, Leopoldov, Bánovce, Košice">🇸🇰 Atlas SR [U]</button>
+        <button id="btn-theory-deck" class="act-btn gold" title="[P] Hearthstone Balíček & Agregátor Teórií / Experimentálnych Šablón">🃏 Teórie [P]</button>
+        <button id="btn-dungeon" class="act-btn" title="[I] Samostatná scéna budovy: Prierez & NPC v budove">🏰 Interiér [I]</button>
+        <button id="btn-tools-toggle" class="act-btn" title="[O] Vzory, mierka mapy, kamera a biómy">⚙️ Svet [O]</button>
         <button id="btn-end-turn" class="act-btn gold" title="[Enter] Ukončiť krokový ťah">Ukončiť Ťah ▸</button>
       </div>
       <div class="hint-pill" id="tap-hint" style="width:100%;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span>🦅 <strong>Zleteli orly z Tatry</strong> · <strong>WASD</strong> v smere kamery · <strong>[1-4]</strong> karty · <strong>[O]</strong> Svet & Nástroje · <strong>[I]</strong> Oddelený Interiér</span>
+        <span>🇸🇰 <strong>Slovensko & Mor ho!</strong> · <strong>[U]</strong> Atlas (BA–IL–DC–BN–LE–KE) · <strong>[L]</strong> 8 Vzorov · <strong>[N]</strong> Mierka · <strong>[I]</strong> Oddelený Interiér</span>
         <span id="hover-readout">Cieľ: m5_s0</span>
       </div>
     </div>
@@ -291,9 +404,22 @@
       const SMITHY_IDS = new Set(["m6_s2","m11_s1","m24_s1"]);
       const SHOP_IDS = new Set([...APOTHECARY_IDS, ...SMITHY_IDS]);
       const LABYRINTH_BLUEPRINTS = [
-        { id: "TATRA_PASS", label: "🧩 Labyrint: Tatry [L]", mode: 0 },
-        { id: "DUNAJ_FORT", label: "🧩 Labyrint: Dunaj [L]", mode: 1 },
-        { id: "CROWN_RING", label: "🧩 Labyrint: Kruh [L]", mode: 2 },
+        { id: "TATRA_PASS", label: "🧩 Vzor: Tatry [L]", mode: 0, spread: 1.0, rot: 0.0 },
+        { id: "DUNAJ_FORT", label: "🧩 Vzor: Dunaj [L]", mode: 1, spread: 1.25, rot: 0.52 },
+        { id: "CROWN_RING", label: "🧩 Vzor: Kruh [L]", mode: 2, spread: 0.90, rot: -0.45 },
+        { id: "POVAZIE_VAH_CHAIN", label: "🧩 Vzor: Považie [L]", mode: 3, spread: 1.38, rot: 0.85 },
+        { id: "BEBRAVA_SPIRAL", label: "🧩 Vzor: Bebrava [L]", mode: 4, spread: 1.15, rot: 1.18 },
+        { id: "ILAVA_BASTION", label: "🧩 Vzor: Ilava [L]", mode: 5, spread: 0.82, rot: -0.95 },
+        { id: "KOSICE_EAST_STAR", label: "🧩 Vzor: Košice [L]", mode: 6, spread: 1.48, rot: 1.57 },
+        { id: "ZERO_GC_UMA_GRID", label: "🧩 Vzor: UMA 128B [L]", mode: 7, spread: 1.05, rot: 0.26 },
+      ];
+      const SLOVAKIA_CITIES = [
+        { id: "bratislava", name: "Bratislava", tileId: "m21_s0", xSvg: 64,  ySvg: 168, region: "Dunaj (JZ)", envoy: "🏰 Rychtárka" },
+        { id: "leopoldov",  name: "Leopoldov",  tileId: "m10_s0", xSvg: 145, ySvg: 132, region: "Dolné Považie", envoy: "🛡️ Veliteľ" },
+        { id: "banovce",    name: "Bánovce nad Bebravou", tileId: "m4_s0", xSvg: 215, ySvg: 112, region: "Bebrava", envoy: "🤝 Starešina" },
+        { id: "dubnica",    name: "Dubnica nad Váhom", tileId: "m6_s2", xSvg: 192, ySvg: 76,  region: "Považie", envoy: "⚒️ Kováč" },
+        { id: "ilava",      name: "Ilava",      tileId: "m3_s0", xSvg: 222, ySvg: 46,  region: "Horné Považie", envoy: "🦅 Strážca" },
+        { id: "kosice",     name: "Košice",     tileId: "m14_s0", xSvg: 505, ySvg: 102, region: "Východ (Hornád)", envoy: "👑 Župan" },
       ];
       const VALLEY_POOL_IDS = new Set(["m0_s0","m1_s5","m9_s2","m9_s4","m15_s4","m17_s4","m19_s4","m24_s2","m28_s3"]);
       const CHEST_TILES = ["m15_s0","m10_s3","m13_s0","m24_s0","m30_s0","m33_s0"];
@@ -332,11 +458,19 @@
       ];
 
       const CARDS = [
-        { id: "cryo_spear", key: "1", cat: "ÚTOK", name: "Kryo Kopija", desc: "Dosah 4 · 2 DMG + Spomalí", dmg: 2, range: 4, aoe: 0 },
-        { id: "ice_meteor", key: "2", cat: "PLOŠNÝ", name: "Ľadový Meteor", desc: "Dosah 5 · 3 DMG + vlna", dmg: 3, range: 5, aoe: 1 },
-        { id: "prism_guard", key: "3", cat: "OBRANA", name: "Prizma Štít", desc: "+2 HP (max 6) & Blok", dmg: 0, heal: 2, range: 2, aoe: 0 },
-        { id: "whirlwind", key: "4", cat: "VÍRIVÝ", name: "Vírivý Sek", desc: "Dosah 2 · 2 DMG všetkým okolo", dmg: 2, range: 2, aoe: 2 },
+        { id: "cryo_spear", key: "1", cat: "ÚTOK", name: "Kryo Kopija", desc: "Dosah 4 · Spomalí", dmg: 2, range: 4, aoe: 0, mana: 1, atk: 2, def: 4, rarity: "COMMON", art: "spear" },
+        { id: "ice_meteor", key: "2", cat: "PLOŠNÝ", name: "Ľadový Meteor", desc: "Dosah 5 · Vlna AoE", dmg: 3, range: 5, aoe: 1, mana: 3, atk: 3, def: 5, rarity: "RARE", art: "meteor" },
+        { id: "prism_guard", key: "3", cat: "OBRANA", name: "Prizma Štít", desc: "+2 HP (max 6) & Blok", dmg: 0, heal: 2, range: 2, aoe: 0, mana: 2, atk: 0, def: 6, rarity: "EPIC", art: "shield" },
+        { id: "whirlwind", key: "4", cat: "VÍRIVÝ", name: "Vírivý Sek", desc: "Dosah 2 · Plošne okolo", dmg: 2, range: 2, aoe: 2, mana: 2, atk: 2, def: 2, rarity: "RARE", art: "whirl" },
+        { id: "ext_theory", key: "5", cat: "TEÓRIA", name: "Kryštálový Aegis", desc: "EXT-1 · +1 DMG / +2 HP", dmg: 1, heal: 2, range: 2, aoe: 0, mana: 2, atk: 1, def: 3, rarity: "LEGENDARY", art: "theory" },
       ];
+      function getCardIconSvg(art) {
+        if (art === "spear") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 20L19 5M14 4h6v6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="#bae6fd"/></svg>`;
+        if (art === "meteor") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="14" cy="14" r="5" fill="#38bdf8" opacity="0.85"/><path d="M5 4l6 6M9 3l5 5M3 9l5 5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>`;
+        if (art === "shield") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.35)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
+        if (art === "whirl") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 4a8 8 0 1 1-7.5 10.5" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round"/><path d="M12 4l4 3-4 2" fill="#fb7185"/></svg>`;
+        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.35)" stroke="#fbbf24" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#38bdf8"/></svg>`;
+      }
 
       // Predefined Engine Render Regions + 6 VATS Aim Zones + Throwables + Builds + Duel Modes
       const BODY_ZONES = [
@@ -353,9 +487,21 @@
         { id: "cube",  label: "🔥 Kocka",  col: 0xfb7185, dmg: 3, shape: "cube" },
       ];
       const HERO_BUILDS = [
-        { id: "GUARD",  label: "🛡️ Build: Strážca", bonusDmg: 0, armor: 1, cdMult: 1.0 },
-        { id: "ZERK",   label: "⚔️ Build: Berserker", bonusDmg: 1, armor: 0, cdMult: 0.75 },
-        { id: "ARCHON", label: "🔮 Build: Čarodej", bonusDmg: 0, armor: 0, cdMult: 0.65, bonusMana: 2 },
+        { id: "GUARD",  label: "🛡️ Build: Strážca", bonusDmg: 0, armor: 1, cdMult: 1.0, formationName: "Klin Štítov (C3)", slots: [[0,0,0x38bdf8],[1,0,0x2dd4bf],[1,-1,0x2dd4bf],[0,1,0x2dd4bf],[-1,0,0xa78bfa]] },
+        { id: "ZERK",   label: "⚔️ Build: Berserker", bonusDmg: 1, armor: 0, cdMult: 0.75, formationName: "Kliešťový Polmesiac (Z2)", slots: [[0,0,0x38bdf8],[1,0,0xfb7185],[0,1,0xfb7185],[-1,2,0xfbbf24]] },
+        { id: "ARCHON", label: "🔮 Build: Čarodej", bonusDmg: 0, armor: 0, cdMult: 0.65, bonusMana: 2, formationName: "Rezonančný D3 Kruh", slots: [[0,0,0x38bdf8],[2,-1,0xa78bfa],[-1,2,0xa78bfa],[-1,-1,0xa78bfa]] },
+        { id: "RANGER", label: "🏹 Build: Zbojník", bonusDmg: 0, armor: 0, cdMult: 0.85, formationName: "Diagonálny Ešelón (D2)", slots: [[0,0,0x38bdf8],[1,-2,0xa3e635],[-1,1,0xfbbf24],[-2,1,0x2dd4bf]] },
+      ];
+      const RACES = [
+        { id: "HORALI", label: "⛰️ Kmeň: Horali", shortName: "Horali", compress1: false, mirrorOdd: false, shiftTurn: 0 },
+        { id: "PODOLANCI", label: "🌊 Kmeň: Podolanci", shortName: "Podolanci", compress1: true, mirrorOdd: false, shiftTurn: 0 },
+        { id: "BRALNI", label: "🏰 Kmeň: Bralní", shortName: "Bralní", compress1: false, mirrorOdd: false, shiftTurn: 0 },
+        { id: "VILI_MAGOVIA", label: "🧚 Kmeň: Víli Mágovia", shortName: "Víli", compress1: false, mirrorOdd: true, shiftTurn: 1 },
+      ];
+      const GUARDIAN_DOCTRINES = [
+        { id: "INTERPOSE", label: "🛡️ Taktika: Zachytenie", shortName: "Interpose" },
+        { id: "PHALANX_LOCK", label: "🪨 Taktika: Falanga (ΔS=0)", shortName: "Phalanx ΔS=0" },
+        { id: "CORRIDOR_PEEL", label: "🏳️ Taktika: Krytý Ústup", shortName: "Corridor Peel" },
       ];
       const DUEL_MODES = [
         { id: "CAMPAIGN", label: "🎭 Režim: Kampaň", aggro: 4 },
@@ -415,6 +561,11 @@
         autopilotActive: false,
         alliesRecruited: 0,
         explorePeace: true,
+        umaUtil: 0.34,
+        selectedCityId: "banovce",
+        mapScale: 1.5,
+        alliance: { trust: 42, morale: 48, trade_pact: 36, truce_level: 40, unity: 42 },
+        narrativeText: "Priateľská komunikácia s mestami znižuje agresiu.",
         mana: 4,
         focus: 100,
         dmgBonus: 0,
@@ -423,9 +574,11 @@
         autoAtkTimer: 0,
         aimZoneIdx: 0,
         buildIdx: 0,
+        raceIdx: 0,
+        doctrineIdx: 0,
         modeIdx: 0,
         lairSpawned: false,
-        cardCooldowns: [0, 0, 0, 0],
+        cardCooldowns: [0, 0, 0, 0, 0],
         npcMoveStagger: 0,
         jumpArc: 0,
         ore: 1,
@@ -515,9 +668,111 @@
         toast("🧭 Kamera pohodlne zarovnaná — WASD sleduje smer tvojho pohľadu!", "#38bdf8");
       }
 
-      const hemiLight = new THREE.HemisphereLight(0x8cc8ff, 0x1b2738, 0.90);
+      // Procedural PBR Reflection Map, Sky Dome GLSL, Water Caustics & Tactile Hex Micro-Relief (Zero External Files!)
+      function makeSkyEnvTexture() {
+        const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+        const g = c.getContext("2d");
+        const grad = g.createLinearGradient(0, 0, 0, 128);
+        grad.addColorStop(0.0, "#0b1c36");
+        grad.addColorStop(0.45, "#3b6e9c");
+        grad.addColorStop(0.55, "#fed7aa");
+        grad.addColorStop(1.0, "#0c2233");
+        g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
+        g.fillStyle = "rgba(255, 245, 220, 0.85)";
+        g.beginPath(); g.arc(185, 52, 16, 0, Math.PI * 2); g.fill();
+        const tx = new THREE.CanvasTexture(c);
+        tx.mapping = THREE.EquirectangularReflectionMapping;
+        tx.encoding = THREE.sRGBEncoding;
+        return tx;
+      }
+      function makeWaterRippleTexture() {
+        const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+        const g = c.getContext("2d");
+        g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 190; i++) {
+          const x = ((i * 73) % 256), y = ((i * 139) % 256), rx = 14 + (i % 24), ry = 4 + (i % 8);
+          const lum = 90 + (i % 2) * 110;
+          g.strokeStyle = `rgba(${lum},${lum},${lum},0.34)`;
+          g.lineWidth = 2.0;
+          g.beginPath(); g.ellipse(x, y, rx, ry, (i % 5) * 0.25, 0, Math.PI * 2); g.stroke();
+        }
+        const tx = new THREE.CanvasTexture(c);
+        tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.RepeatWrapping;
+        tx.repeat.set(22, 22);
+        return tx;
+      }
+      function makeTerrainBumpTexture() {
+        const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+        const g = c.getContext("2d");
+        g.fillStyle = "#808080"; g.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 650; i++) {
+          const x = (i * 37) % 128, y = (i * 83) % 128, s = 1 + (i % 3);
+          const v = 96 + ((i * 29) % 72);
+          g.fillStyle = `rgb(${v},${v},${v})`;
+          g.fillRect(x, y, s, s);
+        }
+        const tx = new THREE.CanvasTexture(c);
+        tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.RepeatWrapping;
+        tx.repeat.set(3, 3);
+        return tx;
+      }
+      function makeGlowDotTexture() {
+        const c = document.createElement("canvas"); c.width = 32; c.height = 32;
+        const g = c.getContext("2d");
+        const rg = g.createRadialGradient(16, 16, 1, 16, 16, 15);
+        rg.addColorStop(0, "rgba(255,255,255,1)");
+        rg.addColorStop(0.4, "rgba(186,230,253,0.65)");
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = rg; g.fillRect(0, 0, 32, 32);
+        return new THREE.CanvasTexture(c);
+      }
+
+      const envSkyTex = makeSkyEnvTexture();
+      scene.environment = envSkyTex;
+      const waterTex = makeWaterRippleTexture();
+      const terrainBumpTex = makeTerrainBumpTexture();
+
+      // Panoramic Gradient Sky Dome + Solar Halo (1 Draw Call!)
+      const skyDomeMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color(0x0b172a) },
+          uHorizon: { value: new THREE.Color(0x284b6e) },
+          uSunDir: { value: new THREE.Vector3(26, 40, 18).normalize() },
+          uSunCol: { value: new THREE.Color(0xfff1d0) },
+        },
+        vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `varying vec3 vDir; uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSunDir; uniform vec3 uSunCol;
+          void main(){
+            float h = clamp(vDir.y * 1.45, 0.0, 1.0);
+            vec3 col = mix(uHorizon, uTop, pow(h, 0.72));
+            float sunAmt = max(dot(normalize(vDir), uSunDir), 0.0);
+            col += uSunCol * (pow(sunAmt, 24.0) * 0.45 + pow(sunAmt, 140.0) * 0.75);
+            gl_FragColor = vec4(col, 1.0);
+          }`
+      });
+      const skyDome = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 14), skyDomeMat);
+      scene.add(skyDome);
+
+      // Ambient Golden/Cyan Atmospheric Motes (1 GPU Points Draw Call!)
+      const moteCount = 150;
+      const motePos = new Float32Array(moteCount * 3);
+      for (let i = 0; i < moteCount; i++) {
+        motePos[i * 3] = (Math.sin(i * 12.7) * 0.5) * 64;
+        motePos[i * 3 + 1] = 0.8 + ((i * 19) % 100) * 0.08;
+        motePos[i * 3 + 2] = (Math.cos(i * 7.3) * 0.5) * 64;
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+      const motesMesh = new THREE.Points(moteGeo, new THREE.PointsMaterial({
+        size: 0.42, map: makeGlowDotTexture(), transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfef3c7
+      }));
+      scene.add(motesMesh);
+
+      const hemiLight = new THREE.HemisphereLight(0x9bd2ff, 0x1e293b, 0.92);
       scene.add(hemiLight);
-      const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.25);
+      const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.30);
       sunLight.position.set(26, 40, 18);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(1024, 1024);
@@ -529,15 +784,22 @@
       sunLight.shadow.bias = -0.0005;
       scene.add(sunLight);
 
+      // Cool Rim Backlight sculpting Tatry peaks, castles & knight silhouettes!
+      const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.72);
+      rimLight.position.set(-28, 18, -24);
+      scene.add(rimLight);
+
       const lightningLight = new THREE.PointLight(0xdbeafe, 0, 120);
       lightningLight.position.set(0, 24, -8);
       scene.add(lightningLight);
 
-      // Broad Dunaj Waterway + Valley Water Pools Plane
+      // Animated Shimmering Dunaj Waterway + Ripple Bump/Env Reflections
       const waterGeo = new THREE.PlaneGeometry(280, 280, 8, 8);
       waterGeo.rotateX(-Math.PI / 2);
       const waterMat = new THREE.MeshStandardMaterial({
-        color: 0x0c4a6e, roughness: 0.14, metalness: 0.48, transparent: true, opacity: 0.80
+        color: 0x0e5a84, roughness: 0.09, metalness: 0.68, envMapIntensity: 1.35,
+        bumpMap: waterTex, bumpScale: 0.08, roughnessMap: waterTex,
+        transparent: true, opacity: 0.84
       });
       const waterMesh = new THREE.Mesh(waterGeo, waterMat);
       waterMesh.position.y = -0.34;
@@ -1024,7 +1286,18 @@
         let baseHexGeo = new THREE.CylinderGeometry(0.98, 0.94, 0.56, 6);
         if (hexGltf) hexGltf.scene.traverse((o) => { if (o.isMesh && o.geometry) baseHexGeo = o.geometry.clone(); });
         if (baseHexGeo.attributes && baseHexGeo.attributes.color) baseHexGeo.deleteAttribute("color");
-        const instMat = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0.14 });
+        if (!baseHexGeo.attributes.uv && baseHexGeo.attributes.position) {
+          const pArr = baseHexGeo.attributes.position.array;
+          const uvs = new Float32Array((pArr.length / 3) * 2);
+          for (let i = 0, j = 0; i < pArr.length; i += 3, j += 2) {
+            uvs[j] = pArr[i] * 0.55 + 0.5;
+            uvs[j + 1] = pArr[i + 2] * 0.55 + 0.5;
+          }
+          baseHexGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+        }
+        const instMat = new THREE.MeshStandardMaterial({
+          roughness: 0.62, metalness: 0.16, bumpMap: terrainBumpTex, bumpScale: 0.032, envMapIntensity: 0.95
+        });
         const instMesh = new THREE.InstancedMesh(baseHexGeo, instMat, tiles.length);
         hexInstMesh = instMesh;
         instMesh.receiveShadow = true;
@@ -1257,23 +1530,134 @@
           wallInst.castShadow = true; wallInst.receiveShadow = true;
           const wd = new THREE.Object3D();
           window.__applyLabBlueprint = (mode) => {
+            const pat = LABYRINTH_BLUEPRINTS[mode % LABYRINTH_BLUEPRINTS.length] || LABYRINTH_BLUEPRINTS[0];
             allWalls.forEach((seg, idx) => {
-              const rotBias = mode === 1 ? 0.52 : mode === 2 ? -0.45 : 0.0;
-              const xOff = mode === 1 && m12 ? 1.2 : 0.0;
+              const rotBias = pat.rot + (idx % 2 === 0 ? 0.12 * (mode % 3) : -0.12 * (mode % 3));
+              const sp = pat.spread || 1.0;
+              const xOff = (mode % 2 === 1 && m12) ? 1.15 : 0.0;
               const x0 = seg.p0[0] * scRatio + xOff, z0 = seg.p0[1] * scRatio;
               const x1 = seg.p1[0] * scRatio + xOff, z1 = seg.p1[1] * scRatio;
-              const len = Math.min(2.6, Math.hypot(x1 - x0, z1 - z0));
-              wd.position.set((x0 + x1) * 0.5, (seg.y || 0) + 0.52, (z0 + z1) * 0.5);
+              const cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
+              const len = Math.min(2.8, Math.hypot(x1 - x0, z1 - z0) * sp);
+              wd.position.set(cx, (seg.y || 0) + 0.52, cz);
               wd.rotation.set(0, Math.atan2(x1 - x0, z1 - z0) + rotBias, 0);
-              wd.scale.set(1, mode === 2 ? 1.18 : 1, Math.max(0.2, len * 0.92));
+              wd.scale.set(1, 0.92 + (mode % 4) * 0.14, Math.max(0.2, len * 0.92));
               wd.updateMatrix();
               wallInst.setMatrixAt(idx, wd.matrix);
             });
+            wallInst.material.color.setHex([0x334155, 0x1e3a5f, 0x3b2f4a, 0x1f4d3a, 0x5c3d28, 0x2d3748, 0x4c1d95, 0x0f766e][mode % 8]);
             wallInst.instanceMatrix.needsUpdate = true;
           };
           window.__applyLabBlueprint(state.labIdx);
           scene.add(wallInst);
         }).catch(() => {});
+
+        // 3D Slovakia Regional City Obelisk Beacons (Bratislava, Leopoldov, Banovce, Dubnica, Ilava, Kosice)
+        const cityObeliskGeo = new THREE.OctahedronGeometry(0.28);
+        const cityObeliskMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+        const cityBeaconInst = new THREE.InstancedMesh(cityObeliskGeo, cityObeliskMat, SLOVAKIA_CITIES.length);
+        const cd = new THREE.Object3D();
+        SLOVAKIA_CITIES.forEach((c, ci) => {
+          const ct = tileMap.get(c.tileId);
+          if (!ct) return;
+          cd.position.set(ct.x, ct.elev + 2.55, ct.z);
+          cd.rotation.set(0, ci * 0.6, 0);
+          cd.updateMatrix();
+          cityBeaconInst.setMatrixAt(ci, cd.matrix);
+        });
+        cityBeaconInst.instanceMatrix.needsUpdate = true;
+        scene.add(cityBeaconInst);
+
+        // 1-Draw-Call Algebraic D6 Formation & Guardian Intercept Slots Overlay
+        const formGeo = new THREE.RingGeometry(0.82, 1.05, 6);
+        formGeo.rotateX(-Math.PI / 2);
+        const formMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
+        const formationRingInst = new THREE.InstancedMesh(formGeo, formMat, 6);
+        const fCol = new THREE.Color();
+        for (let fi = 0; fi < 6; fi++) {
+          fCol.setHex(0x2dd4bf);
+          formationRingInst.setColorAt(fi, fCol);
+        }
+        formMat.needsUpdate = true;
+        formationRingInst.instanceMatrix.needsUpdate = true;
+        scene.add(formationRingInst);
+
+        const rotateD6 = (dq, dr, steps) => {
+          let q = dq, r = dr;
+          const k = ((steps % 6) + 6) % 6;
+          for (let i = 0; i < k; i++) { const nq = -r; r = q + r; q = nq; }
+          return [q, r];
+        };
+        const reflectD6 = (dq, dr) => [dr, dq];
+        const quantizeHeadingD6 = (dq, dr) => {
+          if (dq === 0 && dr === 0) return 0;
+          const wx = 1.5 * dq, wz = Math.sqrt(3) * (dr + 0.5 * dq);
+          let bestH = 0, bestDot = -1e9;
+          HEX_DIRS.forEach(([ndq, ndr], idx) => {
+            const dot = wx * (1.5 * ndq) + wz * (Math.sqrt(3) * (ndr + 0.5 * ndq));
+            if (dot > bestDot) { bestDot = dot; bestH = idx; }
+          });
+          return bestH;
+        };
+
+        window.__lastHeadingD6 = 0;
+        window.updateAlgebraicFormation = () => {
+          const hT = tileMap.get(state.heroPos);
+          if (!hT || !formationRingInst) return;
+          const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
+          const race = RACES[state.raceIdx % RACES.length];
+          const doc = GUARDIAN_DOCTRINES[state.doctrineIdx % GUARDIAN_DOCTRINES.length];
+          const tgt = getTargetEnemy();
+          const eT = (tgt && tgt.hp > 0) ? tileMap.get(tgt.posId) : null;
+          let heading = eT ? quantizeHeadingD6(eT.q - hT.q, eT.r - hT.r) : 0;
+          if (doc.id === "CORRIDOR_PEEL") heading = (heading + 3) % 6;
+          else heading = (heading + race.shiftTurn * (state.turn % 2)) % 6;
+          window.__lastHeadingD6 = heading;
+
+          const fd = new THREE.Object3D();
+          const col = new THREE.Color();
+          const slots = bld.slots || [];
+          for (let i = 0; i < 6; i++) {
+            if (i < slots.length) {
+              let [dq, dr, slotCol] = slots[i];
+              if (race.compress1 && Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) > 1) {
+                const h1 = quantizeHeadingD6(dq, dr);
+                [dq, dr] = HEX_DIRS[h1];
+              }
+              if (race.mirrorOdd && (state.turn % 2 === 1)) [dq, dr] = reflectD6(dq, dr);
+              const [rq, rr] = rotateD6(dq, dr, heading);
+              let st = qrMap.get(`${hT.q + rq},${hT.r + rr}`);
+              if (!st || !st.passable || st.sector > state.unlockedSector) {
+                const [mq, mr] = reflectD6(rq, rr);
+                const mst = qrMap.get(`${hT.q + mq},${hT.r + mr}`);
+                st = (mst && mst.passable && mst.sector <= state.unlockedSector) ? mst : hT;
+              }
+              fd.position.set(st.x, st.elev + 0.145, st.z);
+              fd.rotation.set(0, Math.PI / 6, 0);
+              fd.scale.setScalar(i === 0 ? 1.15 : 0.96);
+              fd.updateMatrix();
+              col.setHex(slotCol);
+              formationRingInst.setMatrixAt(i, fd.matrix);
+              formationRingInst.setColorAt(i, col);
+            } else if (i === 5 && eT && doc.id === "INTERPOSE") {
+              const mq = Math.round((hT.q + eT.q) * 0.5), mr = Math.round((hT.r + eT.r) * 0.5);
+              const mt = qrMap.get(`${mq},${mr}`) || hT;
+              fd.position.set(mt.x, mt.elev + 0.155, mt.z);
+              fd.rotation.set(0, Math.PI / 6, 0);
+              fd.scale.setScalar(0.84);
+              fd.updateMatrix();
+              col.setHex(0xa3e635);
+              formationRingInst.setMatrixAt(i, fd.matrix);
+              formationRingInst.setColorAt(i, col);
+            } else {
+              fd.position.set(0, -50, 0); fd.scale.setScalar(0.001); fd.updateMatrix();
+              formationRingInst.setMatrixAt(i, fd.matrix);
+            }
+          }
+          formationRingInst.instanceMatrix.needsUpdate = true;
+          if (formationRingInst.instanceColor) formationRingInst.instanceColor.needsUpdate = true;
+        };
+        window.updateAlgebraicFormation();
 
         const [knightG, mageAllyG, bossG, skelMageG, barbG, rogueG] = await Promise.all([
           loadGlb("downloaded_cc0/Knight.glb"),
@@ -1470,11 +1854,15 @@
 
         document.getElementById("cards-tray").innerHTML = CARDS.map((c, idx) => {
           const cd = Math.max(0, state.cardCooldowns[idx] || 0);
-          return `<button class="card-btn ${idx === state.selectedCard ? "active" : ""}" data-card="${idx}">
+          return `<button class="card-btn ${idx === state.selectedCard ? "active" : ""}" data-card="${idx}" title="[${c.key}] ${c.cat} · ${c.name}: ${c.desc}">
+            <span class="hs-mana">${c.mana ?? 1}</span>
             <span class="card-key">${cd > 0 ? `${cd.toFixed(1)}s` : c.key}</span>
-            <div class="card-tag">${c.cat}</div>
-            <div class="card-title">${c.name}</div>
+            <div class="hs-art">${getCardIconSvg(c.art)}</div>
+            <div class="hs-rarity ${c.rarity || "COMMON"}"></div>
+            <div class="hs-ribbon">${c.name}</div>
             <div class="card-sub">${c.desc}</div>
+            <span class="hs-atk">${c.atk ?? (c.dmg || 0)}</span>
+            <span class="hs-def">${c.def ?? (c.heal || 2)}</span>
           </button>`;
         }).join("");
         document.querySelectorAll(".card-btn").forEach((btn) => {
@@ -1531,6 +1919,150 @@
             <div style="font-size:9.5px;color:var(--muted);">${q.desc}</div>
           </div>
         `).join("");
+
+        // Sync Zero-GC UMA Connector, Alliance Parameters & Narrative Impact HUD
+        const al = state.alliance;
+        const setBar = (k, v) => {
+          const b = document.getElementById(`bar-${k}`); if (b) b.style.width = `${v}%`;
+          const l = document.getElementById(`val-${k}`); if (l) l.textContent = `${v}%`;
+        };
+        setBar("trust", al.trust); setBar("morale", al.morale); setBar("trade", al.trade_pact); setBar("unity", al.unity);
+        const curCity = SLOVAKIA_CITIES.find(c => c.id === state.selectedCityId) || SLOVAKIA_CITIES[2];
+        const cfEl = document.getElementById("city-focus-lbl");
+        if (cfEl) cfEl.textContent = `📍 ${curCity.name} · ${curCity.envoy}`;
+        const uEl = document.getElementById("uma-pill-lbl");
+        if (uEl) uEl.textContent = `0-GC 128B · ${state.umaUtil.toFixed(2)}`;
+        const nEl = document.getElementById("narrative-impact-lbl");
+        if (nEl) nEl.textContent = `📜 Naratív: ${state.narrativeText}`;
+        const sEl = document.getElementById("scale-lbl");
+        if (sEl) sEl.textContent = `SR ${state.mapScale.toFixed(1)}×`;
+        const curRace = RACES[state.raceIdx % RACES.length];
+        const curDoc = GUARDIAN_DOCTRINES[state.doctrineIdx % GUARDIAN_DOCTRINES.length];
+        const rcBtn = document.getElementById("btn-race"); if (rcBtn) rcBtn.textContent = curRace.label;
+        const dcBtn = document.getElementById("btn-doctrine"); if (dcBtn) dcBtn.textContent = curDoc.label;
+        const frEl = document.getElementById("formation-readout-lbl");
+        if (frEl) frEl.textContent = `⬡ Formácia: ${bld.formationName || bld.id} · ${curRace.shortName} · ${curDoc.shortName}`;
+        if (window.updateAlgebraicFormation) window.updateAlgebraicFormation();
+      }
+
+      async function sendZeroGCUmaComm(actionId) {
+        state.lastInputAt = performance.now();
+        try {
+          const resp = await fetch("/api/showcase/uma_connector", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uma_utilization: state.umaUtil,
+              action: actionId,
+              city_id: state.selectedCityId,
+              map_scale: state.mapScale,
+              alliance: state.alliance,
+              formation_codes: {
+                class_idx: state.buildIdx % HERO_BUILDS.length,
+                race_idx: state.raceIdx % RACES.length,
+                doctrine_idx: state.doctrineIdx % GUARDIAN_DOCTRINES.length,
+                heading_d6: window.__lastHeadingD6 || 0,
+              },
+            }),
+          });
+          const data = await resp.json();
+          if (data && data.status === "OK") {
+            state.alliance = data.alliance;
+            state.mana = Math.min(9, state.mana + (data.narrative.mana_gain || 1));
+            state.narrativeText = data.narrative.world_impact;
+            // Friendly NPC Diplomacy directly calms enemy aggression in the 3D world!
+            if (data.alliance.unity >= 60) {
+              units.enemies.forEach((en) => { if (en.hp > 0 && en.id !== "boss") en.aggro = false; });
+              state.explorePeace = true;
+            }
+            if (units.hero) units.hero.playClip(["Cheer", "Interact"], true);
+            const hT = tileMap.get(state.heroPos);
+            if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x2dd4bf, 4.2);
+            grantXp(12);
+            toast(`🤝 ${data.city.name}: ${data.narrative.message}`, "#2dd4bf");
+            renderHud();
+            if (document.getElementById("slovakia-atlas-modal").classList.contains("open")) renderSlovakiaAtlas();
+            return;
+          }
+        } catch (err) {
+          // Deterministic local fallback preserving invariants
+          state.alliance.trust = Math.min(100, state.alliance.trust + 10);
+          state.alliance.unity = Math.round((state.alliance.trust + state.alliance.morale + state.alliance.trade_pact + state.alliance.truce_level) / 4);
+          state.narrativeText = `Lokálny Zero-GC dialóg s mestom aktívny (${state.alliance.unity}% jednota).`;
+          renderHud();
+        }
+      }
+
+      function setSlovakiaMapScale(newScale) {
+        state.mapScale = Math.max(0.8, Math.min(2.6, Number(newScale)));
+        const kSc = state.mapScale / 1.5;
+        controls.maxDistance = Math.round(92 * kSc);
+        const hT = tileMap.get(state.heroPos);
+        const sc = CAMERA_SCOPES[state.scopeIdx] || CAMERA_SCOPES[0];
+        if (hT && !state.inDungeon) {
+          camera.position.set(hT.x + sc.xOff * kSc, sc.height * kSc, hT.z + sc.dist * kSc);
+          controls.update();
+        }
+        document.querySelectorAll(".scale-btn").forEach((b) => {
+          b.classList.toggle("cyan-on", Math.abs(Number(b.dataset.scale) - state.mapScale) < 0.08);
+        });
+        toast(`🇸🇰 Mierka Slovenska zmenená na ${state.mapScale.toFixed(1)}× (Zero-GC zoom)`, "#38bdf8");
+        renderHud();
+        if (document.getElementById("slovakia-atlas-modal").classList.contains("open")) renderSlovakiaAtlas();
+      }
+
+      function renderSlovakiaAtlas() {
+        const svg = document.getElementById("slovakia-svg");
+        const pills = document.getElementById("city-pills");
+        if (!svg || !pills) return;
+        const zoomF = state.mapScale / 1.5;
+        svg.innerHTML = `
+          <g transform="translate(290,110) scale(${zoomF.toFixed(2)}) translate(-290,-110)">
+            <path d="M40,165 Q95,95 160,65 Q235,28 335,24 Q455,26 535,76 Q550,126 510,166 Q385,172 280,184 Q155,198 40,165 Z" fill="rgba(30,58,95,0.48)" stroke="#38bdf8" stroke-width="1.6"/>
+            <path d="M22,168 Q110,185 215,182 Q340,176 470,188" fill="none" stroke="#0ea5e9" stroke-width="4" opacity="0.72"/>
+            <text x="125" y="198" fill="#7dd3fc" font-size="9" font-family="monospace">Dunaj</text>
+            <path d="M225,44 Q195,78 182,115 Q148,142 135,175" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="4 2" opacity="0.8"/>
+            <text x="164" y="102" fill="#5eead4" font-size="8.5" font-family="monospace">Váh</text>
+            <path d="M250,42 L310,32 L365,44 L415,38" fill="none" stroke="#e2e8f0" stroke-width="2.6" stroke-dasharray="5 3" opacity="0.75"/>
+            <text x="315" y="25" fill="#e2e8f0" font-size="9" font-weight="700" font-family="monospace">⛰️ Tatry</text>
+            <path d="M495,62 Q505,105 516,158" fill="none" stroke="#2dd4bf" stroke-width="2.2" opacity="0.7"/>
+            <text x="514" y="138" fill="#5eead4" font-size="8.5" font-family="monospace">Hornád</text>
+            ${SLOVAKIA_CITIES.map((c) => {
+              const sel = c.id === state.selectedCityId;
+              return `<g class="atlas-city-node" data-cid="${c.id}" style="cursor:pointer;">
+                <circle cx="${c.xSvg}" cy="${c.ySvg}" r="${sel ? 9 : 6.5}" fill="${sel ? "#fbbf24" : "#38bdf8"}" stroke="#0f172a" stroke-width="2"/>
+                <text x="${c.xSvg}" y="${c.ySvg - 11}" text-anchor="middle" fill="${sel ? "#fde68a" : "#f1f5f9"}" font-size="10" font-weight="700" font-family="Inter,sans-serif">${c.name}</text>
+              </g>`;
+            }).join("")}
+          </g>
+        `;
+        svg.querySelectorAll(".atlas-city-node").forEach((node) => {
+          node.addEventListener("click", () => focusSlovakiaCity(node.dataset.cid));
+        });
+        pills.innerHTML = SLOVAKIA_CITIES.map((c) => `
+          <button class="act-btn ${c.id === state.selectedCityId ? "cyan-on" : ""}" data-cid="${c.id}" style="padding:5px 6px;font-size:10px;text-align:left;">
+            <strong>${c.name}</strong><br><span style="color:var(--muted);font-size:8.5px;">${c.region}</span>
+          </button>
+        `).join("");
+        pills.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => focusSlovakiaCity(btn.dataset.cid));
+        });
+      }
+
+      function focusSlovakiaCity(cityId) {
+        const c = SLOVAKIA_CITIES.find(x => x.id === cityId);
+        if (!c) return;
+        state.selectedCityId = c.id;
+        const ct = tileMap.get(c.tileId);
+        if (ct) {
+          revealChunksNearWorldPos(ct.x, ct.z, 9.5);
+          controls.target.set(ct.x, ct.elev + 0.6, ct.z);
+          camera.position.set(ct.x + 6, 22, ct.z + 24);
+          controls.update();
+        }
+        renderSlovakiaAtlas();
+        renderHud();
+        toast(`📍 Mesto ${c.name} (${c.region}) — ${c.envoy}`, "#38bdf8");
       }
 
       function throwCornerWeapon(thIdx) {
@@ -1556,9 +2088,10 @@
       }
 
       function selectOrUseCard(cardIdx) {
+        const c = CARDS[cardIdx];
+        if (!c) return;
         state.selectedCard = cardIdx;
         state.mortarArmed = false;
-        const c = CARDS[cardIdx];
         const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
         state.cardCooldowns[cardIdx] = 2.0 * bld.cdMult;
         if (c.heal) {
@@ -1567,7 +2100,18 @@
           if (units.hero) units.hero.playClip(["Block", "Blocking", "Cheer"], true);
           const hT = tileMap.get(state.heroPos);
           if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x2dd4bf, 3.2);
-          toast(`🛡️ ${c.name}: +${c.heal} HP (max ${VITAL_MAX_HP}) & Blok`, "#2dd4bf");
+          let strikeMsg = "";
+          if (c.dmg > 0) {
+            const tgt = getTargetEnemy();
+            const eT = tgt ? tileMap.get(tgt.posId) : null;
+            if (tgt && hT && eT && hexHops(hT, eT) <= c.range) {
+              strikeEnemy(tgt, c);
+              strikeMsg = ` + Výboj -> ${tgt.name}`;
+            } else {
+              strikeMsg = ` (útok v dosahu ${c.range})`;
+            }
+          }
+          toast(`🛡️ ${c.name}: +${c.heal} HP (max ${VITAL_MAX_HP}) & Blok${strikeMsg}`, "#2dd4bf");
         } else if (c.id === "whirlwind") {
           const hT = tileMap.get(state.heroPos);
           let hitCount = 0;
@@ -1974,6 +2518,7 @@
       const interiorScene = new THREE.Scene();
       interiorScene.background = new THREE.Color(0x090e1a);
       interiorScene.fog = new THREE.FogExp2(0x090e1a, 0.016);
+      interiorScene.environment = envSkyTex;
       const intHemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.95);
       const intKey = new THREE.DirectionalLight(0xfff1d6, 1.85);
       intKey.position.set(12, 18, 16);
@@ -2314,7 +2859,17 @@
         state.buildIdx = (state.buildIdx + 1) % HERO_BUILDS.length;
         const b = HERO_BUILDS[state.buildIdx];
         if (b.bonusMana) state.mana = Math.min(9, state.mana + 1);
-        renderHud(); toast(`🎭 Zmenený build: ${b.label}`, "#fbbf24");
+        renderHud(); toast(`🎭 Trieda & Formácia: ${b.label} (${b.formationName})`, "#fbbf24");
+      });
+      document.getElementById("btn-race").addEventListener("click", () => {
+        state.raceIdx = (state.raceIdx + 1) % RACES.length;
+        const r = RACES[state.raceIdx];
+        renderHud(); toast(`🧬 Kmeň/Rasa: ${r.label}`, "#2dd4bf");
+      });
+      document.getElementById("btn-doctrine").addEventListener("click", () => {
+        state.doctrineIdx = (state.doctrineIdx + 1) % GUARDIAN_DOCTRINES.length;
+        const d = GUARDIAN_DOCTRINES[state.doctrineIdx];
+        renderHud(); toast(`🛡️ Taktika strážcov: ${d.label}`, "#38bdf8");
       });
       document.getElementById("btn-mode").addEventListener("click", () => {
         state.modeIdx = (state.modeIdx + 1) % DUEL_MODES.length;
@@ -2368,11 +2923,153 @@
         renderHud(); toast("🕊️ Nová výprava v Fáze Prieskumu — Mor ho!", "#38bdf8");
       });
 
+      document.querySelectorAll(".comm-btn").forEach((btn) => {
+        btn.addEventListener("click", () => sendZeroGCUmaComm(btn.dataset.comm));
+      });
+      document.getElementById("btn-atlas").addEventListener("click", () => {
+        const am = document.getElementById("slovakia-atlas-modal");
+        am.classList.toggle("open");
+        if (am.classList.contains("open")) renderSlovakiaAtlas();
+      });
+      document.getElementById("btn-close-atlas").addEventListener("click", () => {
+        document.getElementById("slovakia-atlas-modal").classList.remove("open");
+      });
+      document.querySelectorAll(".scale-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setSlovakiaMapScale(Number(btn.dataset.scale)));
+      });
+      document.getElementById("btn-map-scale").addEventListener("click", () => {
+        const scales = [1.0, 1.5, 2.4];
+        const nextIdx = (scales.findIndex(s => Math.abs(s - state.mapScale) < 0.08) + 1) % scales.length;
+        setSlovakiaMapScale(scales[nextIdx < 0 ? 0 : nextIdx]);
+      });
+
+      window.__activeTheoryTplId = "EXT_T1_MANIFOLD_AEGIS";
+      function verdictColor(v) {
+        if (v === "SUPPORTED_WITH_SCOPE" || v === "EMERGENT_PROMOTED") return "#a3e635";
+        if (v === "CONFLICT" || v === "CONFLICT_PRESERVED") return "#fb7185";
+        return "#38bdf8";
+      }
+      function renderTheoryAggregator(data) {
+        if (!data || !Array.isArray(data.theories)) return;
+        const grid = document.getElementById("theory-cards-grid");
+        if (grid) {
+          grid.innerHTML = data.theories.map((t) => {
+            const cs = t.card_stats || {};
+            const col = verdictColor(t.verdict);
+            return `<div class="card-btn" style="transform:none;cursor:default;padding-bottom:28px;">
+              <span class="hs-mana">${cs.cost_mana ?? 2}</span>
+              <span class="card-key" style="color:${col};">${t.verdict === "CONFLICT" ? "CONFLICT" : (t.mean_pass_rate * 100).toFixed(0) + "%"}</span>
+              <div class="hs-art">${getCardIconSvg("theory")}</div>
+              <div class="hs-rarity ${cs.rarity || "RARE"}"></div>
+              <div class="hs-ribbon" title="${t.name}">${t.name}</div>
+              <div class="card-sub">${cs.card_type || t.purpose}<br/>Brier=${Number(t.mean_brier).toFixed(3)} · σ=${Number(t.stdev).toFixed(3)}</div>
+              <button class="act-btn gold equip-theory-btn" data-tid="${t.template_id}" style="width:100%;margin-top:4px;padding:3px 5px;font-size:9.5px;">⚔️ Do ruky [5]</button>
+              <span class="hs-atk">${cs.atk ?? 1}</span>
+              <span class="hs-def">${cs.def_hp ?? 3}</span>
+            </div>`;
+          }).join("");
+          grid.querySelectorAll(".equip-theory-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const found = data.theories.find(x => x.template_id === btn.dataset.tid);
+              if (!found) return;
+              window.__activeTheoryTplId = found.template_id;
+              const cs = found.card_stats || {};
+              CARDS[4] = {
+                id: "ext_theory",
+                key: "5",
+                cat: "TEÓRIA",
+                name: found.name.replace(/\s*\(EXT-\d\)/, ""),
+                desc: `${found.verdict.slice(0, 8)} · ${cs.dmg_delta ? "+" + cs.dmg_delta + " DMG" : ""}${cs.heal_delta ? " +" + cs.heal_delta + " HP" : ""}`,
+                dmg: cs.dmg_delta || 0,
+                heal: cs.heal_delta || 0,
+                range: cs.range_hex || 3,
+                aoe: found.template_id === "EXT_T5_ADVERSARIAL_VORTEX" ? 1 : 0,
+                mana: cs.cost_mana ?? 2,
+                atk: cs.atk ?? 1,
+                def: cs.def_hp ?? 3,
+                rarity: cs.rarity || "LEGENDARY",
+                art: "theory",
+              };
+              state.selectedCard = 4;
+              renderHud();
+              toast(`🃏 Vybavená karta [5]: ${CARDS[4].name} (${found.verdict})`, "#fbbf24");
+            });
+          });
+        }
+        const tbody = document.getElementById("theory-tbl-body");
+        if (tbody) {
+          tbody.innerHTML = data.theories.map((t) => `
+            <tr>
+              <td><strong>${t.name}</strong><br/><span style="color:#94a3b8;font-size:9px;">${t.hypothesis}</span></td>
+              <td>${t.n_trials}</td>
+              <td>${(t.mean_pass_rate * 100).toFixed(1)}%</td>
+              <td>${Number(t.stdev).toFixed(3)} / ${Number(t.mean_brier).toFixed(3)}</td>
+              <td style="color:${verdictColor(t.verdict)};font-weight:700;">${t.verdict}</td>
+            </tr>
+          `).join("");
+        }
+        const patBox = document.getElementById("emergent-patterns-box");
+        if (patBox) {
+          const pats = (data.emergent_patterns || []).map((p) =>
+            `<div style="margin-top:4px;padding:4px 6px;border-left:3px solid ${verdictColor(p.epistemic_status)};background:rgba(15,23,42,0.72);">
+              <strong style="color:${verdictColor(p.epistemic_status)};">[${p.epistemic_status}] ${p.name}</strong> (Brier ${Number(p.avg_brier).toFixed(3)}): ${p.rule}
+            </div>`
+          ).join("");
+          const confs = (data.conflicts || []).map((c) =>
+            `<div style="margin-top:4px;padding:4px 6px;border-left:3px solid #fb7185;background:rgba(127,29,29,0.28);color:#fecdd3;">
+              <strong>⚑ ZACHOVANÝ ROZPOR (${c.conflict_id}):</strong> ${(c.low_rate * 100).toFixed(0)}%..${(c.high_rate * 100).toFixed(0)}% (Δ=${(c.spread * 100).toFixed(0)}%) — ${c.residual}
+            </div>`
+          ).join("");
+          patBox.innerHTML = `<div style="color:var(--gold);font-weight:700;">🧬 Emergentné Vzory (${(data.emergent_patterns || []).length}) & Nevyhladené Rozpory (${(data.conflicts || []).length}) · Σ Testov=${data.total_trials}</div>${pats}${confs}`;
+        }
+      }
+      async function runTheoryAggregator(customTrial = null) {
+        try {
+          const resp = await fetch("/api/showcase/theory_aggregator", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uma_utilization: state.umaUtil,
+              seed: 2026 + Math.floor(state.elapsed || 0),
+              custom_trials: customTrial ? [customTrial] : null,
+            }),
+          });
+          const data = await resp.json();
+          if (data && data.status === "OK") {
+            renderTheoryAggregator(data);
+            toast(`🃏 Agregátor Teórií: ${data.total_trials} testov · ${(data.conflicts || []).length} rozporov`, "#fbbf24");
+          } else if (data && data.error) {
+            toast(`⚠️ ${data.error}`, "#fb7185");
+          }
+        } catch (err) {
+          toast("⚠️ Agregátor offline — skontroluj Hub 8765", "#fb7185");
+        }
+      }
+      document.getElementById("btn-theory-deck").addEventListener("click", () => {
+        const tm = document.getElementById("theory-aggregator-modal");
+        tm.classList.toggle("open");
+        if (tm.classList.contains("open")) runTheoryAggregator(null);
+      });
+      document.getElementById("btn-close-theory").addEventListener("click", () => {
+        document.getElementById("theory-aggregator-modal").classList.remove("open");
+      });
+      document.getElementById("btn-run-theory").addEventListener("click", () => {
+        runTheoryAggregator({
+          template_id: window.__activeTheoryTplId || "EXT_T1_MANIFOLD_AEGIS",
+          cycle: document.getElementById("sel-cycle").value,
+          methodology: document.getElementById("sel-method").value,
+          purpose: document.getElementById("sel-purpose").value,
+        });
+      });
+
       window.addEventListener("keydown", (ev) => {
         state.lastInputAt = performance.now();
         state.autopilotActive = false;
         const k = ev.key.toLowerCase();
         if (k === "o" && !state.inDungeon) { document.getElementById("btn-tools-toggle").click(); return; }
+        if (k === "u" && !state.inDungeon) { document.getElementById("btn-atlas").click(); return; }
+        if (k === "p" && !state.inDungeon) { document.getElementById("btn-theory-deck").click(); return; }
+        if (k === "n" && !state.inDungeon) { document.getElementById("btn-map-scale").click(); return; }
         if (k === "i") { toggleInteriorDungeon(null); return; }
         if (state.inDungeon) {
           if (k === "c") { document.getElementById("btn-int-climb").click(); }
@@ -2383,7 +3080,7 @@
           else if (k === "s" || ev.key === "ArrowDown") moveInteriorRunner(0, -1);
           return;
         }
-        if (k === "1" || k === "2" || k === "3" || k === "4") selectOrUseCard(Number(k) - 1);
+        if (k === "1" || k === "2" || k === "3" || k === "4" || k === "5") selectOrUseCard(Number(k) - 1);
         else if (k === "q") { state.mortarArmed = !state.mortarArmed; renderHud(); }
         else if (k === "e") triggerEagleFlight();
         else if (k === "r") triggerEagleReconSweep();
@@ -2440,6 +3137,10 @@
         const tNow = clock.elapsedTime;
         runResourceMicroservices();
         waterMesh.position.y = ATMOS_PRESETS[state.atmosIdx].waterY + Math.sin(tNow * 1.2) * 0.04;
+        waterTex.offset.x = (waterTex.offset.x + rawDt * 0.022) % 1.0;
+        waterTex.offset.y = (waterTex.offset.y + rawDt * 0.015) % 1.0;
+        motesMesh.rotation.y = tNow * 0.018;
+        motesMesh.position.y = Math.sin(tNow * 0.8) * 0.35;
 
         // Dynamic Weather: Rain & Thunderstorm Lightning
         const curWeather = WEATHER_PRESETS[state.weatherIdx];

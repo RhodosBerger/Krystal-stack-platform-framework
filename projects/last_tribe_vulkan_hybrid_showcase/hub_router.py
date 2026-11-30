@@ -43,7 +43,16 @@ from projects.last_tribe_vulkan_hybrid_showcase.spatial_movement_bounds_and_adve
     HardwareSemaphoreScenePipeline,
     SpatialMovementBoundsSolver,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.algebraic_formation_tactics import evaluate_guardian_formation
+from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
+    create_initial_game_state,
+    step_best_practices_game,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
+    aggregate_experimental_theories,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.tactical_enemy_director import TacticalEnemyDirector
+from projects.last_tribe_vulkan_hybrid_showcase.uma_zero_gc_connector import evaluate_uma_connector_request
 from projects.last_tribe_vulkan_hybrid_showcase.xerj_dusan_krystal_synthesis import run_unified_synthesis_probe
 from projects.last_tribe_vulkan_hybrid_showcase.showcase_engine import (
     AccelerationCalibrationLoop,
@@ -786,6 +795,72 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                 uma_utilization=uma,
             )
             handler.send_json({"status": "OK", "vital_max_hp": VITAL_MAX_HP, "compositor": composed, "frontier": frontier})
+            return
+
+        if route == "/api/showcase/uma_connector":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            if method != "POST":
+                body = {
+                    "uma_utilization": float(qs.get("uma", ["0.34"])[0]),
+                    "action": str(qs.get("action", ["GREET_ENVOY"])[0]),
+                    "city_id": str(qs.get("city", ["banovce"])[0]),
+                    "map_scale": float(qs.get("scale", ["1.5"])[0]),
+                }
+            res = evaluate_uma_connector_request(body)
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/formations":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            raw_blocked = body.get("blocked_hexes") or []
+            blocked = [(int(item[0]), int(item[1])) for item in raw_blocked if isinstance(item, (list, tuple)) and len(item) >= 2]
+            res = evaluate_guardian_formation(
+                class_id=str(body.get("class_id", qs.get("class", ["GUARD"])[0])),
+                race_id=str(body.get("race_id", qs.get("race", ["HORALI"])[0])),
+                doctrine_id=str(body.get("doctrine_id", qs.get("doctrine", ["INTERPOSE"])[0])),
+                vip_q=int(body.get("vip_q", qs.get("vip_q", ["0"])[0])),
+                vip_r=int(body.get("vip_r", qs.get("vip_r", ["0"])[0])),
+                threat_q=int(body.get("threat_q", qs.get("threat_q", ["2"])[0])),
+                threat_r=int(body.get("threat_r", qs.get("threat_r", ["-1"])[0])),
+                turn_index=int(body.get("turn_index", qs.get("turn", ["1"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0])),
+                blocked_hexes=blocked,
+                hero_hp=int(body.get("hero_hp", VITAL_MAX_HP)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/theory_aggregator":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = aggregate_experimental_theories(
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0])),
+                seed=int(body.get("seed", qs.get("seed", ["2026"])[0])),
+                custom_trials=body.get("custom_trials") if isinstance(body.get("custom_trials"), list) else None,
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/best_practices_game":
+            bp_path = Path(__file__).resolve().parent / "web" / "best_practices_game.html"
+            if not bp_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {bp_path.name}"}, status=404)
+                return
+            handler.send_text(bp_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
+            return
+
+        if route == "/api/showcase/best_practices_api":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            if method != "POST" or str(body.get("action", "init")) == "init" or not isinstance(body.get("state"), dict):
+                traj = str(body.get("trajectory_id", qs.get("trajectory", ["SAFE_AUDIT_PATH"])[0]))
+                uma = float(body.get("uma_utilization", qs.get("uma", ["0.28"])[0]))
+                res = create_initial_game_state(trajectory_id=traj, uma_utilization=uma)
+            else:
+                res = step_best_practices_game(
+                    body["state"],
+                    action=str(body.get("action", "")),
+                    payload=body.get("payload") if isinstance(body.get("payload"), dict) else {},
+                )
+            handler.send_json(res)
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)
