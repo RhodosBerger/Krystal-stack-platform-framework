@@ -27,6 +27,11 @@ from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator i
     evaluate_template_cycle,
 )
 from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import list_forged_artifacts
+from projects.last_tribe_vulkan_hybrid_showcase.purposeful_scenario_synthesizer import (
+    evaluate_artifact_synergy,
+    resolve_tactical_encounter_choice,
+    synthesize_tactical_encounter,
+)
 
 SHOWCASE_ROOT: Path = Path(__file__).resolve().parent
 ALLOWLISTED_TEMPLATE_DIRS: Tuple[str, ...] = ("configs", "storage")
@@ -512,6 +517,18 @@ def create_initial_game_state(
         "conflicts": conflicts_list,
         "loaded_templates": [],
         "active_artifact": None,
+        "active_synergy": evaluate_artifact_synergy(
+            purpose_id=None, area_id=first_area["area_id"], uma_utilization=uma_utilization
+        ),
+        "active_encounter": {
+            **synthesize_tactical_encounter(
+                area_id=first_area["area_id"],
+                turn=1,
+                uma_utilization=uma_utilization,
+                purpose_id=None,
+            )["encounter"],
+            "resolved": False,
+        },
         "hand_card_ids": hand_card_ids,
         "deck_queue": deck_queue,
         "boss_intent": _intent_for_turn(1),
@@ -647,13 +664,26 @@ def step_best_practices_game(
         _push_undo_snapshot(next_state)
         bonus = art.get("codex_bonus", {})
         next_state["active_artifact"] = art
-        next_state["hero_hp"] = min(VITAL_MAX_HP, int(next_state["hero_hp"]) + int(bonus.get("heal_on_equip", 0)))
+        syn = evaluate_artifact_synergy(
+            purpose_id=art.get("purpose_id"),
+            area_id=active_area["area_id"],
+            tribe_affinity=str(art.get("tribe_affinity", "HORALI")),
+            uma_utilization=float(next_state["uma_utilization"]),
+        )
+        next_state["active_synergy"] = syn
+        syn_b = syn.get("bonuses", {})
+        syn_active = syn.get("synergy_id", "NONE") != "NONE"
+        syn_heal = int(syn_b.get("heal_bonus", 0)) if syn_active else 0
+        syn_uma_delta = float(syn_b.get("uma_delta", 0.0)) if syn_active else 0.0
+        syn_score = int(syn_b.get("score_bonus", 0)) if syn_active else 0
+        next_state["hero_hp"] = min(VITAL_MAX_HP, int(next_state["hero_hp"]) + int(bonus.get("heal_on_equip", 0)) + syn_heal)
         next_state["uma_utilization"] = round(
-            max(0.14, min(UMA_SATURATION_THRESHOLD - 0.02, float(next_state["uma_utilization"]) + float(bonus.get("uma_offset", 0.0)))),
+            max(0.14, min(UMA_SATURATION_THRESHOLD - 0.02, float(next_state["uma_utilization"]) + float(bonus.get("uma_offset", 0.0)) + syn_uma_delta)),
             4,
         )
+        next_state["best_practice_score"] += syn_score
         next_state["last_receipt"] = {
-            "claim": f"Equipped purposeful artifact '{art['name']}' ({art['purpose_label']})",
+            "claim": f"Equipped '{art['name']}' -> {syn['name']}",
             "evidence": "LOCAL-MEASURED",
             "authority": "PURPOSEFUL_ARTIFACT_FORGE",
             "invariant": f"provenance={art['provenance_digest']} && UMA={next_state['uma_utilization']:.2f}<0.78",
@@ -661,6 +691,39 @@ def step_best_practices_game(
             "verdict": "VERIFIED_WITH_SCOPE",
         }
         next_state["history"] = (next_state["history"] + [next_state["last_receipt"]])[-8:]
+        return {"status": "OK", "state": next_state}
+
+    if action == "resolve_encounter":
+        enc = dict(next_state.get("active_encounter") or {})
+        if not enc or enc.get("resolved"):
+            raise ContractViolation("Active area encounter already resolved", violation_code="ERR_BP_ENC_DONE")
+        choice_id = str(payload.get("choice_id", enc["choices"][0]["choice_id"]))
+        active_art = next_state.get("active_artifact") or {}
+        res_enc = resolve_tactical_encounter_choice(
+            encounter_id=str(enc["encounter_id"]),
+            choice_id=choice_id,
+            hero_hp=int(next_state["hero_hp"]),
+            uma_utilization=float(next_state["uma_utilization"]),
+            brier_score=float(next_state["brier_score"]),
+            purpose_id=active_art.get("purpose_id"),
+            area_id=active_area["area_id"],
+            tribe_affinity=str(active_art.get("tribe_affinity", "HORALI")),
+        )
+        _push_undo_snapshot(next_state)
+        next_state["hero_hp"] = res_enc["new_hero_hp"]
+        next_state["uma_utilization"] = res_enc["new_uma_utilization"]
+        next_state["brier_score"] = res_enc["new_brier_score"]
+        next_state["best_practice_score"] = max(0, int(next_state["best_practice_score"]) + int(res_enc["score_delta"]))
+        if res_enc["verdict"] == "FALSIFIED":
+            next_state["anti_pattern_penalties"] += 1
+        enc["resolved"] = True
+        enc["chosen_verdict"] = res_enc["verdict"]
+        enc["chosen_explanation"] = res_enc["receipt"]["claim"]
+        next_state["active_encounter"] = enc
+        next_state["turn"] += 1
+        next_state["last_receipt"] = res_enc["receipt"]
+        next_state["history"] = (next_state["history"] + [next_state["last_receipt"]])[-8:]
+        _recompute_verdicts(next_state)
         return {"status": "OK", "state": next_state}
 
     if action == "resolve_conflict_cdt":
@@ -715,6 +778,23 @@ def step_best_practices_game(
         next_state["turn"] += 1
         next_state["energy"] = MAX_ENERGY
         next_state["boss_intent"] = _intent_for_turn(next_state["turn"])
+        act_art = next_state.get("active_artifact") or {}
+        next_state["active_synergy"] = evaluate_artifact_synergy(
+            purpose_id=act_art.get("purpose_id"),
+            area_id=next_state["active_area_id"],
+            tribe_affinity=str(act_art.get("tribe_affinity", "HORALI")),
+            uma_utilization=float(next_state["uma_utilization"]),
+        )
+        next_state["active_encounter"] = {
+            **synthesize_tactical_encounter(
+                area_id=next_state["active_area_id"],
+                turn=next_state["turn"],
+                uma_utilization=float(next_state["uma_utilization"]),
+                purpose_id=act_art.get("purpose_id"),
+                tribe_affinity=str(act_art.get("tribe_affinity", "HORALI")),
+            )["encounter"],
+            "resolved": False,
+        }
         # Ensure current sector's recommended practice enters hand if still in queue
         new_weak = next_state["areas"][target_idx]["weakness_card"]
         hand = list(next_state.get("hand_card_ids") or [])

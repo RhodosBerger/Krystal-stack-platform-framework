@@ -224,7 +224,9 @@
           <option value="DODECAHEDRON_CORE">3D Tvar: Dodekaéder Jadro</option>
         </select>
         <button id="btn-forge-artifact" class="act-btn cyan-on" style="padding:4px 9px;">⚒️ Vykovať 3D Artefakt</button>
+        <button id="btn-synth-encounter" class="act-btn gold" style="padding:4px 9px;">🎲 Výzva Sektora</button>
       </div>
+      <div id="v2-encounter-box" style="margin-top:6px;font-size:10px;color:#e2e8f0;"></div>
       <div id="forged-artifacts-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;margin-top:7px;"></div>
     </div>
   </div>
@@ -3244,6 +3246,70 @@
           }
         } catch (_) {
           toast("⚠️ Kováčňa artefaktov nedostupná", "#fb7185");
+        }
+      });
+
+      document.getElementById("btn-synth-encounter").addEventListener("click", async () => {
+        try {
+          const regionId = (PREDEFINED_REGIONS[state.unlockedSector] || PREDEFINED_REGIONS[1]).id;
+          const tribeId = (RACES[state.raceIdx % RACES.length] || RACES[0]).id;
+          const resp = await fetch("/api/showcase/scenario_synthesizer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              area_id: regionId,
+              tribe_id: tribeId,
+              turn: state.turn,
+              uma_utilization: state.umaUtil,
+              artifact: window.__equippedV2Artifact || null,
+            }),
+          });
+          const data = await resp.json();
+          const box = document.getElementById("v2-encounter-box");
+          if (data && data.status === "OK" && data.encounter && box) {
+            const syn = data.synergy || {};
+            const enc = data.encounter;
+            const synActive = syn.synergy_id && syn.synergy_id !== "NONE";
+            box.innerHTML = `<div style="padding:6px;border-radius:7px;background:rgba(15,23,42,0.88);border:1px solid rgba(251,191,36,0.35);">
+              <div style="color:${synActive ? "#a3e635" : "#38bdf8"};font-weight:700;">✨ Synergia (${regionId}): ${syn.name || "—"} [${syn.epistemic_status || ""}]</div>
+              <div style="color:#fbbf24;margin-top:3px;font-weight:700;">🎲 ${enc.title}</div>
+              <div style="color:#94a3b8;font-size:9.5px;">${enc.dilemma}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+                ${(enc.choices || []).map((ch) => `<button class="act-btn v2-enc-btn" data-eid="${enc.encounter_id}" data-cid="${ch.choice_id}" style="font-size:9.5px;padding:3px 6px;">${ch.label}</button>`).join("")}
+              </div>
+            </div>`;
+            box.querySelectorAll(".v2-enc-btn").forEach((b) => {
+              b.addEventListener("click", async () => {
+                const r2 = await fetch("/api/showcase/scenario_synthesizer", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    action: "resolve",
+                    encounter_id: b.dataset.eid,
+                    choice_id: b.dataset.cid,
+                    area_id: regionId,
+                    tribe_id: tribeId,
+                    uma_utilization: state.umaUtil,
+                    hero_hp: state.heroHp,
+                    artifact: window.__equippedV2Artifact || null,
+                  }),
+                });
+                const res2 = await r2.json();
+                if (res2 && res2.status === "OK") {
+                  state.heroHp = res2.new_hero_hp;
+                  state.scorePoints = Math.max(0, state.scorePoints + (res2.score_delta || 0));
+                  const hT = tileMap.get(state.heroPos);
+                  if (hT) spawnShockwave(hT.x, hT.elev, hT.z, res2.verdict === "FALSIFIED" ? 0xfb7185 : 0xa3e635, 4.5);
+                  renderHud();
+                  const msg = (res2.receipt && res2.receipt.claim) || res2.verdict;
+                  box.innerHTML = `<div style="padding:5px;border-left:3px solid ${res2.verdict === "FALSIFIED" ? "#fb7185" : "#a3e635"};background:rgba(15,23,42,0.82);"><strong>[${res2.verdict}]</strong> ${msg}</div>`;
+                  toast(`🎲 ${res2.verdict}: ${msg}`, res2.verdict === "FALSIFIED" ? "#fb7185" : "#a3e635");
+                }
+              });
+            });
+          }
+        } catch (_) {
+          toast("⚠️ Syntezátor výziev nedostupný", "#fb7185");
         }
       });
 

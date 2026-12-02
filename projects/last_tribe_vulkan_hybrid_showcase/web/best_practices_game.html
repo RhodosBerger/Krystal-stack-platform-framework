@@ -269,6 +269,7 @@
       </div>
 
       <div id="boss-container" class="boss-box"></div>
+      <div id="synergy-encounter-box" style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.34);font-size:10.5px;"></div>
     </section>
 
     <section class="panel scroll-col">
@@ -547,6 +548,31 @@
         `;
         const nxt = document.getElementById("btn-next-area");
         if (nxt) nxt.addEventListener("click", () => callApi("move_area", { area_idx: s.active_area_idx + 1 }));
+      }
+
+      // Synergy & Tactical Sector Encounter Artifact
+      const seBox = document.getElementById("synergy-encounter-box");
+      if (seBox) {
+        const syn = s.active_synergy || {};
+        const synActive = syn.synergy_id && syn.synergy_id !== "NONE";
+        const enc = s.active_encounter || {};
+        const choicesHtml = enc.resolved
+          ? `<div style="margin-top:4px;color:${enc.chosen_verdict === "FALSIFIED" ? "var(--rose)" : "var(--lime)"};"><strong>[${enc.chosen_verdict}]</strong> ${enc.chosen_explanation || ""}</div>`
+          : `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+              ${(enc.choices || []).map((ch) => `<button class="btn ${ch.action_class === "TEMPTING_SHORTCUT" ? "rose" : "cyan"} enc-choice-btn" data-cid="${ch.choice_id}" style="padding:3px 7px;font-size:9.5px;">${ch.label}</button>`).join("")}
+            </div>`;
+        seBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <strong style="color:${synActive ? "var(--lime)" : "var(--sky)"};">✨ Synergia: ${syn.name || "—"}</strong>
+            <span class="badge" style="font-size:9px;">${syn.epistemic_status || "NONE"}</span>
+          </div>
+          <div style="margin-top:4px;color:var(--gold);font-weight:700;">🎲 Výzva: ${enc.title || "—"}</div>
+          <div style="color:var(--muted);font-size:9.5px;">${enc.dilemma || ""}</div>
+          ${choicesHtml}
+        `;
+        seBox.querySelectorAll(".enc-choice-btn").forEach((b) => {
+          b.addEventListener("click", () => callApi("resolve_encounter", { choice_id: b.dataset.cid }));
+        });
       }
 
       // Right Tab 1: Epistemic receipt + CDT Conflict Duels

@@ -58,6 +58,11 @@ from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import
     list_forged_artifacts,
     synthesize_and_audit_artifact,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.purposeful_scenario_synthesizer import (
+    evaluate_artifact_synergy,
+    resolve_tactical_encounter_choice,
+    synthesize_tactical_encounter,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.render_pipeline_algorithms import (
     compute_hysteretic_lod_step,
     verify_render_pipeline_state,
@@ -939,6 +944,37 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                     "artifacts": list_forged_artifacts(),
                 }
             )
+            return
+
+        if route == "/api/showcase/scenario_synthesizer":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            area_id = str(body.get("area_id", qs.get("area", ["REGION_TATRY_DUNAJ"])[0]))
+            uma = float(body.get("uma_utilization", qs.get("uma", ["0.30"])[0]))
+            tribe = str(body.get("tribe_id", qs.get("tribe", ["HORALI"])[0]))
+            art = body.get("artifact") if isinstance(body.get("artifact"), dict) else None
+            pid = art.get("purpose_id") if art else body.get("purpose_id")
+            if method == "POST" and ("choice_id" in body or body.get("action") == "resolve"):
+                res = resolve_tactical_encounter_choice(
+                    encounter_id=str(body.get("encounter_id", "")),
+                    choice_id=str(body.get("choice_id", "")),
+                    hero_hp=int(body.get("hero_hp", VITAL_MAX_HP)),
+                    uma_utilization=uma,
+                    brier_score=float(body.get("brier_score", 0.24)),
+                    purpose_id=pid,
+                    area_id=area_id,
+                    tribe_affinity=tribe,
+                )
+                handler.send_json(res)
+                return
+            enc = synthesize_tactical_encounter(
+                area_id=area_id,
+                turn=int(body.get("turn", qs.get("turn", ["1"])[0])),
+                uma_utilization=uma,
+                purpose_id=pid,
+                tribe_affinity=tribe,
+                vital_hp=int(body.get("hero_hp", VITAL_MAX_HP)),
+            )
+            handler.send_json(enc)
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

@@ -1432,3 +1432,68 @@ def test_purposeful_artifact_forge_and_cross_game_artifacts(tmp_path):
         assert tok in v2_text
     bp_html = Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
     assert "artifacts-list" in bp_html and "equip_artifact" in bp_html
+
+
+def test_purposeful_scenario_synthesizer_and_synergies(tmp_path):
+    """Verify Purposeful Scenario & Synergy Synthesizer, encounter choices, and UI/router wiring."""
+    from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine import (
+        create_initial_game_state,
+        step_best_practices_game,
+    )
+    from projects.last_tribe_vulkan_hybrid_showcase.purposeful_scenario_synthesizer import (
+        evaluate_artifact_synergy,
+        resolve_tactical_encounter_choice,
+        synthesize_tactical_encounter,
+    )
+
+    # 1. Artifact x Planned Area synergy verification
+    syn = evaluate_artifact_synergy(
+        purpose_id="SURVIVAL_SHIELDING", area_id="REGION_TATRY_DUNAJ", tribe_affinity="BRALNI", uma_utilization=0.30
+    )
+    assert syn["synergy_id"] == "SYN_TATRY_NOETHER_BASTION"
+    assert syn["epistemic_status"] == "VERIFIED_SYNERGY"
+
+    # 2. Synthesize & independently resolve tactical encounter
+    enc_pkg = synthesize_tactical_encounter(area_id="REGION_TATRY_DUNAJ", turn=1, uma_utilization=0.28)
+    enc = enc_pkg["encounter"]
+    assert enc_pkg["status"] == "OK" and enc_pkg["vital_max_hp"] == 6
+    res_ok = resolve_tactical_encounter_choice(
+        encounter_id=enc["encounter_id"],
+        choice_id="QUARANTINE_AND_CDT",
+        hero_hp=6,
+        uma_utilization=0.28,
+        purpose_id="SURVIVAL_SHIELDING",
+        area_id="REGION_TATRY_DUNAJ",
+    )
+    assert res_ok["verdict"] == "VERIFIED_WITH_SCOPE" and res_ok["new_hero_hp"] <= 6
+    res_bad = resolve_tactical_encounter_choice(
+        encounter_id=enc["encounter_id"], choice_id="BLIND_ACCEPT_95", hero_hp=6, uma_utilization=0.28
+    )
+    assert res_bad["verdict"] == "FALSIFIED"
+
+    # 3. In-game encounter + synergy integration in Best-Practices Game
+    init = create_initial_game_state(runs_file=tmp_path / "runs.jsonl")
+    s = init["state"]
+    assert s["active_encounter"]["resolved"] is False
+    s_eq = step_best_practices_game(
+        s, action="equip_artifact", payload={"artifact_id": "ART_NOETHER_SHIELD_SIGIL"}
+    )["state"]
+    assert s_eq["active_synergy"]["synergy_id"] == "SYN_TATRY_NOETHER_BASTION"
+    s_res = step_best_practices_game(
+        s_eq, action="resolve_encounter", payload={"choice_id": "QUARANTINE_AND_CDT"}
+    )["state"]
+    assert s_res["active_encounter"]["resolved"] is True
+    assert s_res["best_practice_score"] > s_eq["best_practice_score"]
+
+    # 4. ContractViolation vetoes
+    with pytest.raises(ContractViolation):
+        resolve_tactical_encounter_choice(encounter_id=enc["encounter_id"], choice_id="QUARANTINE_AND_CDT", uma_utilization=0.80)
+    with pytest.raises(ContractViolation):
+        resolve_tactical_encounter_choice(encounter_id="UNKNOWN_ENC", choice_id="QUARANTINE_AND_CDT", uma_utilization=0.30)
+
+    # 5. Router + HTML integration tokens
+    router_text = Path("projects/last_tribe_vulkan_hybrid_showcase/hub_router.py").read_text(encoding="utf-8")
+    assert "/api/showcase/scenario_synthesizer" in router_text
+    assert "synergy-encounter-box" in Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    assert "btn-synth-encounter" in v2_text and "v2-encounter-box" in v2_text
