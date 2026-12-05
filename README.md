@@ -17,7 +17,16 @@
 ### 🌐 Multilingual Documentation Hub / Jazykové Mutácie
 [ **🇬🇧 English (Primary)** ](README.md) &nbsp;|&nbsp; [ **🇸🇰 Slovenčina** ](docs/i18n/sk/README.md) &nbsp;|&nbsp; [ **🇩🇪 Deutsch** ](docs/i18n/de/README.md) &nbsp;|&nbsp; [ **🇨🇿 Čeština** ](docs/i18n/cs/README.md)
 
+### 🏭 Industry & Engineering Perspective Navigation (Jump by Domain)
+[ **⚡ EnergyTech & Smart Grid** ](#industry-energy) &nbsp;|&nbsp;
+[ **🛡️ Defense & Hardware Security** ](#industry-security) &nbsp;|&nbsp;
+[ **🧠 AI / OpenVINO & Systems** ](#industry-ai) &nbsp;|&nbsp;
+[ **🎮 3D Efficiency Verification Harness** ](#industry-gaming) &nbsp;|&nbsp;
+[ **💼 Monetization & Enterprise Deployment** ](#industry-enterprise)
+
 ---
+
+> **Project Purpose Notice:** Any 3D game or RPG arena showcase in this repository (*Krystal Engine V2 / Tatry & Lost Heaven Hybrid*) exists **strictly as an interactive, real-time stress-test and verification harness for Krystal Stack's compute efficiency, Three-Space state isolation (`Render(S) != S`), and causal invariant safety (`VITAL_MAX_HP == 6`)** — never as an ungrounded standalone game distraction.
 
 </div>
 
@@ -29,7 +38,9 @@
 ## 🏆 External Validation & OpenVINO / Vulkan Reference Highlights
 
 * **Selected for XERJ Corpus Hub (Apache-2.0 Reference Implementation):**
-  Our OpenVINO tensor substrate with cryptographic SHA-256 weight fingerprinting and Win32 OS Memory Headroom Guard ([`krystal_kernel/slovak_llm_adapter.py`](krystal_kernel/slovak_llm_adapter.py)) was independently selected by **XERJ** as a worked reference architecture for coding agents.
+  Our OpenVINO tensor substrate with cryptographic SHA-256 weight fingerprinting and Win32 OS Memory Headroom Guard ([`krystal_kernel/slovak_llm_adapter.py`](krystal_kernel/slovak_llm_adapter.py), `836 LOC`) was documented as selected by **XERJ** (`Ivan Novikov` · `xerj.org`) as a worked reference architecture for coding agents.
+  - Deep Integration Spec: [`docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md`](docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md)
+  - 5-Minute Partner Quickstart & Adoption Guide: [`docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md`](docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md)
 * **Intel OpenVINO Innovator Validation & Positioning Dossier:**
   Full architectural breakdown of the Adaptive Execution Processor (AEP) closed-loop orchestration above OpenVINO Runtime: [`docs/openvino/OPENVINO_INNOVATOR_VALIDATION_POSITIONING.md`](docs/openvino/OPENVINO_INNOVATOR_VALIDATION_POSITIONING.md).
 * **Verified 20.35x Vulkan Compute UMA Speedup & Zero-Copy Telemetry:**
@@ -60,7 +71,51 @@
 
 ---
 
-## 🧭 Architecture Highlights by Domain (Role-Based Showcase)
+## ⚡ 5-Minute Core Tensor-Weight & Pipeline Quickstart (Apache-2.0)
+
+Want to evaluate just the **core OpenVINO tensor-weight & zero-copy dispatch pipeline** without grid simulations or showcases? This is the standalone substrate documented in [`docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md`](docs/architecture/XERJ_TENSOR_WEIGHTS_AND_PIPELINE_INTEGRATION.md):
+
+```mermaid
+flowchart LR
+    REQ["InferenceRequest\n(prompt, strategy, VITAL_MAX_HP=6)"] --> GUARD["License + OS RAM Guard\n(GlobalMemoryStatusEx / /proc/meminfo)"]
+    GUARD --> OV["OpenVINO opset13 Tensor Weights\n+ SHA-256 weight_fingerprint"]
+    OV --> DISP["CPU / GPU / GPU_PREFILL_CPU_DECODE\n(no_model_reload=True)"]
+    DISP --> TELEM["Phase Telemetry\nTTFT_us · TPOT_us · RSS_MB"]
+```
+
+```python
+from krystal_kernel.slovak_llm_adapter import SlovakLLMAdapter, ModelSpec, InferenceRequest
+from krystal_kernel.intel_vulkan_concurrent_process_sorter import (
+    ConcurrentIntelVulkanProcessSorter, HardwareProcessTask,
+)
+
+# 1. Deterministic OpenVINO / NumPy tensor weights + SHA-256 fingerprint + RAM headroom check
+adapter = SlovakLLMAdapter(ModelSpec(model_id="krystal/quickstart-2b", parameter_count_b=2.0, target_device="CPU"))
+fits, avail_mb, req_mb = adapter.check_memory_headroom()
+resp = adapter.execute_inference(InferenceRequest(prompt="Overenie pipeline", max_new_tokens=16, target_device="CPU"))
+print(resp.weight_fingerprint, resp.actual_device, resp.ttft_us, fits)
+
+# 2. Heterogeneous CPU / NPU / Vulkan lane sorting (UMA < 0.78)
+sorter = ConcurrentIntelVulkanProcessSorter()
+dispatch = sorter.sort_and_assign_lanes(
+    [
+        HardwareProcessTask("t1", "AST_CONTROL", 4096, 1200, "CPU_AVX512"),
+        HardwareProcessTask("t2", "INFERENCE_INT8", 32768, 3200, "NPU_OPENVINO"),
+        HardwareProcessTask("t3", "RENDER_PASS", 98304, 5200, "VULKAN_POWER_PROFILE"),
+    ],
+    uma_utilization=0.36, scanout_active=False, npu_available=True,
+)
+print(dispatch["sort_execution_us"], dispatch["schedule_receipt_digest"])
+```
+
+> **Clear Licensing Separation for External Adopters:** The core runtime (`krystal_kernel/` tensor pipeline, process sorter, neurosymbolic Query-1 engine, and tests) is **Apache-2.0** ([`LICENSE`](LICENSE)). Separate proprietary commercial add-ons remain explicitly scoped above. See [`docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md`](docs/architecture/PARTNER_QUICKSTART_AND_TENSOR_PIPELINE_GUIDE.md) for the full integration matrix.
+
+---
+
+<a id="industry-ai"></a>
+<a id="industry-security"></a>
+
+## 🧭 Architecture Highlights by Domain (Industry-Organized View)
 
 This repository is structured as a modular reference architecture. Engineering leaders and recruiters can directly evaluate the specific domain relevant to their organization:
 
@@ -85,6 +140,8 @@ Krystal Stack uses rigorous mathematical and physical invariants. Here is how co
   Validates complex thermal, electrical, and market interactions n-dimensionally in software before committing physical actuation, protecting expensive multi-kW hardware and electrical wiring.
 
 ---
+
+<a id="industry-energy"></a>
 
 ## 🔌 Hardware-in-the-Loop (HIL) Architecture & Electrical Blueprint
 
@@ -151,6 +208,91 @@ python demo_grid_aware_arbitrage.py
 
 ---
 
+<a id="industry-gaming"></a>
+
+## 🎮 Krystal Engine V2 — Live 3D Stress-Test Harness (*Efficiency Verification via Game Mechanics*)
+
+> **Why a 3D Game Arena?** Synthetic micro-benchmarks rarely expose real UMA memory pressure, cross-frame shader stalls, or state-corruption race conditions. **Krystal Engine V2 & the Multi-Mode Browser Showcase serve strictly as an engineering stress-test and visual proof harness** proving Krystal Stack's efficiency, causal authority (`VITAL_MAX_HP == 6`), and Three-Space isolation (`Render(S) != S`) under live interactive load on **`http://127.0.0.1:8080`**.
+
+```bash
+# 1. Run the MVP CI Invariant & Kernel Gate (37+ pytest checks, 23 audited modules, 0 bare asserts)
+python scripts/run_mvp_ci_gate.py
+
+# 2. Deploy & verify all Localhost Hub & Showcase components in one command
+powershell -ExecutionPolicy Bypass -File scripts/deploy_krystal_stack.ps1
+
+# 3. Open the Living Design System v2.0 Hub & Live 3D Stress-Test Harness
+#    -> http://127.0.0.1:8080/
+#    -> http://127.0.0.1:8080/api/showcase/krystal_engine_v2
+#    -> http://127.0.0.1:8080/api/showcase/lost_heaven_hybrid
+```
+
+### 📸 Verified Performance & Architecture Renders (Why Our Techniques Handle What Naive Engines Drop)
+
+| 1. Multi-Domain Hub Control Plane (`127.0.0.1:8080`) | 2. Instanced 3D Stress-Test & Duel Physics (`Krystal Engine v2`) |
+| :---: | :---: |
+| ![Krystal Hub Design Manual v2.0](docs/assets/renders/krystal_hub_design_manual_v2.png) | ![Krystal Engine v2 Witcher Battle](docs/assets/renders/krystal_engine_v2_witcher_battle.png) |
+| **Complexity Solved:** Consolidates 40+ AI, Vulkan & Simulation modules behind 6 clean dropdown menus + Obsidian Design Manual v2.0 with zero compositor clutter. | **Optimization Complexity:** Naive per-tile `.clone()` WebGL loops explode past **>600 draw calls** and drop frames; our `buildInstancedBatch` + `glbPromiseCache` holds **`132–155` draw calls at `50–58 FPS`** in Chromium under `UMA < 0.78`. |
+
+| 3. Live Cross-UI Telemetry & Anti-Drift Audit | 4. Multi-Projection State Separation (`Render_k(S) != S`) |
+| :---: | :---: |
+| ![Cross-UI Live Telemetry Tracker](docs/assets/renders/krystal_engine_v2_live_telemetry.png) | ![Lost Heaven Hybrid Studio](docs/assets/renders/lost_heaven_hybrid_studio.png) |
+| **Optimization Complexity:** Tracks live medallion scans, blade-oil prep, and dual-combatant lunges via `/api/showcase/telemetry_track` (`VITAL_MAX_HP == 6`, zero bare `assert`s). | **Optimization Complexity:** Same authoritative kernel state $S$ projects simultaneously across 3D Overworld, Separated Interior (`7` draw calls), Noir Convoy, and Headless State-B telemetry via `/api/showcase/mode_showcase`. |
+
+<a id="industry-enterprise"></a>
+
+### 🚀 Enterprise & Community Growth Funnel (`monetizacia/` Marketing Kit + Dual-License)
+Playable browser RPG stress-tests act as a zero-friction verification funnel — letting AI engineers, hardware architects, and game studios verify real latency & memory savings live before adopting commercial tiers ([`monetizacia/`](monetizacia/README.md) · [`MONETIZATION_PLAN.md`](MONETIZATION_PLAN.md)):
+
+| Tier / Channel | Verified Deliverable & Engineering Scope | Adoption & Revenue Role |
+| :--- | :--- | :--- |
+| **Open-Source Verification Core (`Apache-2.0`)** | Full `http://127.0.0.1:8080` Hub, `Krystal Engine v2` efficiency harness, `Lost Heaven Hybrid`, `Godot 4` & `Three.js` templates, MP4 & Social Kit ([`monetizacia/`](monetizacia/README.md)) | **Follower & Portfolio Proof:** Drive GitHub Stars, video walkthroughs, reproducible benchmarks & B2B buyer trust |
+| **Paid Kits & Locked Checkout Assets (`€19–€79`)** | Packaged commercial starter bundles (`12×12` matrix generator, GLSL + HUD skins, Blender 5.2 `bpy` scenes, AI Studio exact replication kit) sold behind checkout links before download | **Direct Digital Sales:** Solves self-hosted cloning leak by gating full assets & commercial license keys upfront |
+| **Hosted Stateful Multiplayer & API Tier** | Server-authoritative multiplayer cascade orchestration, persistent SHA-256 item/ledger storage, anti-tamper cache reload & payment-gated DLC entitlements | **Defensible SaaS Revenue:** Value lives on server APIs/matchmaking rather than freely downloadable static files |
+| **B2B Custom Simulation & Prototyping Sprints** | `Vulkan Power Profile`, `CrystalSec 3.0` (`$499 / node`), `KATG-006 CNC` (`$249 / machine`), OpenVINO latency tooling & bespoke Ubuntu 24.04 KVM/Wayland kiosk builds | **Immediate Cash Flow:** Paid engineering milestones & specialized B2B prototyping ([`MONETIZATION_PLAN.md`](MONETIZATION_PLAN.md)) |
+
+### Observed Showcase Benchmark & Architecture Highlights
+| Benchmark Metric / Subsystem | Verified Configuration & Observed Measurement | Primary Reference |
+| :--- | :--- | :--- |
+| **Unified UI & Telemetry Ring** | `12+` connected HTML interfaces (`index.html`, `krystal_engine_v2.html`, `lost_heaven_hybrid.html`, `ui-kit`, `lab`, etc.) feeding `/api/showcase/telemetry_track` + multi-mode `/api/showcase/mode_showcase` | [`krystal_telemetry_tracker.js`](krystal_web_hub/static/krystal_telemetry_tracker.js) |
+| **Live 3D Overworld & Witcher Battle** | `50–58 FPS` live Chromium run (`132–155` draw calls, `114,952–123,043` tris, `0` console/HTTP errors) with dual-combatant lunges, crescent slash ribbons, Medallion pulse & organized `.tools-dropdown` | [`krystal_engine_v2.html`](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html) |
+| **Procedural Geodetic & ML Sector Protocols** | Real-city GPS biomes (`bratislava_castle_danube`, `praha_old_town`, `tokyo_shibuya_scramble`), travel-scaled resource crafting, `GOLDEN_RATIO` aesthetics & `PATTERN_CANDIDATE` ML coordinate quarantine/bridge gates | [`procedural_sector_generator.py`](projects/last_tribe_vulkan_hybrid_showcase/procedural_sector_generator.py) |
+| **MVP CI Invariant Gate** | `36/36` pytest cases passing (`8.56s`), `vital_max_hp: 6`, `modules_checked: 23`, `total_bare_asserts: 0`, `installer_verified: true` | [`scripts/run_mvp_ci_gate.py`](scripts/run_mvp_ci_gate.py) |
+
+### 🆚 What Krystal Stack & Engine V2 Handle Better Than Naive / Stock Baselines
+Documented strictly from measured local benchmarks ([`STOCK_VS_KRYSTAL_PLATFORM_BENCHMARK_COMPARISON.md`](docs/architecture/STOCK_VS_KRYSTAL_PLATFORM_BENCHMARK_COMPARISON.md)) and live WebGL2 showcase profiling (non-benchmark architectural claims stay bounded to verified mechanisms):
+
+1. **Compute, IPC & Memory Path (`7 / 8` measured benchmarks won, `4.32x` geomean):**
+   - **OpenVINO Zero-Copy Handoff (`BM_01`):** `0.111 ms` vs `0.378 ms` Stock (**`3.41x` faster**).
+   - **IEEE-754 Subnormal Boundary Guard (`BM_02`):** `7.5 us` vs `127.3 us` Stock (**`16.97x` faster**, `+94.11%` decay resilience over `N = 16,384`).
+   - **Freivalds GEMM Verification (`BM_03`):** `153.7 us` vs `797.85 us` full recompute (**`5.19x` faster**).
+   - **IPC & Attestation (`BM_04`) / `4T` Sharded SPSC Logging (`BM_06`):** `10.99x` lower IPC latency (`4,450.98 ns/frame` vs `48,936.33 ns/frame`) and `4.32x` faster logging (`10.42 ms` vs `44.99 ms`).
+   - **Noisy Hypervisor Jitter Stabilization (`BM_08`):** `2.0` mode flips vs `16.0` on Stock (**`8.0x` higher stability**, `+87.5%`).
+   - *Verified Negative Counter-Example (`BM_07`):* Stock wins (`0.38x` Krystal ratio, `51.25 us` vs `134.55 us`) on local unvalidated envelope/string parsing when excluding remote LLM wait time.
+2. **Vulkan Compute & Host MMIO Hot-Path:**
+   - **`20.35x` Iris Xe Vulkan GPU Speedup** (`2.31 ms` vs `46.99 ms` CPU baseline) saving `497.66 MB/s` UMA memory bandwidth, plus **`245.97x` lower-overhead `BAR0` MMIO reads** (`133.01 ns` vs `32,715.62 ns`).
+3. **Engine V2 WebGL2 Spatial & Render Isolation (`1280x800` Chromium vs Naive Cloned Scene):**
+   - **Instanced Batching (`buildInstancedBatch`) + `glbPromiseCache`:** Renders `427` hexes, Castles, Mountains, Forests, Chests, Windmills & 6 animated rigs in **`125` draw calls** (`31–34 FPS`), avoiding naive per-tile `.clone()` draw-call explosions (`>600` estimated draw calls).
+   - **Strict Interior Scene Separation (`interiorScene`):** Cuts indoor building rendering to **`7` draw calls** (`46 FPS` pre-NPC revision) with dedicated cutaway lighting & zero overworld tree/mountain bleed, while locking `body.mode-interior` UI actions separately from Overworld controls.
+   - **Deterministic State Guard (`VITAL_MAX_HP == 6`, `0` bare asserts):** Invalid actions/clicks across locked sectors or cross-mode boundaries produce zero unintended state mutation (`ΔS = 0`).
+
+### 🧩 New Verified Engine, AI Planner & Virtualization OS Specifications (Standard Baseline Comparison)
+All components below are implemented, AST-checked (`0` bare `assert` statements), and verified across **`29/29` targeted pytest cases in `9.80s`** (plus local host measurements alongside `available_ov_devices: ['CPU', 'GPU']`):
+
+| Subsystem & Module | Verified Technical Capability | Measured / Target Krystal Spec | Standard Baseline Comparison |
+| :--- | :--- | :--- | :--- |
+| **ML Decision Tensor & Synergy Director**<br>[`ml_decision_tensor_director.py`](projects/last_tribe_vulkan_hybrid_showcase/ml_decision_tensor_director.py) | Allowlisted numeric heuristics (`101..108`), cooperation-divergent map stitching, passive synergy/fun advisor, sacred biome totems & 9-round sieges, 14-day schedule (12 unique daily steps + 2-day harvest), guarded crop fields & troop corridor prediction | **`128.95 ms`** model fit · Quadratic Tensor val MSE **`0.000407`** (`0.000551` linear) · 22D All-Aspect val MSE **`0.000187`** · **`32.5 MB`** INT8 preset arena (`80 B` quantized tensor weights) | Stock unguarded procedural tables lack statistical train/val error bounds, allow invalid contradictory rules, and load uncompressed FP32 weights + monolithic render passes |
+| **4-Branch Parallel Composer & World Forge**<br>[`event_action_composer.py`](projects/last_tribe_vulkan_hybrid_showcase/event_action_composer.py)<br>[`procedural_world_content_generator.py`](projects/last_tribe_vulkan_hybrid_showcase/procedural_world_content_generator.py)<br>[`combinatorial_matrix_content_forge.py`](projects/last_tribe_vulkan_hybrid_showcase/combinatorial_matrix_content_forge.py) | Validates atomic actions (`PEACEFUL_FIRST`), executes 4 heterogeneous compute branches concurrently (`ThreadPoolExecutor(4)`), builds pre-model scaffolds finished via interaction, and synthesizes orthogonal content across immutable superglobals + coordinate quadrants | **`58.29 ms`** full 4-branch concurrent tick · **`5.51 ms`** to generate **`1,200`** unique purposeful templates · **`4`**-layer `TensorMatrix` paired synthesis | Conventional single-threaded game ticks serialize AI/economy/audit steps sequentially and duplicate raw JSON content strings without invariant gating |
+| **Card-Only Combat, Algebraic Selectors & Action Planner**<br>[`card_action_planner.py`](projects/last_tribe_vulkan_hybrid_showcase/card_action_planner.py)<br>[`krystal_engine_v2.html`](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html) | Enforces `Mouse = Hero Move/Mark Only` vs `Cards = Attack Execution Only`, **8** tactical cards with unique contact animations, auto-nearest-target acquisition, 4×4 algebraic element selectors (`CRYO / PHASE_LIGHTNING / MORTAR_FIRE / KRYSTAL_RUNE`), Mortar/AoE planning (`1–8` rounds), AI card awareness & mid-game introspection (`🔍`) | **`8`** distinct cards & unique animations validated in unit suite & live headless Chromium (`HTTP 200`, zero console errors pre-rename; **`3/3` pytest** passing post-rename) | Standard click-to-attack prototypes allow raw pointer exploits, lack multi-round queued projection playback, and omit algebraic elemental matrices |
+| **Verified Item Cache & Recipe Book Trading**<br>[`item_cache_and_recipe_trade.py`](projects/last_tribe_vulkan_hybrid_showcase/item_cache_and_recipe_trade.py)<br>[`synthetic_lm_variant_architect.py`](projects/last_tribe_vulkan_hybrid_showcase/synthetic_lm_variant_architect.py) | Cryptographic SHA-256 item UID cache reload (tampered checksum $\implies$ `ContractViolation`), personalized diagrammatic Mermaid recipe books with atomic trading, simulation-extracted LM variant proposals + JSON exports (`WebGL2`, `Godot 4`, `BabylonJS`) | Tamper detection rejects mutated cache at reload (`ΔS = 0`) · Exports structured JSON suites in [`configs/`](projects/last_tribe_vulkan_hybrid_showcase/configs/) + [AI Studio Prompts](docs/architecture/AI_STUDIO_EXACT_VISUAL_PROMPTS.md) | Naive local save caches accept arbitrary JSON edits without integrity digests and ship duplicate static recipes per player |
+| **Krystal-Ubuntu 24.04 VirtOS (Future of Virtualization)**<br>[`ubuntu_virtos_builder.py`](projects/last_tribe_vulkan_hybrid_showcase/ubuntu_virtos_builder.py)<br>[`krystal_virtos_shell.html`](projects/last_tribe_vulkan_hybrid_showcase/web/krystal_virtos_shell.html) | Minimal `FROM ubuntu:24.04` rootfs recipe (`qemu-system-x86`, `virtiofsd`, Wayland `cage`), native hardware snapshot bridge (`LinuxHwMonitorUtility`), `AF_VSOCK :19283` IPC & Zero-WebGL game-styled goal UI shell | **`192 MB`** target lightweight OS shell memory budget (architecture target) · **`0.38 ms`** loopback latency metadata via [`wsl_hypervisor_gnome_port.py`](krystal_kernel/wsl_hypervisor_gnome_port.py) | Traditional full-desktop Ubuntu VMs idle at **`2–4+ GB`** RAM running GNOME/X11 compositors irrelevant to headless virtualization goals |
+
+#### Native Blender 5.2.0 LTS 3D Renders of New Subsystems
+- **6 Sacred Biome Totems & 8 `Lumen-8` Cycle Beacons:** [`krystal_sacred_lumen8_biomes_blender.png`](docs/assets/renders/krystal_sacred_lumen8_biomes_blender.png) (`1280×720` EEVEE via MCP `krystal-antigravity-hybrid` + Blender 5.2 CLI)
+- **4-Layer Paired Synthesis Matrices, Crop Quadrants & Troop Corridor Relays:** [`krystal_matrix_fields_troop_relay_blender.png`](docs/assets/renders/krystal_matrix_fields_troop_relay_blender.png)
+
+---
+
 ## 💼 Ready-to-Use CV & Portfolio Highlights (Copy-Paste Snippets)
 
 When highlighting Krystal Stack in your CV, portfolio, or technical interview discussions, use these tailored bullet points:
@@ -168,7 +310,7 @@ When highlighting Krystal Stack in your CV, portfolio, or technical interview di
 The test suite runs with zero external network or database dependencies:
 
 ```bash
-# Run the complete energy, grid, and infrastructure test suite:
+# Run the verified energy/grid unit suites (58/58 passing in 0.026s):
 python -m unittest tests/test_tri_phase_dosing_controller.py \
                    tests/test_vpp_grid_broker_fleet.py \
                    tests/test_household_edge_energy_node.py \
@@ -177,6 +319,14 @@ python -m unittest tests/test_tri_phase_dosing_controller.py \
                    tests/test_silicon_pipeline_orchestrator.py \
                    tests/test_silicon_telemetry_lexicon.py \
                    tests/test_investor_suite_integration.py
+
+# Run the modular showcase, ML tensor, card planner, recipe cache & Ubuntu VirtOS suites (29/29 passing in 9.80s):
+.venv/Scripts/python.exe -m pytest tests/test_ubuntu_virtos_builder.py \
+                                   tests/test_card_action_planner.py \
+                                   tests/test_item_cache_and_recipe_trade.py \
+                                   tests/test_synthetic_lm_and_json_protocols.py \
+                                   tests/test_modular_event_world_synthesis.py \
+                                   tests/test_ml_decision_tensor_director.py -v
 ```
 **Result:** 58/58 tests passing in **0.026s** with zero regressions.
 

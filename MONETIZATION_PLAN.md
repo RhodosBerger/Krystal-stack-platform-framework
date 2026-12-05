@@ -201,15 +201,21 @@ To facilitate rapid enterprise adoption without introducing operational risk int
 - **Commercial Conversion**: Achievement of agreed KPI targets ($> 25\%$ density improvement, zero P99 SLA breaches) triggers conversion to an annual **PROT Enterprise Cluster License**.
 
 ### Stream 7: `Krystal-UMA-CUDA` (`ku*`), XERJ Sovereign Appliance, OpenVINO Add-On & Declarative Corporate Rules
-- **Core Monetization Capabilities (`MON_CAP_01..05`)**:
+- **Core Monetization Capabilities (`MON_CAP_01..05`):**
   1. `MON_CAP_01` (`PRODUCTION_AVAILABLE`): Per-Frame `192 B` (`64 B WNTC` + `128 B KPKT`) Cryptographic Compute Metering & Billing Ledger.
   2. `MON_CAP_02` (`PRODUCTION_AVAILABLE`): `Krystal-UMA-CUDA` (`ku*`) Commercial SDK, Lightweight Rust+Vulkan Driver Layer (`VK_LAYER_KRYSTAL_RUST_LIGHTWEIGHT`), & Symmetric oneAPI/Conda LLM Presets.
   3. `MON_CAP_03` (`PILOT_AVAILABLE`): Air-Gapped XERJ + HENC Neurosymbolic Sovereign Agent Appliance (`0` OpenAI dependencies).
   4. `MON_CAP_04` (`PRODUCTION_AVAILABLE`): Godot 4 / Blender / V-Ray Deterministic Procedural Twin & VR Studio Suite.
   5. `MON_CAP_05` (`EXPERIMENTALLY_VALIDATED`): Multi-Tenant Hypervisor `StepExecutionGateProxy` & Corporate Governance Engine.
-- **Declarative Corporate Onboarding Options (`OPT_A..OPT_D` across `INC_L0..INC_L3`)**:
+- **Declarative Corporate Onboarding Options (`OPT_A..OPT_D` across `INC_L0..INC_L3`):**
   - `OPT_A_STRICT_RING_AND_BUDGET_GATE` (Safety-critical / Industrial) · `OPT_B_HYBRID_SHADOW_TO_CANARY` (Enterprise default) · `OPT_C_RAPID_GAME_AND_DCC_STUDIO` (Studios) · `OPT_D_SOVEREIGN_AIRGAPPED_FEDERATION` (Defense / FinTech).
   - Full technical & commercial report: [`reports/README_ALL_INVENTIONS_AND_MONETIZATION_REPORT.md`](reports/README_ALL_INVENTIONS_AND_MONETIZATION_REPORT.md).
+
+### Stream 8: Game-Led Community Growth & Indie Pro Showcase Funnel (`PRODUCTION_AVAILABLE`)
+- **Open-Source Browser Entry Hook (`127.0.0.1:8080`):** Live 3D Three.js Witcher-style contracts, dual-combatant symplectic battle lunges (`Krystal Engine v2`), geodetic city biomes (`CANONICAL_REAL_CITIES`), and cross-UI telemetry tracking (`krystal_telemetry_tracker.js`) operate as zero-friction viral proof for players, indie developers, and technical followers (`Apache-2.0` showcase).
+- **Paid Commercial Conversion Tiers:**
+  - **Indie Pro Biome & Choreography SDK:** `€19 / month` (procedural geodetic biome generation, golden-ratio aesthetic synthesis, custom Witcher contract schemas, Blender GLB asset pipeline).
+  - **Studio Acceleration & Server Node:** `€199 – $499 / month` (Vulkan/OpenVINO multi-tenant acceleration, `OPT_C_RAPID_GAME_AND_DCC_STUDIO` onboarding, container deployment stack).
 
 ---
 

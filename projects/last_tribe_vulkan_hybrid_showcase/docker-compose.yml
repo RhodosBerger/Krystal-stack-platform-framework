@@ -1,0 +1,13 @@
+services:
+  krystal-aaa-arena:
+    build:
+      context: ../..
+      dockerfile: projects/last_tribe_vulkan_hybrid_showcase/Dockerfile
+    container_name: krystal-stack-aaa-arena
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - KRYSTAL_VITAL_MAX_HP=6
+      - KRYSTAL_UMA_LIMIT=0.78
+    restart: unless-stopped

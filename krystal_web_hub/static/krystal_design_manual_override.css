@@ -1,0 +1,38 @@
+/* ============================================================================
+ * KRYSTAL DESIGN MANUAL v2.0 // UNIFIED ADRENALIN OBSIDIAN OVERRIDE
+ * Brings legacy studio/portal views into parity with Living Design System v2.0:
+ * Obsidian Void (#030712), Crimson Header Accent (#ed1c24), Cyan Telemetry (#38bdf8),
+ * Sovereign Gold (#fbbf24), Cinzel + Outfit + Fira Code, VITAL_MAX_HP == 6.
+ * ============================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --kr-dm-void: #030712;
+  --kr-dm-surface: rgba(15, 23, 42, 0.88);
+  --kr-dm-border: rgba(255, 255, 255, 0.09);
+  --kr-dm-crimson: #ed1c24;
+  --kr-dm-cyan: #38bdf8;
+  --kr-dm-gold: #fbbf24;
+}
+
+body {
+  background-color: var(--kr-dm-void) !important;
+  font-family: 'Outfit', system-ui, sans-serif !important;
+  border-top: 2px solid var(--kr-dm-crimson);
+}
+
+h1, h2, .brand-title, .logo-title {
+  font-family: 'Cinzel', serif !important;
+  letter-spacing: 0.04em;
+}
+
+code, pre, .mono, .telemetry, .metric-val {
+  font-family: 'Fira Code', ui-monospace, monospace !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.card, .panel, .glass-panel, .kpi-card {
+  background: var(--kr-dm-surface) !important;
+  border: 1px solid var(--kr-dm-border) !important;
+  border-radius: 12px !important;
+}

@@ -1,0 +1,280 @@
+{
+  "suite": "SOVEREIGN_FABRIC_EFFICIENCY_BENCHMARK",
+  "git_commit": "189baaf0",
+  "hostname": "machine",
+  "timestamp_iso": "2026-12-05T11:06:07Z",
+  "timestamp_ns": 1796468767361280500,
+  "platform": "win32",
+  "python_version": "3.14.7",
+  "vital_max_hp": 6,
+  "evidence_stratification": {
+    "[PHYSICAL-LOCAL-TIMING]": [
+      "plea_filtering.valid_transition_us",
+      "economy_throughput.transfer_latency_us",
+      "merkle_cardinality_scaling (O(N log N) empirical curve)",
+      "research_closed_loop.control_plane_commit_latency_us",
+      "openvino_physical_routing (Iris Xe GPU and Willow Cove CPU execution)"
+    ],
+    "[PROXY-MEASURED]": [
+      "usm_descriptor_proxy_speedup_factor (bytearray memcpy vs USM descriptor reconstruction path)"
+    ],
+    "[MODEL-ESTIMATED]": [
+      "theoretical_avoided_copy_mib_s (474.61 MiB/s / 497.66 MB/s at 60 FPS)",
+      "estimated_avoided_energy_model_joules (0.005 J per rejected parasite)"
+    ],
+    "[POLICY-VERIFIED]": [
+      "HardwareCrossoverPolicy payload crossover threshold (16 KiB)",
+      "Anti-self-certification contract: requested_device vs actual_device vs fallback_reason"
+    ],
+    "[NOT-YET-PHYSICAL]": [
+      "Vulkan <-> OpenVINO true zero-copy unified external-memory GPU buffer dispatch",
+      "Physical VBlank display-scanout frame-lock synchronization",
+      "Hardware RAPL Joules counter readings",
+      "15-minute heterogeneous soak stability"
+    ]
+  },
+  "results": {
+    "plea_filtering": {
+      "benchmark": "PLEA_EPISTEMIC_FILTERING",
+      "iterations": 100,
+      "valid_transition_us": {
+        "mean": 37.629,
+        "median": 35.3,
+        "p95": 41.6,
+        "p99": 80.7,
+        "stdev": 12.724,
+        "cv": 0.3381
+      },
+      "parasitic_rejection_us": {
+        "mean": 21.36,
+        "median": 20.8,
+        "p95": 25.1,
+        "p99": 28.3,
+        "stdev": 2.271,
+        "cv": 0.1063
+      },
+      "estimated_avoided_energy_model_joules": 0.5,
+      "timing_evidence_class": "[LOCAL-MEASURED]",
+      "energy_evidence_class": "[MODEL-ESTIMATED]",
+      "parasite_rejection_rate_pct": 100.0,
+      "vital_max_hp": 6
+    },
+    "vulkan_usm_zero_copy": {
+      "benchmark": "VULKAN_OPENVINO_USM_ZERO_COPY",
+      "iterations": 100,
+      "frame_size_bytes": 8294400,
+      "legacy_memcpy_us": {
+        "mean": 2692.188,
+        "median": 2292.8,
+        "p95": 3859.6,
+        "p99": 8841.9,
+        "stdev": 1247.724,
+        "cv": 0.4635
+      },
+      "usm_descriptor_path_us": {
+        "mean": 326.232,
+        "median": 267.55,
+        "p95": 517.5,
+        "p99": 1710.7,
+        "stdev": 266.996,
+        "cv": 0.8184
+      },
+      "usm_descriptor_proxy_speedup_factor": 8.57,
+      "theoretical_avoided_copy_mib_s": 474.61,
+      "theoretical_avoided_copy_mb_s": 497.66,
+      "speedup_evidence_class": "[PROXY-MEASURED_DESCRIPTOR_PATH_VS_MEMCPY]",
+      "bandwidth_evidence_class": "[MODEL-ESTIMATED_THEORETICAL_AVOIDED_COPY]",
+      "vital_max_hp": 6
+    },
+    "economy_throughput": {
+      "benchmark": "AEP_ECONOMY_DOUBLE_ENTRY",
+      "iterations": 200,
+      "sustained_tps": 4542.95,
+      "transfer_latency_us": {
+        "mean": 212.994,
+        "median": 206.0,
+        "p95": 245.1,
+        "p99": 305.3,
+        "stdev": 20.122,
+        "cv": 0.0945
+      },
+      "merkle_root_latency_us": {
+        "mean": 63.645,
+        "median": 60.85,
+        "p95": 66.7,
+        "p99": 109.9,
+        "stdev": 11.083,
+        "cv": 0.1741
+      },
+      "final_merkle_root": "dd521eb512a564600419f23a6b45fc6d4e779d5c7185698a1564fda21422c105",
+      "evidence_class": "[PHYSICAL-LOCAL-TIMING]",
+      "vital_max_hp": 6
+    },
+    "merkle_cardinality_scaling": {
+      "benchmark": "MERKLE_CARDINALITY_SCALING",
+      "cardinalities_tested": [
+        10,
+        100,
+        1000,
+        10000
+      ],
+      "results_by_cardinality": {
+        "N_10": {
+          "wallet_count": 10,
+          "full_root_build_us": {
+            "mean": 96.98,
+            "median": 97.4,
+            "p95": 103.9,
+            "p99": 103.9,
+            "stdev": 5.479,
+            "cv": 0.0565
+          },
+          "single_tx_and_root_recalc_us": {
+            "mean": 94.93,
+            "median": 93.6,
+            "p95": 99.6,
+            "p99": 126.7,
+            "stdev": 6.222,
+            "cv": 0.0655
+          },
+          "asymptotic_curve": "O(N log N) sort + O(N) leaves",
+          "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+        },
+        "N_100": {
+          "wallet_count": 100,
+          "full_root_build_us": {
+            "mean": 825.46,
+            "median": 817.6,
+            "p95": 867.2,
+            "p99": 867.2,
+            "stdev": 23.883,
+            "cv": 0.0289
+          },
+          "single_tx_and_root_recalc_us": {
+            "mean": 825.697,
+            "median": 803.8,
+            "p95": 1008.7,
+            "p99": 1010.0,
+            "stdev": 56.747,
+            "cv": 0.0687
+          },
+          "asymptotic_curve": "O(N log N) sort + O(N) leaves",
+          "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+        },
+        "N_1000": {
+          "wallet_count": 1000,
+          "full_root_build_us": {
+            "mean": 7915.42,
+            "median": 7995.8,
+            "p95": 8027.1,
+            "p99": 8027.1,
+            "stdev": 138.164,
+            "cv": 0.0175
+          },
+          "single_tx_and_root_recalc_us": {
+            "mean": 8595.14,
+            "median": 8179.9,
+            "p95": 9871.1,
+            "p99": 9871.1,
+            "stdev": 854.904,
+            "cv": 0.0995
+          },
+          "asymptotic_curve": "O(N log N) sort + O(N) leaves",
+          "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+        },
+        "N_10000": {
+          "wallet_count": 10000,
+          "full_root_build_us": {
+            "mean": 80830.94,
+            "median": 80517.1,
+            "p95": 82425.0,
+            "p99": 82425.0,
+            "stdev": 1468.59,
+            "cv": 0.0182
+          },
+          "single_tx_and_root_recalc_us": {
+            "mean": 79344.22,
+            "median": 78782.6,
+            "p95": 83065.0,
+            "p99": 83065.0,
+            "stdev": 2366.201,
+            "cv": 0.0298
+          },
+          "asymptotic_curve": "O(N log N) sort + O(N) leaves",
+          "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+        }
+      },
+      "vital_max_hp": 6
+    },
+    "research_closed_loop": {
+      "benchmark": "AEP_RESEARCH_ACTUATOR_CLOSED_LOOP",
+      "iterations": 60,
+      "control_plane_commit_latency_us": {
+        "mean": 73.463,
+        "median": 68.7,
+        "p95": 77.5,
+        "p99": 194.7,
+        "stdev": 23.021,
+        "cv": 0.3134
+      },
+      "control_plane_rollback_latency_us": {
+        "mean": 69.613,
+        "median": 68.45,
+        "p95": 73.0,
+        "p99": 89.6,
+        "stdev": 4.143,
+        "cv": 0.0595
+      },
+      "delta_s_zero_adherence_pct": 100.0,
+      "timing_scope": "transactional research-control-loop software overhead (simulated telemetry, require_vblank=False)",
+      "evidence_class": "[PHYSICAL-LOCAL-TIMING_SOFTWARE_CONTROL_PLANE]",
+      "vital_max_hp": 6
+    },
+    "openvino_physical_routing": {
+      "benchmark": "OPENVINO_PHYSICAL_ROUTING",
+      "milestone": "V-PHYSICAL-ROUTING-01",
+      "dense_payload": {
+        "payload_bytes": 65536,
+        "requested_device": "GPU",
+        "actual_device": "GPU",
+        "fallback_reason": null,
+        "receipt_device": "GPU",
+        "openvino_backend": "OPENVINO_COMPILED_GPU",
+        "latency_us": 1703.2,
+        "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+      },
+      "micro_payload": {
+        "payload_bytes": 128,
+        "requested_device": "CPU",
+        "actual_device": "CPU",
+        "fallback_reason": null,
+        "receipt_device": "CPU",
+        "openvino_backend": "OPENVINO_COMPILED_CPU",
+        "latency_us": 255.7,
+        "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
+      },
+      "vital_max_hp": 6
+    }
+  },
+  "summary": {
+    "total_benchmark_duration_s": 1.358,
+    "plea_valid_p50_us": 35.3,
+    "plea_valid_p99_us": 80.7,
+    "plea_parasite_rejection_p50_us": 20.8,
+    "estimated_avoided_energy_model_joules": 0.5,
+    "usm_descriptor_proxy_speedup_factor": 8.57,
+    "theoretical_avoided_copy_mib_s": 474.61,
+    "theoretical_avoided_copy_mb_s": 497.66,
+    "economy_sustained_tps": 4542.95,
+    "economy_tx_p50_us": 206.0,
+    "merkle_10k_recalc_p50_us": 78782.6,
+    "research_control_plane_p50_us": 68.7,
+    "openvino_dense_requested": "GPU",
+    "openvino_dense_actual": "GPU",
+    "openvino_dense_backend": "OPENVINO_COMPILED_GPU",
+    "openvino_dense_latency_us": 1703.2,
+    "delta_s_zero_verified": true,
+    "vital_max_hp": 6
+  },
+  "immutable_artifact_path": "artifacts/benchmarks/BENCH_189baaf0_machine_20261205_120606.json"
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Krystal-Stack Dual-Meaning Game Modes Schema v1.0",
+  "description": "Isomorphic dual-plane schema coupling Plane A (Player Game Modes & Demo Teasers) with Plane B (Three-Space Causal Execution, T5/T7/T12 Verification & Deferred Pricing Policy).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "constitutional_invariants",
+    "modes"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "constitutional_invariants": {
+      "type": "object",
+      "required": ["vital_max_hp", "uma_saturation_threshold", "render_ne_state", "proposer_ne_evaluator"],
+      "properties": {
+        "vital_max_hp": { "type": "integer", "const": 6 },
+        "uma_saturation_threshold": { "type": "number", "const": 0.78 },
+        "render_ne_state": { "type": "boolean", "const": true },
+        "proposer_ne_evaluator": { "type": "boolean", "const": true },
+        "pay_to_break_invariants_allowed": { "type": "boolean", "const": false }
+      }
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "mode_id",
+          "plane_a_gameplay",
+          "plane_b_system_kernel",
+          "entitlement_teaser"
+        ],
+        "properties": {
+          "mode_id": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
+          "plane_a_gameplay": {
+            "type": "object",
+            "required": ["title", "player_loop", "aggro_radius", "win_condition", "hud_badge"],
+            "properties": {
+              "title": { "type": "string" },
+              "player_loop": { "type": "string" },
+              "aggro_radius": { "type": "integer", "minimum": 1, "maximum": 12 },
+              "win_condition": { "type": "string" },
+              "hud_badge": { "type": "string" }
+            }
+          },
+          "plane_b_system_kernel": {
+            "type": "object",
+            "required": ["three_space_focus", "ksl_passes", "transitions", "verified_invariant", "telemetry_signal"],
+            "properties": {
+              "three_space_focus": {
+                "type": "string",
+                "enum": ["FEASIBILITY", "PREFERENCE", "AUTHORITY", "THREE_SPACE_FULL"]
+              },
+              "ksl_passes": {
+                "type": "array",
+                "items": { "type": "integer", "minimum": 1, "maximum": 6 },
+                "minItems": 1
+              },
+              "transitions": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1
+              },
+              "verified_invariant": { "type": "string" },
+              "telemetry_signal": { "type": "string" }
+            }
+          },
+          "entitlement_teaser": {
+            "type": "object",
+            "required": [
+              "demo_access",
+              "dlc_pack_ref",
+              "pricing_policy_ref",
+              "teaser_item_id",
+              "teaser_kind",
+              "teaser_title",
+              "shadow_preview_allowed",
+              "campaign_delta_s_on_preview"
+            ],
+            "properties": {
+              "demo_access": {
+                "type": "string",
+                "enum": ["DEMO_FREE", "DEMO_TEASER_PREVIEW", "FULL_VERSION_LOCKED"]
+              },
+              "dlc_pack_ref": {
+                "type": "string",
+                "enum": [
+                  "DLC_00_BASE_CANONICAL_WAVE",
+                  "DLC_01_HORIZON_CROSSING_PACK",
+                  "DLC_02_SCHISM_ARCHIPELAGO_PACK",
+                  "DLC_03_SOVEREIGN_OMNI_HORIZON"
+                ]
+              },
+              "pricing_policy_ref": { "type": "string" },
+              "teaser_item_id": { "type": "string" },
+              "teaser_kind": { "type": "string", "enum": ["SET", "SKILL", "GAUNTLET"] },
+              "teaser_title": { "type": "string" },
+              "shadow_preview_allowed": { "type": "boolean" },
+              "campaign_delta_s_on_preview": { "type": "integer", "const": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

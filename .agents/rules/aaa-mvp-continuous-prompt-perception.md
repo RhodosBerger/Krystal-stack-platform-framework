@@ -1,0 +1,7 @@
+# Autonomous Prompt-Perception & Focused 10-Day Monetizable MVP Rule
+
+1. **Single Monetizable Product Focus:** Every new subsystem, preset, or refactor must feed directly into the ONE unified commercial deliverable: **Krystal Stack Sovereign 3D Arena** (playable WebGL2 Dota/Sims/RPG arena + Docker/Linux Engine SDK + Verified CC0/Procedural 3D Asset & Preset Packs), never standalone dead code.
+2. **Pre-Visual Approval Gate (NanoBanana + SVG First):** Before building or shifting to any new visual preset variation, generate its NanoBanana pre-visualization + SVG technical schematic, verify CI tests, and wait for explicit user approval (`"schválené"`) before moving to the next variation.
+3. **Automated Prompt-Perception Loop:** Read live code/telemetry via `AAAKnowledgePipeline.evaluate_cycle()`, inspect `.md` baselines, resolve ambiguities via audio/facts, emit prioritized P0/P1 prompt queues, and keep `VITAL_MAX_HP == 6`, `UMA < 0.78`, `ΔS = 0` on invalid input, and `0` bare `assert`s.
+4. **Open-Source Leverage (Zero-Touch Principle P1):** Wrap proven MIT/Apache/CC0 open-source tools (`trimesh`, `numpy`, `pytest`, `KayKit CC0 1.0`, `Docker`) at clean boundaries instead of reinventing low-level parsers or asset pipelines.
+5. **Dual-Scene Semaphore & Independent UMA Scaler:** Keep `HardwareSemaphoreScenePipeline` + `UMABandwidthAdaptiveScaler` gating speculative Scene #2 pre-computation so Scene #1 rendering stays lock-free and flicker-free.
