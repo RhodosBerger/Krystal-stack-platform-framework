@@ -124,7 +124,7 @@
     "idle_cpu_spin_percent": 0.0,
     "rust_heap_allocations_bytes": 0,
     "dll_load_rss_delta_kb": 0.0,
-    "measured_rust_plus_coworker_rss_delta_kb": 52.0
+    "measured_rust_plus_coworker_rss_delta_kb": 56.0
   },
   "direct_native_rust_benchmarks": {},
   "concurrent_coexecution_metrics": {
@@ -136,8 +136,8 @@
     "rejected_invalid_hp_frames_delta_s_zero": 4,
     "bar0_live_completed_head": 480,
     "bar0_live_rejected_noop_count": 4,
-    "coworker_active_compute_us": 13532.2,
-    "combined_openvino_plus_coworker_wall_ms": 15.671,
-    "last_fnv1a_digest_hex": "0x4ea05dba73000879"
+    "coworker_active_compute_us": 6009.8,
+    "combined_openvino_plus_coworker_wall_ms": 6.798,
+    "last_fnv1a_digest_hex": "0x594ac7ad6e9effd5"
   }
 }

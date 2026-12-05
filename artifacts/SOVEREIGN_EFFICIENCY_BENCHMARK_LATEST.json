@@ -1,9 +1,9 @@
 {
   "suite": "SOVEREIGN_FABRIC_EFFICIENCY_BENCHMARK",
-  "git_commit": "087a7410",
+  "git_commit": "189baaf0",
   "hostname": "machine",
-  "timestamp_iso": "2026-10-18T13:51:46Z",
-  "timestamp_ns": 1792331506032103700,
+  "timestamp_iso": "2026-12-05T11:06:07Z",
+  "timestamp_ns": 1796468767361280500,
   "platform": "win32",
   "python_version": "3.14.7",
   "vital_max_hp": 6,
@@ -38,20 +38,20 @@
       "benchmark": "PLEA_EPISTEMIC_FILTERING",
       "iterations": 100,
       "valid_transition_us": {
-        "mean": 55.502,
-        "median": 45.7,
-        "p95": 82.3,
-        "p99": 196.8,
-        "stdev": 26.5,
-        "cv": 0.4775
+        "mean": 37.629,
+        "median": 35.3,
+        "p95": 41.6,
+        "p99": 80.7,
+        "stdev": 12.724,
+        "cv": 0.3381
       },
       "parasitic_rejection_us": {
-        "mean": 32.523,
-        "median": 26.75,
-        "p95": 48.5,
-        "p99": 61.6,
-        "stdev": 18.144,
-        "cv": 0.5579
+        "mean": 21.36,
+        "median": 20.8,
+        "p95": 25.1,
+        "p99": 28.3,
+        "stdev": 2.271,
+        "cv": 0.1063
       },
       "estimated_avoided_energy_model_joules": 0.5,
       "timing_evidence_class": "[LOCAL-MEASURED]",
@@ -64,22 +64,22 @@
       "iterations": 100,
       "frame_size_bytes": 8294400,
       "legacy_memcpy_us": {
-        "mean": 2866.96,
-        "median": 2566.35,
-        "p95": 3765.2,
-        "p99": 6943.5,
-        "stdev": 762.644,
-        "cv": 0.266
+        "mean": 2692.188,
+        "median": 2292.8,
+        "p95": 3859.6,
+        "p99": 8841.9,
+        "stdev": 1247.724,
+        "cv": 0.4635
       },
       "usm_descriptor_path_us": {
-        "mean": 301.036,
-        "median": 265.35,
-        "p95": 426.3,
-        "p99": 648.6,
-        "stdev": 226.577,
-        "cv": 0.7527
+        "mean": 326.232,
+        "median": 267.55,
+        "p95": 517.5,
+        "p99": 1710.7,
+        "stdev": 266.996,
+        "cv": 0.8184
       },
-      "usm_descriptor_proxy_speedup_factor": 9.67,
+      "usm_descriptor_proxy_speedup_factor": 8.57,
       "theoretical_avoided_copy_mib_s": 474.61,
       "theoretical_avoided_copy_mb_s": 497.66,
       "speedup_evidence_class": "[PROXY-MEASURED_DESCRIPTOR_PATH_VS_MEMCPY]",
@@ -89,24 +89,24 @@
     "economy_throughput": {
       "benchmark": "AEP_ECONOMY_DOUBLE_ENTRY",
       "iterations": 200,
-      "sustained_tps": 3431.83,
+      "sustained_tps": 4542.95,
       "transfer_latency_us": {
-        "mean": 283.473,
-        "median": 233.0,
-        "p95": 400.3,
-        "p99": 933.2,
-        "stdev": 286.903,
-        "cv": 1.0121
+        "mean": 212.994,
+        "median": 206.0,
+        "p95": 245.1,
+        "p99": 305.3,
+        "stdev": 20.122,
+        "cv": 0.0945
       },
       "merkle_root_latency_us": {
-        "mean": 70.27,
-        "median": 69.0,
-        "p95": 76.3,
-        "p99": 81.1,
-        "stdev": 3.503,
-        "cv": 0.0498
+        "mean": 63.645,
+        "median": 60.85,
+        "p95": 66.7,
+        "p99": 109.9,
+        "stdev": 11.083,
+        "cv": 0.1741
       },
-      "final_merkle_root": "c59ff67c73367c24eb96f710f43a90d8e1a4c734d106e41a4bef6fb5bae7e436",
+      "final_merkle_root": "dd521eb512a564600419f23a6b45fc6d4e779d5c7185698a1564fda21422c105",
       "evidence_class": "[PHYSICAL-LOCAL-TIMING]",
       "vital_max_hp": 6
     },
@@ -122,20 +122,20 @@
         "N_10": {
           "wallet_count": 10,
           "full_root_build_us": {
-            "mean": 110.1,
-            "median": 106.0,
-            "p95": 123.8,
-            "p99": 123.8,
-            "stdev": 9.47,
-            "cv": 0.086
+            "mean": 96.98,
+            "median": 97.4,
+            "p95": 103.9,
+            "p99": 103.9,
+            "stdev": 5.479,
+            "cv": 0.0565
           },
           "single_tx_and_root_recalc_us": {
-            "mean": 103.817,
-            "median": 102.9,
-            "p95": 109.9,
-            "p99": 112.0,
-            "stdev": 2.469,
-            "cv": 0.0238
+            "mean": 94.93,
+            "median": 93.6,
+            "p95": 99.6,
+            "p99": 126.7,
+            "stdev": 6.222,
+            "cv": 0.0655
           },
           "asymptotic_curve": "O(N log N) sort + O(N) leaves",
           "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
@@ -143,20 +143,20 @@
         "N_100": {
           "wallet_count": 100,
           "full_root_build_us": {
-            "mean": 906.78,
-            "median": 896.3,
-            "p95": 949.9,
-            "p99": 949.9,
-            "stdev": 24.192,
-            "cv": 0.0267
+            "mean": 825.46,
+            "median": 817.6,
+            "p95": 867.2,
+            "p99": 867.2,
+            "stdev": 23.883,
+            "cv": 0.0289
           },
           "single_tx_and_root_recalc_us": {
-            "mean": 1161.603,
-            "median": 919.85,
-            "p95": 2606.6,
-            "p99": 4314.2,
-            "stdev": 713.676,
-            "cv": 0.6144
+            "mean": 825.697,
+            "median": 803.8,
+            "p95": 1008.7,
+            "p99": 1010.0,
+            "stdev": 56.747,
+            "cv": 0.0687
           },
           "asymptotic_curve": "O(N log N) sort + O(N) leaves",
           "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
@@ -164,20 +164,20 @@
         "N_1000": {
           "wallet_count": 1000,
           "full_root_build_us": {
-            "mean": 10216.56,
-            "median": 10582.6,
-            "p95": 11436.1,
-            "p99": 11436.1,
-            "stdev": 1022.698,
-            "cv": 0.1001
+            "mean": 7915.42,
+            "median": 7995.8,
+            "p95": 8027.1,
+            "p99": 8027.1,
+            "stdev": 138.164,
+            "cv": 0.0175
           },
           "single_tx_and_root_recalc_us": {
-            "mean": 11462.86,
-            "median": 10994.8,
-            "p95": 13582.2,
-            "p99": 13582.2,
-            "stdev": 1848.944,
-            "cv": 0.1613
+            "mean": 8595.14,
+            "median": 8179.9,
+            "p95": 9871.1,
+            "p99": 9871.1,
+            "stdev": 854.904,
+            "cv": 0.0995
           },
           "asymptotic_curve": "O(N log N) sort + O(N) leaves",
           "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
@@ -185,20 +185,20 @@
         "N_10000": {
           "wallet_count": 10000,
           "full_root_build_us": {
-            "mean": 98257.5,
-            "median": 98372.2,
-            "p95": 105017.2,
-            "p99": 105017.2,
-            "stdev": 4286.542,
-            "cv": 0.0436
+            "mean": 80830.94,
+            "median": 80517.1,
+            "p95": 82425.0,
+            "p99": 82425.0,
+            "stdev": 1468.59,
+            "cv": 0.0182
           },
           "single_tx_and_root_recalc_us": {
-            "mean": 98373.1,
-            "median": 97729.9,
-            "p95": 104769.7,
-            "p99": 104769.7,
-            "stdev": 4614.88,
-            "cv": 0.0469
+            "mean": 79344.22,
+            "median": 78782.6,
+            "p95": 83065.0,
+            "p99": 83065.0,
+            "stdev": 2366.201,
+            "cv": 0.0298
           },
           "asymptotic_curve": "O(N log N) sort + O(N) leaves",
           "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
@@ -210,20 +210,20 @@
       "benchmark": "AEP_RESEARCH_ACTUATOR_CLOSED_LOOP",
       "iterations": 60,
       "control_plane_commit_latency_us": {
-        "mean": 98.86,
-        "median": 77.15,
-        "p95": 224.8,
-        "p99": 292.6,
-        "stdev": 49.311,
-        "cv": 0.4988
+        "mean": 73.463,
+        "median": 68.7,
+        "p95": 77.5,
+        "p99": 194.7,
+        "stdev": 23.021,
+        "cv": 0.3134
       },
       "control_plane_rollback_latency_us": {
-        "mean": 94.773,
-        "median": 77.05,
-        "p95": 157.2,
-        "p99": 227.0,
-        "stdev": 34.46,
-        "cv": 0.3636
+        "mean": 69.613,
+        "median": 68.45,
+        "p95": 73.0,
+        "p99": 89.6,
+        "stdev": 4.143,
+        "cv": 0.0595
       },
       "delta_s_zero_adherence_pct": 100.0,
       "timing_scope": "transactional research-control-loop software overhead (simulated telemetry, require_vblank=False)",
@@ -240,7 +240,7 @@
         "fallback_reason": null,
         "receipt_device": "GPU",
         "openvino_backend": "OPENVINO_COMPILED_GPU",
-        "latency_us": 3393.7,
+        "latency_us": 1703.2,
         "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
       },
       "micro_payload": {
@@ -250,31 +250,31 @@
         "fallback_reason": null,
         "receipt_device": "CPU",
         "openvino_backend": "OPENVINO_COMPILED_CPU",
-        "latency_us": 355.8,
+        "latency_us": 255.7,
         "evidence_class": "[PHYSICAL-LOCAL-TIMING]"
       },
       "vital_max_hp": 6
     }
   },
   "summary": {
-    "total_benchmark_duration_s": 1.649,
-    "plea_valid_p50_us": 45.7,
-    "plea_valid_p99_us": 196.8,
-    "plea_parasite_rejection_p50_us": 26.75,
+    "total_benchmark_duration_s": 1.358,
+    "plea_valid_p50_us": 35.3,
+    "plea_valid_p99_us": 80.7,
+    "plea_parasite_rejection_p50_us": 20.8,
     "estimated_avoided_energy_model_joules": 0.5,
-    "usm_descriptor_proxy_speedup_factor": 9.67,
+    "usm_descriptor_proxy_speedup_factor": 8.57,
     "theoretical_avoided_copy_mib_s": 474.61,
     "theoretical_avoided_copy_mb_s": 497.66,
-    "economy_sustained_tps": 3431.83,
-    "economy_tx_p50_us": 233.0,
-    "merkle_10k_recalc_p50_us": 97729.9,
-    "research_control_plane_p50_us": 77.15,
+    "economy_sustained_tps": 4542.95,
+    "economy_tx_p50_us": 206.0,
+    "merkle_10k_recalc_p50_us": 78782.6,
+    "research_control_plane_p50_us": 68.7,
     "openvino_dense_requested": "GPU",
     "openvino_dense_actual": "GPU",
     "openvino_dense_backend": "OPENVINO_COMPILED_GPU",
-    "openvino_dense_latency_us": 3393.7,
+    "openvino_dense_latency_us": 1703.2,
     "delta_s_zero_verified": true,
     "vital_max_hp": 6
   },
-  "immutable_artifact_path": "artifacts/benchmarks/BENCH_087a7410_machine_20261018_155144.json"
+  "immutable_artifact_path": "artifacts/benchmarks/BENCH_189baaf0_machine_20261205_120606.json"
 }

@@ -71,10 +71,10 @@
     }
   },
   "ast_catalog_summary": {
-    "modules_scanned": 35,
-    "public_functions_count": 133,
-    "public_classes_count": 40,
-    "cross_function_call_edges_count": 168
+    "modules_scanned": 67,
+    "public_functions_count": 243,
+    "public_classes_count": 97,
+    "cross_function_call_edges_count": 296
   },
   "advanced_engine_stages": [
     {

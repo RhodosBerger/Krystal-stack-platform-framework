@@ -2,7 +2,7 @@
 
 - **Constitutional Invariant:** `VITAL_MAX_HP == 6` · `UMA < 0.78` · `PROPOSER != VERIFIER`
 - **Knowledge Base Exported:** `neurosymbolic_pipeline_kb.jsonl` (`11` SHA-256-attested records across `67` scanned modules & `243` public functions)
-- **End-to-End Case Study Runtime:** `5027.484 ms` (`LOCAL_MEASURED`)
+- **End-to-End Case Study Runtime:** `2674.635 ms` (`LOCAL_MEASURED`)
 
 ---
 

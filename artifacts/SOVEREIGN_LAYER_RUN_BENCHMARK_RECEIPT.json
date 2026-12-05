@@ -1,18 +1,18 @@
 {
-  "run_id": "RUN-TEST-1793178184",
-  "timestamp_iso": "2026-10-28T09:03:04Z",
+  "run_id": "RUN-TEST-1796466863",
+  "timestamp_iso": "2026-12-05T10:34:23Z",
   "total_layers_tested": 6,
   "all_layers_passed": true,
-  "total_duration_ms": 288.352,
+  "total_duration_ms": 203.643,
   "layer_benchmarks": {
     "L0_SILICON_PDN": {
       "layer_name": "L0_SILICON_PDN",
       "iterations": 2000,
-      "total_duration_ms": 21.147,
-      "throughput_ops_per_sec": 94576.5,
-      "latency_p50_us": 2.0,
-      "latency_p95_us": 2.6,
-      "latency_p99_us": 3.0,
+      "total_duration_ms": 15.916,
+      "throughput_ops_per_sec": 125658.9,
+      "latency_p50_us": 1.2,
+      "latency_p95_us": 2.0,
+      "latency_p99_us": 2.9,
       "passed": true,
       "empirical_indicators": {
         "safe_evaluations": 2000,
@@ -25,11 +25,11 @@
     "L1_CHRONOMETRIC_RENDER": {
       "layer_name": "L1_CHRONOMETRIC_RENDER",
       "iterations": 1500,
-      "total_duration_ms": 12.942,
-      "throughput_ops_per_sec": 115899.9,
-      "latency_p50_us": 1.0,
-      "latency_p95_us": 1.4,
-      "latency_p99_us": 1.9,
+      "total_duration_ms": 8.602,
+      "throughput_ops_per_sec": 174372.0,
+      "latency_p50_us": 0.7,
+      "latency_p95_us": 1.0,
+      "latency_p99_us": 1.3,
       "passed": true,
       "empirical_indicators": {
         "safe_60hz_adherence": 750,
@@ -42,11 +42,11 @@
     "L2_SPATIAL_SYMPLECTIC": {
       "layer_name": "L2_SPATIAL_SYMPLECTIC",
       "iterations": 10000,
-      "total_duration_ms": 8.941,
-      "throughput_ops_per_sec": 1118443.1,
-      "latency_p50_us": 0.894,
-      "latency_p95_us": 1.073,
-      "latency_p99_us": 1.341,
+      "total_duration_ms": 5.684,
+      "throughput_ops_per_sec": 1759169.7,
+      "latency_p50_us": 0.568,
+      "latency_p95_us": 0.682,
+      "latency_p99_us": 0.853,
       "passed": true,
       "empirical_indicators": {
         "det_j_preservation": 1.0,
@@ -62,11 +62,11 @@
     "L3_COGNITIVE_CADENCE": {
       "layer_name": "L3_COGNITIVE_CADENCE",
       "iterations": 1200,
-      "total_duration_ms": 9.021,
-      "throughput_ops_per_sec": 133025.9,
-      "latency_p50_us": 0.9,
-      "latency_p95_us": 1.4,
-      "latency_p99_us": 2.0,
+      "total_duration_ms": 5.48,
+      "throughput_ops_per_sec": 218994.1,
+      "latency_p50_us": 0.6,
+      "latency_p95_us": 0.7,
+      "latency_p99_us": 0.8,
       "passed": true,
       "empirical_indicators": {
         "min_dwell_frames": 12,
@@ -80,11 +80,11 @@
     "L4_SPSC_ZERO_COPY": {
       "layer_name": "L4_SPSC_ZERO_COPY",
       "iterations": 15000,
-      "total_duration_ms": 228.68,
-      "throughput_ops_per_sec": 65593.8,
-      "latency_p50_us": 5.7,
-      "latency_p95_us": 7.1,
-      "latency_p99_us": 15.1,
+      "total_duration_ms": 161.954,
+      "throughput_ops_per_sec": 92619.0,
+      "latency_p50_us": 3.5,
+      "latency_p95_us": 6.6,
+      "latency_p99_us": 8.8,
       "passed": true,
       "empirical_indicators": {
         "frame_size_bytes": 128,
@@ -98,10 +98,10 @@
     "L5_CONSTITUTIONAL_GATEKEEPER": {
       "layer_name": "L5_CONSTITUTIONAL_GATEKEEPER",
       "iterations": 1000,
-      "total_duration_ms": 4.155,
-      "throughput_ops_per_sec": 240685.5,
-      "latency_p50_us": 0.4,
-      "latency_p95_us": 0.7,
+      "total_duration_ms": 3.736,
+      "throughput_ops_per_sec": 267658.8,
+      "latency_p50_us": 0.3,
+      "latency_p95_us": 0.5,
       "latency_p99_us": 0.8,
       "passed": true,
       "empirical_indicators": {
@@ -115,7 +115,7 @@
       "vital_max_hp": 6
     }
   },
-  "receipt_hmac_digest": "7a912576dbc164871725d5e0ba00ff5fe569a0f4906c3999efa240d55038f019",
+  "receipt_hmac_digest": "2309f64b661ad9a2ff4b665c8896884b2b8ca3c134aa03f676134205c340ea26",
   "receipt_integrity": "VERIFIED",
   "semantic_verdict": "COMMITTED",
   "evidence_stratification": "STRATIFIED_PER_LAYER",

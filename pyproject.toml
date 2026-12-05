@@ -10,14 +10,6 @@ keywords = ["openvino", "vulkan-compute", "webgl2", "heterogeneous-computing", "
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
-
-[project.urls]
-Homepage = "https://github.com/dusankopecky/Krystal-stack-platform-framework"
-Documentation = "https://github.com/dusankopecky/Krystal-stack-platform-framework/blob/main/README.md"
-
-[project.scripts]
-krystal-hub = "krystal_web_hub.server:start_server"
-krystal-mvp-gate = "scripts.run_mvp_ci_gate:main"
 dependencies = [
     "fastapi>=0.100.0",
     "pydantic>=2.0.0",
@@ -26,6 +18,14 @@ dependencies = [
     "psutil>=5.9.0",
     "z3-solver>=5.0.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/dusankopecky/Krystal-stack-platform-framework"
+Documentation = "https://github.com/dusankopecky/Krystal-stack-platform-framework/blob/main/README.md"
+
+[project.scripts]
+krystal-hub = "krystal_web_hub.server:start_server"
+krystal-mvp-gate = "scripts.run_mvp_ci_gate:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

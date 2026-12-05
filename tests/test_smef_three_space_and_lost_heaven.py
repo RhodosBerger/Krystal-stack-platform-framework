@@ -861,3 +861,59 @@ def test_unified_telemetry_tracker_and_connected_interfaces() -> None:
     )
     for rel in connected_htmls:
         assert "krystal_telemetry_tracker.js" in Path(rel).read_text(encoding="utf-8")
+
+
+def test_multimode_projection_legacy_ui_restructure_and_deploy_assets() -> None:
+    """Verify multi-mode showcase endpoint, legacy UI upgrades, staged renders, and pyproject.toml."""
+    import io
+    import tomllib
+    from projects.last_tribe_vulkan_hybrid_showcase.hub_router import handle_showcase_request
+
+    class _StubHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            payload = json.dumps(body or {}).encode("utf-8") if body is not None else b""
+            self.headers = {"Content-Length": str(len(payload))}
+            self.rfile = io.BytesIO(payload)
+            self.status: int | None = None
+            self.response: dict | None = None
+
+        def send_json(self, data: dict, status: int = 200) -> None:
+            self.status = status
+            self.response = data
+
+    h_modes = _StubHandler("/api/showcase/mode_showcase?city=praha_old_town&uma=0.34")
+    handle_showcase_request(h_modes, "GET")
+    assert h_modes.status == 200
+    assert h_modes.response is not None
+    assert h_modes.response["authoritative_state"]["vital_max_hp"] == 6
+    assert h_modes.response["authoritative_state"]["render_ne_state"] is True
+    assert len(h_modes.response["projections"]) == 4
+
+    legacy_views = (
+        "krystal_web_hub/static/vr_studio.html",
+        "krystal_web_hub/static/arch_ui.html",
+        "krystal_web_hub/static/studio.html",
+        "krystal_web_hub/static/oxygen_client_dashboard.html",
+        "krystal_web_hub/static/bootstrap_demo.html",
+        "projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html",
+    )
+    for rel in legacy_views:
+        txt = Path(rel).read_text(encoding="utf-8")
+        assert "krystal_design_manual_override.css" in txt
+        assert "krystal_telemetry_tracker.js" in txt
+
+    renders_dir = Path("docs/assets/renders")
+    for img_name in (
+        "krystal_hub_design_manual_v2.png",
+        "krystal_engine_v2_witcher_battle.png",
+        "krystal_engine_v2_live_telemetry.png",
+        "lost_heaven_hybrid_studio.png",
+    ):
+        assert (renders_dir / img_name).exists()
+
+    toml_data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    assert "dependencies" in toml_data["project"]
+    assert "dependencies" not in toml_data["project"]["scripts"]
+    readme_txt = Path("README.md").read_text(encoding="utf-8")
+    assert "docs/assets/renders/krystal_engine_v2_witcher_battle.png" in readme_txt

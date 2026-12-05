@@ -34,3 +34,12 @@
    - *Vrstva B (Komerčná B2B / Studio Licencia v 2-mesačných inovačných vlnách):* Štúdiá a prevádzkovatelia dedikovaných serverov licencujú uzavreté akceleračné profily (`Vulkan Power Profile` nad Intel Xeon/Arc/Iris Xe, `16 KB BAR0` telemetriu, automatický DevTools $\to$ Microprompt optimalizátor a garantované zníženie serverových nákladov na slot).
 2. **Bod M2 — Licencovaný Content-Creation & Predictive Campaign Cloud (`Krystal CMS + Infinite Matrix Hub`):**
    - *Dvojzmyselná hodnota (pre hráčske klany aj B2B tvorcov hier):* Základný offline sandbox a 1vAI demo sú zadarmo (presne ako na `poslednikmen.cz/sk/demo`), zatiaľ čo **živé sezónne maticové ťaženia (Level 20–40), hlasový formantový dabing postáv/rozhodcu (`KR-DUB-LLM-1.0`) a white-label Krystal CMS synchronizácia pre Godot/Babylon tímy** bežia na predplatnom s dvojmesačným vydávaním certifikovaných expanzných balíkov.
+3. **Bod M3 — Herný Marketingový Lievik (*Witcher × Tatry & Multi-Mode Browser Showcase*):**
+   - *Verejná akvizícia sledovateľov cez prehliadač na `127.0.0.1:8080`:* Hrateľné **zaklínačské kontrakty, alchymistické oleje, symplektická choreografia súbojov oboch bojovníkov (`APEX_DUELIST`, `HEAVY_BERSERKER`, `CASTER_KITE`) a prepínanie 4 projekcií jedného stavu (`/api/showcase/mode_showcase`)** slúžia ako priama vizitka pre komunitu, tvorcov videí a GitHub sledovateľov s prechodom na Indie Pro (`€19/mo`) a Enterprise licencie.
+
+---
+
+## 4. Živé Overené Rendery & Rýchle Nasadenie (`scripts/deploy_krystal_stack.ps1`)
+- **Hlavný Design System v2.0 Hub:** ![Krystal Hub](../../docs/assets/renders/krystal_hub_design_manual_v2.png)
+- **3D Súboj & Zaklínačský Kontrakt:** ![Witcher Battle](../../docs/assets/renders/krystal_engine_v2_witcher_battle.png)
+- **Nasadenie & Verifikácia:** Spusti `powershell -ExecutionPolicy Bypass -File scripts/deploy_krystal_stack.ps1` alebo `docker compose -f projects/last_tribe_vulkan_hybrid_showcase/docker-compose.yml up -d`.

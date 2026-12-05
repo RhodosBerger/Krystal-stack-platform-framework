@@ -2,7 +2,7 @@
 
 - **Ústavný invariant:** `VITAL_MAX_HP == 6` · strop zbernice `UMA < 0.78`
 - **Súčet všetkých real-time dejov v 1 tiku (`13` aktívnych dejov):** **`3.315 ms`** (`<= 8,33 ms` pre **120 Hz** = `True`, spotreba `14 × 128 B` rámcov)
-- **Celkový inventár kódu a pojmov:** `39` modulov · `143` funkcií · `63` viazaných pojmov (`0` neukotvených)
+- **Celkový inventár kódu a pojmov:** `67` modulov · `243` funkcií · `63` viazaných pojmov (`0` neukotvených)
 
 ---
 
@@ -82,14 +82,14 @@ stateDiagram-v2
 
 | Poradie | Kľúčové slovo | Fáza | Výskyty v kóde | Skóre adaptácie | Pásmo zaradenia |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| `#1` | **`VITAL_MAX_HP`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `257` | **`198.0`** | OKAMŽITÁ JADROVÁ KOTVA |
-| `#2` | **`canonicalize_float32`** | `PHASE_R1_SILICON_FOUNDATION` | `35` | **`189.82`** | OKAMŽITÁ JADROVÁ KOTVA |
-| `#3` | **`UMA_SATURATION_THRESHOLD`** | `PHASE_R1_SILICON_FOUNDATION` | `44` | **`162.4`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#1` | **`VITAL_MAX_HP`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `644` | **`198.0`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#2` | **`canonicalize_float32`** | `PHASE_R1_SILICON_FOUNDATION` | `42` | **`189.82`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#3` | **`UMA_SATURATION_THRESHOLD`** | `PHASE_R1_SILICON_FOUNDATION` | `131` | **`162.4`** | OKAMŽITÁ JADROVÁ KOTVA |
 | `#4` | **`KPKT_128B_PACKET`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `1` | **`156.84`** | OKAMŽITÁ JADROVÁ KOTVA |
-| `#5` | **`CACHE_DIR`** | `PHASE_R1_SILICON_FOUNDATION` | `77` | **`146.3`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#5` | **`CACHE_DIR`** | `PHASE_R1_SILICON_FOUNDATION` | `103` | **`146.3`** | OKAMŽITÁ JADROVÁ KOTVA |
 | `#6` | **`OP_01_BACKBRANCH_UMA_FALLBACK`** | `PHASE_R4_CROSS_LAYER_COPILOTS` | `7` | **`139.69`** | OKAMŽITÁ JADROVÁ KOTVA |
-| `#7` | **`freivalds_verify`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `14` | **`137.24`** | OKAMŽITÁ JADROVÁ KOTVA |
-| `#8` | **`CPU_4T_PHYSICAL_AVX512`** | `PHASE_R1_SILICON_FOUNDATION` | `5` | **`127.69`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#7` | **`freivalds_verify`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `18` | **`137.24`** | OKAMŽITÁ JADROVÁ KOTVA |
+| `#8` | **`CPU_4T_PHYSICAL_AVX512`** | `PHASE_R1_SILICON_FOUNDATION` | `9` | **`127.69`** | OKAMŽITÁ JADROVÁ KOTVA |
 | `#9` | **`OPENBLAS_K449_THRESHOLD`** | `PHASE_R1_SILICON_FOUNDATION` | `1` | **`127.52`** | OKAMŽITÁ JADROVÁ KOTVA |
 | `#10` | **`GONIOMETRIC_KERNEL`** | `PHASE_R2_KERNEL_AND_AST_PARSER` | `1` | **`125.44`** | OKAMŽITÁ JADROVÁ KOTVA |
 | `#11` | **`PROPOSER_NEQ_VERIFIER`** | `PHASE_R4_CROSS_LAYER_COPILOTS` | `1` | **`124.8`** | OKAMŽITÁ JADROVÁ KOTVA |

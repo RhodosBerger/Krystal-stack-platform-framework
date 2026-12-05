@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "vital_max_hp": 6,
-  "timestamp_utc": "2026-11-24T17:07:20Z",
+  "timestamp_utc": "2026-12-05T10:30:04Z",
   "hardware_scope": {
     "cpu_brand": "x86_64",
     "physical_cores": 4,
@@ -15,7 +15,7 @@
     "total_benchmarks": 8,
     "krystal_wins": 7,
     "stock_wins": 1,
-    "geometric_mean_ratio_x": 4.32,
+    "geometric_mean_ratio_x": 3.04,
     "epistemic_note": "All latencies/counts measured head-to-head on identical local silicon (`LOCAL_MEASURED`). Where Krystal performs stricter AST safety/catalog validation than a raw string dump (e.g. BM_07 local envelope), both raw microsecond cost and the ~980->0 LLM token elimination are reported without cherry-picking."
   },
   "benchmarks": [
@@ -29,22 +29,22 @@
       "stock_stats": {
         "n": 24,
         "unit": "ms",
-        "median": 0.378,
-        "p95": 0.9084,
-        "p99": 3.9161,
-        "std": 0.7309
+        "median": 0.2917,
+        "p95": 0.8203,
+        "p99": 1.1948,
+        "std": 0.2162
       },
       "krystal_stats": {
         "n": 24,
         "unit": "ms",
-        "median": 0.111,
-        "p95": 0.2463,
-        "p99": 0.2905,
-        "std": 0.0502
+        "median": 0.2177,
+        "p95": 0.2718,
+        "p99": 0.3732,
+        "std": 0.0487
       },
-      "difference_krystal_minus_stock": -0.267,
-      "speedup_or_gain_x": 3.41,
-      "relative_improvement_pct": 70.63,
+      "difference_krystal_minus_stock": -0.074,
+      "speedup_or_gain_x": 1.34,
+      "relative_improvement_pct": 25.37,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "aligned_64b": true,
@@ -62,22 +62,22 @@
       "stock_stats": {
         "n": 20,
         "unit": "us",
-        "median": 127.3,
-        "p95": 4961.0,
-        "p99": 4961.0,
-        "std": 1078.3477
+        "median": 126.4,
+        "p95": 155.1,
+        "p99": 155.1,
+        "std": 7.2397
       },
       "krystal_stats": {
         "n": 20,
         "unit": "us",
-        "median": 7.5,
-        "p95": 45.6,
-        "p99": 45.6,
-        "std": 8.7748
+        "median": 9.3,
+        "p95": 12.3,
+        "p99": 12.3,
+        "std": 1.0045
       },
-      "difference_krystal_minus_stock": -119.8,
-      "speedup_or_gain_x": 16.97,
-      "relative_improvement_pct": 94.11,
+      "difference_krystal_minus_stock": -117.1,
+      "speedup_or_gain_x": 13.59,
+      "relative_improvement_pct": 92.64,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "canonical_scalar_check": false
@@ -94,22 +94,22 @@
       "stock_stats": {
         "n": 20,
         "unit": "us",
-        "median": 797.85,
-        "p95": 7799.7,
-        "p99": 7799.7,
-        "std": 1794.2971
+        "median": 554.9,
+        "p95": 28912.5,
+        "p99": 28912.5,
+        "std": 6329.0106
       },
       "krystal_stats": {
         "n": 20,
         "unit": "us",
-        "median": 153.7,
-        "p95": 1974.2,
-        "p99": 1974.2,
-        "std": 415.6651
+        "median": 171.25,
+        "p95": 373.1,
+        "p99": 373.1,
+        "std": 74.3896
       },
-      "difference_krystal_minus_stock": -644.15,
-      "speedup_or_gain_x": 5.19,
-      "relative_improvement_pct": 80.74,
+      "difference_krystal_minus_stock": -383.65,
+      "speedup_or_gain_x": 3.24,
+      "relative_improvement_pct": 69.14,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "matrix_dim": 256,
@@ -127,22 +127,22 @@
       "stock_stats": {
         "n": 24,
         "unit": "ns/frame",
-        "median": 48936.3281,
-        "p95": 66844.9219,
-        "p99": 91863.2812,
-        "std": 17189.5606
+        "median": 22596.4844,
+        "p95": 29532.0312,
+        "p99": 29668.75,
+        "std": 4150.3721
       },
       "krystal_stats": {
         "n": 24,
         "unit": "ns/frame",
-        "median": 4450.9766,
-        "p95": 9234.7656,
-        "p99": 13265.625,
-        "std": 2373.2375
+        "median": 3851.1719,
+        "p95": 4559.7656,
+        "p99": 4975.3906,
+        "std": 672.3211
       },
-      "difference_krystal_minus_stock": -44485.3515,
-      "speedup_or_gain_x": 10.99,
-      "relative_improvement_pct": 90.9,
+      "difference_krystal_minus_stock": -18745.3125,
+      "speedup_or_gain_x": 5.87,
+      "relative_improvement_pct": 82.96,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "stock_json_bytes": 194,
@@ -160,22 +160,22 @@
       "stock_stats": {
         "n": 24,
         "unit": "ns/op",
-        "median": 2928.418,
-        "p95": 4599.8047,
-        "p99": 4930.2734,
-        "std": 850.9636
+        "median": 2017.334,
+        "p95": 2248.2422,
+        "p99": 2701.3672,
+        "std": 401.969
       },
       "krystal_stats": {
         "n": 24,
         "unit": "ns/op",
-        "median": 1043.7012,
-        "p95": 6559.082,
-        "p99": 7630.0781,
-        "std": 1871.8486
+        "median": 808.8867,
+        "p95": 981.1523,
+        "p99": 1024.6094,
+        "std": 102.5545
       },
-      "difference_krystal_minus_stock": -1884.7168,
-      "speedup_or_gain_x": 2.81,
-      "relative_improvement_pct": 64.36,
+      "difference_krystal_minus_stock": -1208.4473,
+      "speedup_or_gain_x": 2.49,
+      "relative_improvement_pct": 59.9,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "slot_bytes_stock": 416,
@@ -193,22 +193,22 @@
       "stock_stats": {
         "n": 10,
         "unit": "ms",
-        "median": 44.9878,
-        "p95": 151.0505,
-        "p99": 151.0505,
-        "std": 39.6483
+        "median": 13.4265,
+        "p95": 17.0733,
+        "p99": 17.0733,
+        "std": 2.1135
       },
       "krystal_stats": {
         "n": 10,
         "unit": "ms",
-        "median": 10.4205,
-        "p95": 62.949,
-        "p99": 62.949,
-        "std": 20.9726
+        "median": 3.0819,
+        "p95": 6.016,
+        "p99": 6.016,
+        "std": 1.0513
       },
-      "difference_krystal_minus_stock": -34.5673,
-      "speedup_or_gain_x": 4.32,
-      "relative_improvement_pct": 76.84,
+      "difference_krystal_minus_stock": -10.3446,
+      "speedup_or_gain_x": 4.36,
+      "relative_improvement_pct": 77.05,
       "winner": "KRYSTAL_PLATFORM",
       "extra_metrics": {
         "worker_threads": 4,
@@ -226,22 +226,22 @@
       "stock_stats": {
         "n": 20,
         "unit": "us",
-        "median": 51.25,
-        "p95": 142.6,
-        "p99": 142.6,
-        "std": 25.6762
+        "median": 25.2,
+        "p95": 73.0,
+        "p99": 73.0,
+        "std": 10.8334
       },
       "krystal_stats": {
         "n": 20,
         "unit": "us",
-        "median": 134.55,
-        "p95": 7389.8,
-        "p99": 7389.8,
-        "std": 1628.1767
+        "median": 104.6,
+        "p95": 239.8,
+        "p99": 239.8,
+        "std": 38.9854
       },
-      "difference_krystal_minus_stock": 83.3,
-      "speedup_or_gain_x": 0.38,
-      "relative_improvement_pct": -162.54,
+      "difference_krystal_minus_stock": 79.4,
+      "speedup_or_gain_x": 0.24,
+      "relative_improvement_pct": -315.08,
       "winner": "STOCK_SOLUTION",
       "extra_metrics": {
         "stock_prefill_tokens_est": 1019,

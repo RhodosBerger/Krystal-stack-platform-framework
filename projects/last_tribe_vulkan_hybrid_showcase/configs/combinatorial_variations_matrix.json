@@ -1,0 +1,1412 @@
+{
+  "schema_version": "1.0.0",
+  "superglobals": {
+    "VITAL_MAX_HP": 6,
+    "UMA_CEILING": 0.78,
+    "LUMEN8_CYCLES": 8,
+    "BIWEEKLY_SCHEDULE_DAYS": 14,
+    "TWELVE_STEP_WIDTH": 12,
+    "MATRIX_DIM": 12,
+    "COORDINATE_AXES": [
+      "q_axial",
+      "r_axial",
+      "layer_z",
+      "phase_t"
+    ]
+  },
+  "global_runtime_anchor": {
+    "origin_qr": [
+      0,
+      0
+    ],
+    "active_layer_depth": 4,
+    "coord_quadrant_labels": [
+      "NORTH_ZENITH_SANCTUARY",
+      "EAST_AMBER_CONDUIT",
+      "SOUTH_BASALT_TRENCH",
+      "WEST_NOIR_ARCHIVE"
+    ]
+  },
+  "allowed_heuristics_catalog": {
+    "101": {
+      "code": "PEACEFUL_STEWARDSHIP",
+      "dimension": "ethics_peace",
+      "uma_cost": 0.08
+    },
+    "102": {
+      "code": "PUZZLE_CIPHER_FLOW",
+      "dimension": "puzzle_mastery",
+      "uma_cost": 0.09
+    },
+    "103": {
+      "code": "SYNTHETIC_MATERIAL_ALCHEMY",
+      "dimension": "research_economy",
+      "uma_cost": 0.11
+    },
+    "104": {
+      "code": "ENDURANCE_SCARCITY_AMPLIFY",
+      "dimension": "long_term_persistence",
+      "uma_cost": 0.1
+    },
+    "105": {
+      "code": "COOP_WORLD_BRIDGE",
+      "dimension": "cooperative_stitching",
+      "uma_cost": 0.12
+    },
+    "106": {
+      "code": "SHADOW_DISGUISE_INFILTRATION",
+      "dimension": "stealth_tactics",
+      "uma_cost": 0.1
+    },
+    "107": {
+      "code": "SACRED_TOTEM_RESONANCE",
+      "dimension": "biome_sanctuary",
+      "uma_cost": 0.09
+    },
+    "108": {
+      "code": "FRONTIER_EXPLORATION_SURGE",
+      "dimension": "map_discovery",
+      "uma_cost": 0.11
+    }
+  },
+  "concrete_component_count": 24,
+  "concrete_components": [
+    {
+      "component_index": 1,
+      "component_id": "COMP_CNT_EBB3E7438952",
+      "axial_coordinate": {
+        "q": -2,
+        "r": -1,
+        "layer_z": 0
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 1,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_EBB3E7438952_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_EBB3E7438952",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 2,
+      "component_id": "COMP_CNT_B1A98D9EC166",
+      "axial_coordinate": {
+        "q": -1,
+        "r": -1,
+        "layer_z": 1
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 2,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_B1A98D9EC166_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_B1A98D9EC166",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 3,
+      "component_id": "COMP_CNT_FCA2FE2907A9",
+      "axial_coordinate": {
+        "q": 0,
+        "r": -1,
+        "layer_z": 2
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 3,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_FCA2FE2907A9_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_FCA2FE2907A9",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 4,
+      "component_id": "COMP_CNT_629E32098F19",
+      "axial_coordinate": {
+        "q": 1,
+        "r": -1,
+        "layer_z": 0
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 4,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_629E32098F19_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_629E32098F19",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 5,
+      "component_id": "COMP_CNT_33461B5E54D9",
+      "axial_coordinate": {
+        "q": 2,
+        "r": -1,
+        "layer_z": 1
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 5,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_33461B5E54D9_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "DANUBE_AMBER",
+          "CHRONO_GLASS"
+        ],
+        "parent_variant_id": "CNT_33461B5E54D9",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 6,
+      "component_id": "COMP_CNT_57DD2967AF5D",
+      "axial_coordinate": {
+        "q": 3,
+        "r": -1,
+        "layer_z": 2
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 6,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_57DD2967AF5D_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "DANUBE_AMBER",
+          "CHRONO_GLASS"
+        ],
+        "parent_variant_id": "CNT_57DD2967AF5D",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 7,
+      "component_id": "COMP_CNT_8573039ECD28",
+      "axial_coordinate": {
+        "q": -2,
+        "r": 0,
+        "layer_z": 0
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 7,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_8573039ECD28_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "DANUBE_AMBER",
+          "CHRONO_GLASS"
+        ],
+        "parent_variant_id": "CNT_8573039ECD28",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 8,
+      "component_id": "COMP_CNT_2B3A9B6ABE47",
+      "axial_coordinate": {
+        "q": -1,
+        "r": 0,
+        "layer_z": 1
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 8,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_2B3A9B6ABE47_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "DANUBE_AMBER",
+          "CHRONO_GLASS"
+        ],
+        "parent_variant_id": "CNT_2B3A9B6ABE47",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 9,
+      "component_id": "COMP_CNT_7A908408AEE7",
+      "axial_coordinate": {
+        "q": 0,
+        "r": 0,
+        "layer_z": 2
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 1,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_7A908408AEE7_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "CHRONO_GLASS",
+          "NOIR_STEEL"
+        ],
+        "parent_variant_id": "CNT_7A908408AEE7",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 10,
+      "component_id": "COMP_CNT_CEE35DBAB46F",
+      "axial_coordinate": {
+        "q": 1,
+        "r": 0,
+        "layer_z": 0
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 2,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_CEE35DBAB46F_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "CHRONO_GLASS",
+          "NOIR_STEEL"
+        ],
+        "parent_variant_id": "CNT_CEE35DBAB46F",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 11,
+      "component_id": "COMP_CNT_ABA14F60F4CB",
+      "axial_coordinate": {
+        "q": 2,
+        "r": 0,
+        "layer_z": 1
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 3,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_ABA14F60F4CB_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "CHRONO_GLASS",
+          "NOIR_STEEL"
+        ],
+        "parent_variant_id": "CNT_ABA14F60F4CB",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 12,
+      "component_id": "COMP_CNT_23B091C3990B",
+      "axial_coordinate": {
+        "q": 3,
+        "r": 0,
+        "layer_z": 2
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 4,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_23B091C3990B_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "CHRONO_GLASS",
+          "NOIR_STEEL"
+        ],
+        "parent_variant_id": "CNT_23B091C3990B",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 13,
+      "component_id": "COMP_CNT_1466070DEF7C",
+      "axial_coordinate": {
+        "q": -2,
+        "r": 1,
+        "layer_z": 0
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 5,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_1466070DEF7C_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "NOIR_STEEL",
+          "SILVER_NITRATE"
+        ],
+        "parent_variant_id": "CNT_1466070DEF7C",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 14,
+      "component_id": "COMP_CNT_528EAB53843A",
+      "axial_coordinate": {
+        "q": -1,
+        "r": 1,
+        "layer_z": 1
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 6,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_528EAB53843A_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "NOIR_STEEL",
+          "SILVER_NITRATE"
+        ],
+        "parent_variant_id": "CNT_528EAB53843A",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 15,
+      "component_id": "COMP_CNT_268DA066F096",
+      "axial_coordinate": {
+        "q": 0,
+        "r": 1,
+        "layer_z": 2
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 7,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_268DA066F096_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "NOIR_STEEL",
+          "SILVER_NITRATE"
+        ],
+        "parent_variant_id": "CNT_268DA066F096",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 16,
+      "component_id": "COMP_CNT_C9765274FC5B",
+      "axial_coordinate": {
+        "q": 1,
+        "r": 1,
+        "layer_z": 0
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 8,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_C9765274FC5B_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "NOIR_STEEL",
+          "SILVER_NITRATE"
+        ],
+        "parent_variant_id": "CNT_C9765274FC5B",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 17,
+      "component_id": "COMP_CNT_725F0CD007DF",
+      "axial_coordinate": {
+        "q": 2,
+        "r": 1,
+        "layer_z": 1
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 1,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_725F0CD007DF_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "SILVER_NITRATE",
+          "SOLAR_SHARD"
+        ],
+        "parent_variant_id": "CNT_725F0CD007DF",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 18,
+      "component_id": "COMP_CNT_E1AC866078BC",
+      "axial_coordinate": {
+        "q": 3,
+        "r": 1,
+        "layer_z": 2
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 2,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_E1AC866078BC_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "SILVER_NITRATE",
+          "SOLAR_SHARD"
+        ],
+        "parent_variant_id": "CNT_E1AC866078BC",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 19,
+      "component_id": "COMP_CNT_FFBBEDC3C206",
+      "axial_coordinate": {
+        "q": -2,
+        "r": 2,
+        "layer_z": 0
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 3,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_FFBBEDC3C206_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "SILVER_NITRATE",
+          "SOLAR_SHARD"
+        ],
+        "parent_variant_id": "CNT_FFBBEDC3C206",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 20,
+      "component_id": "COMP_CNT_1B5D83DB62A7",
+      "axial_coordinate": {
+        "q": -1,
+        "r": 2,
+        "layer_z": 1
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 4,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_1B5D83DB62A7_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Restore damaged optical-mythic relay alignment in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "SILVER_NITRATE",
+          "SOLAR_SHARD"
+        ],
+        "parent_variant_id": "CNT_1B5D83DB62A7",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 21,
+      "component_id": "COMP_CNT_2DE03B37E820",
+      "axial_coordinate": {
+        "q": 0,
+        "r": 2,
+        "layer_z": 2
+      },
+      "quadrant": "NORTH_ZENITH_SANCTUARY",
+      "lumen8_cycle_slot": 5,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_2DE03B37E820_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Unlock sealed rune-circuit without bloodshed in Krystalová Citadela Fázovej Iskry [NORTH_ZENITH_SANCTUARY]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_2DE03B37E820",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 22,
+      "component_id": "COMP_CNT_C47F220710A2",
+      "axial_coordinate": {
+        "q": 1,
+        "r": 2,
+        "layer_z": 0
+      },
+      "quadrant": "EAST_AMBER_CONDUIT",
+      "lumen8_cycle_slot": 6,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_C47F220710A2_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Unlock sealed rune-circuit without bloodshed in Krystalová Citadela Fázovej Iskry [EAST_AMBER_CONDUIT]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_C47F220710A2",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 23,
+      "component_id": "COMP_CNT_C61885643D87",
+      "axial_coordinate": {
+        "q": 2,
+        "r": 2,
+        "layer_z": 1
+      },
+      "quadrant": "SOUTH_BASALT_TRENCH",
+      "lumen8_cycle_slot": 7,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_C61885643D87_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Unlock sealed rune-circuit without bloodshed in Krystalová Citadela Fázovej Iskry [SOUTH_BASALT_TRENCH]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_C61885643D87",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    },
+    {
+      "component_index": 24,
+      "component_id": "COMP_CNT_BF1CCC3EB6A5",
+      "axial_coordinate": {
+        "q": 3,
+        "r": 2,
+        "layer_z": 2
+      },
+      "quadrant": "WEST_NOIR_ARCHIVE",
+      "lumen8_cycle_slot": 8,
+      "synthetic_variant_candidate": {
+        "variant_id": "CNT_BF1CCC3EB6A5_V2_CANDIDATE",
+        "version": 2,
+        "biome_id": "TECHNO_MYTHIC_CITADEL",
+        "purpose_statement": "Unlock sealed rune-circuit without bloodshed in Krystalová Citadela Fázovej Iskry [WEST_NOIR_ARCHIVE]",
+        "material_pair": [
+          "TATRA_BASALT",
+          "DANUBE_AMBER"
+        ],
+        "parent_variant_id": "CNT_BF1CCC3EB6A5",
+        "promotion_status": "PATTERN_CANDIDATE_AWAITING_VERIFY",
+        "heuristics": [
+          102,
+          103,
+          104
+        ],
+        "modified_by_insight": {
+          "insight_id": "INS_831FD4166B",
+          "source_simulation_id": "SCN_FRONTIER_EXPLORATION_FAIRYWOOD_RELAY_GROVE",
+          "evidence_classification": "SIMULATION_EXTRACTED_PATTERN_CANDIDATE",
+          "recommended_heuristic_shift": [
+            102,
+            103,
+            104
+          ],
+          "dominant_aspect": "synthetic_research",
+          "rationale_lexicon": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+          "projected_uma_budget": 0.26
+        },
+        "vital_max_hp_invariant": 6,
+        "render_projection_only": true
+      }
+    }
+  ],
+  "paired_matrix_layer_synthesis": {
+    "render_projection_only": true,
+    "superglobals": {
+      "VITAL_MAX_HP": 6,
+      "UMA_CEILING": 0.78,
+      "LUMEN8_CYCLES": 8,
+      "BIWEEKLY_SCHEDULE_DAYS": 14,
+      "TWELVE_STEP_WIDTH": 12,
+      "MATRIX_DIM": 12,
+      "COORDINATE_AXES": [
+        "q_axial",
+        "r_axial",
+        "layer_z",
+        "phase_t"
+      ]
+    },
+    "global_origin_qr": [
+      0,
+      0
+    ],
+    "paired_synthesis_shape": [
+      2,
+      2
+    ],
+    "rendered_layers": [
+      {
+        "layer_index": 0,
+        "layer_scale": 1.0,
+        "matrix_shape": [
+          2,
+          2
+        ],
+        "synthesized_matrix": [
+          [
+            1.04,
+            0.72
+          ],
+          [
+            0.94,
+            1.8
+          ]
+        ],
+        "combinatorial_energy": 4.5,
+        "coordinate_partition_counts": {
+          "NORTH_ZENITH_SANCTUARY": 12,
+          "EAST_AMBER_CONDUIT": 4,
+          "SOUTH_BASALT_TRENCH": 2,
+          "WEST_NOIR_ARCHIVE": 6
+        }
+      },
+      {
+        "layer_index": 1,
+        "layer_scale": 1.15,
+        "matrix_shape": [
+          2,
+          2
+        ],
+        "synthesized_matrix": [
+          [
+            1.196,
+            0.828
+          ],
+          [
+            1.081,
+            2.07
+          ]
+        ],
+        "combinatorial_energy": 5.175,
+        "coordinate_partition_counts": {
+          "NORTH_ZENITH_SANCTUARY": 12,
+          "EAST_AMBER_CONDUIT": 4,
+          "SOUTH_BASALT_TRENCH": 2,
+          "WEST_NOIR_ARCHIVE": 6
+        }
+      },
+      {
+        "layer_index": 2,
+        "layer_scale": 1.3,
+        "matrix_shape": [
+          2,
+          2
+        ],
+        "synthesized_matrix": [
+          [
+            1.352,
+            0.936
+          ],
+          [
+            1.222,
+            2.34
+          ]
+        ],
+        "combinatorial_energy": 5.85,
+        "coordinate_partition_counts": {
+          "NORTH_ZENITH_SANCTUARY": 12,
+          "EAST_AMBER_CONDUIT": 4,
+          "SOUTH_BASALT_TRENCH": 2,
+          "WEST_NOIR_ARCHIVE": 6
+        }
+      },
+      {
+        "layer_index": 3,
+        "layer_scale": 1.45,
+        "matrix_shape": [
+          2,
+          2
+        ],
+        "synthesized_matrix": [
+          [
+            1.508,
+            1.044
+          ],
+          [
+            1.363,
+            2.61
+          ]
+        ],
+        "combinatorial_energy": 6.525,
+        "coordinate_partition_counts": {
+          "NORTH_ZENITH_SANCTUARY": 12,
+          "EAST_AMBER_CONDUIT": 4,
+          "SOUTH_BASALT_TRENCH": 2,
+          "WEST_NOIR_ARCHIVE": 6
+        }
+      }
+    ],
+    "partitioned_coordinates": {
+      "NORTH_ZENITH_SANCTUARY": [
+        {
+          "q": 0,
+          "r": 0,
+          "layer_z": 2,
+          "rel_q": 0,
+          "rel_r": 0
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "layer_z": 0,
+          "rel_q": 1,
+          "rel_r": 0
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "layer_z": 1,
+          "rel_q": 2,
+          "rel_r": 0
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "layer_z": 2,
+          "rel_q": 3,
+          "rel_r": 0
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "layer_z": 2,
+          "rel_q": 0,
+          "rel_r": 1
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "layer_z": 0,
+          "rel_q": 1,
+          "rel_r": 1
+        },
+        {
+          "q": 2,
+          "r": 1,
+          "layer_z": 1,
+          "rel_q": 2,
+          "rel_r": 1
+        },
+        {
+          "q": 3,
+          "r": 1,
+          "layer_z": 2,
+          "rel_q": 3,
+          "rel_r": 1
+        },
+        {
+          "q": 0,
+          "r": 2,
+          "layer_z": 2,
+          "rel_q": 0,
+          "rel_r": 2
+        },
+        {
+          "q": 1,
+          "r": 2,
+          "layer_z": 0,
+          "rel_q": 1,
+          "rel_r": 2
+        },
+        {
+          "q": 2,
+          "r": 2,
+          "layer_z": 1,
+          "rel_q": 2,
+          "rel_r": 2
+        },
+        {
+          "q": 3,
+          "r": 2,
+          "layer_z": 2,
+          "rel_q": 3,
+          "rel_r": 2
+        }
+      ],
+      "EAST_AMBER_CONDUIT": [
+        {
+          "q": 0,
+          "r": -1,
+          "layer_z": 2,
+          "rel_q": 0,
+          "rel_r": -1
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "layer_z": 0,
+          "rel_q": 1,
+          "rel_r": -1
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "layer_z": 1,
+          "rel_q": 2,
+          "rel_r": -1
+        },
+        {
+          "q": 3,
+          "r": -1,
+          "layer_z": 2,
+          "rel_q": 3,
+          "rel_r": -1
+        }
+      ],
+      "SOUTH_BASALT_TRENCH": [
+        {
+          "q": -2,
+          "r": -1,
+          "layer_z": 0,
+          "rel_q": -2,
+          "rel_r": -1
+        },
+        {
+          "q": -1,
+          "r": -1,
+          "layer_z": 1,
+          "rel_q": -1,
+          "rel_r": -1
+        }
+      ],
+      "WEST_NOIR_ARCHIVE": [
+        {
+          "q": -2,
+          "r": 0,
+          "layer_z": 0,
+          "rel_q": -2,
+          "rel_r": 0
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "layer_z": 1,
+          "rel_q": -1,
+          "rel_r": 0
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "layer_z": 0,
+          "rel_q": -2,
+          "rel_r": 1
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "layer_z": 1,
+          "rel_q": -1,
+          "rel_r": 1
+        },
+        {
+          "q": -2,
+          "r": 2,
+          "layer_z": 0,
+          "rel_q": -2,
+          "rel_r": 2
+        },
+        {
+          "q": -1,
+          "r": 2,
+          "layer_z": 1,
+          "rel_q": -1,
+          "rel_r": 2
+        }
+      ]
+    }
+  }
+}

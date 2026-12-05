@@ -20,40 +20,40 @@
       "active_stream_processors": 576
     }
   },
-  "total_benchmark_wall_seconds": 0.43,
+  "total_benchmark_wall_seconds": 0.432,
   "plane_1_rust_sovereign_firmware": {
     "binary_name": "krystal_sovereign_firmware_rs.dll",
     "binary_size_kb": 16.5,
     "fits_in_32kb_l1i_cache": true,
-    "legacy_acpi_aml_median_us": 490.3,
-    "krystal_kubc_rust_median_us": 39.5,
-    "speedup_x": 12.41,
+    "legacy_acpi_aml_median_us": 714.7,
+    "krystal_kubc_rust_median_us": 88.0,
+    "speedup_x": 8.12,
     "constitutional_rollback_delta_s_zero": true
   },
   "plane_2_retroactive_validator_generator_aggregator": {
-    "baseline_median_ms": 1.7434,
-    "exposed_gen_agg_median_ms": 0.9107,
-    "exposed_p95_ms": 1.4466,
-    "speedup_x": 1.91,
+    "baseline_median_ms": 2.0116,
+    "exposed_gen_agg_median_ms": 0.3468,
+    "exposed_p95_ms": 0.4156,
+    "speedup_x": 5.8,
     "ftz_flushed_subnormals": 128
   },
   "plane_3_openvino_gallium_1mb_tensor_binding": {
-    "usm_64b_aligned_ptr": "0x207ced6d040",
+    "usm_64b_aligned_ptr": "0x28348d98040",
     "standard_copy_tensor_stats": {
       "n": 10,
-      "median_ms": 1.1806,
-      "p95_ms": 2.5264,
-      "std_ms": 0.5551,
-      "min_ms": 1.0012
+      "median_ms": 0.9171,
+      "p95_ms": 1.2405,
+      "std_ms": 0.1602,
+      "min_ms": 0.6442
     },
     "gallium_zero_copy_shared_tensor_stats": {
       "n": 10,
-      "median_ms": 0.0792,
-      "p95_ms": 0.2971,
-      "std_ms": 0.0774,
-      "min_ms": 0.0442
+      "median_ms": 0.0508,
+      "p95_ms": 0.0878,
+      "std_ms": 0.0174,
+      "min_ms": 0.0315
     },
-    "zero_copy_binding_speedup_x": 14.91
+    "zero_copy_binding_speedup_x": 18.05
   },
   "plane_4_openvino_gallium_neural_modules": {
     "vital_max_hp": 6,
@@ -85,10 +85,10 @@
         "nir_subgroup_simd_width": 16,
         "active_stream_processors": 576
       },
-      "usm_64b_aligned_address_hex": "0x207ce74c4c0",
+      "usm_64b_aligned_address_hex": "0x2834a09c0c0",
       "zero_copy_address_parity": true,
-      "cpu_onednn_llvmpipe_median_ms": 0.0995,
-      "gpu_iris_xe_gallium_median_ms": 0.4954,
+      "cpu_onednn_llvmpipe_median_ms": 0.3178,
+      "gpu_iris_xe_gallium_median_ms": 0.4432,
       "cpu_vs_gpu_max_abs_diff": 0.0,
       "parity_verified": true
     },
@@ -161,8 +161,8 @@
     "openvino_gallium_zerocopy_copied_bytes": 0,
     "llm_prefill_tokens_before": 192,
     "llm_prefill_tokens_after_precache": 48,
-    "llm_prefill_instruction_speedup_x": 1.1,
-    "uma_prefetcher_matrix_multiplier_x": 15.33,
+    "llm_prefill_instruction_speedup_x": 1.18,
+    "uma_prefetcher_matrix_multiplier_x": 15.8,
     "differential_gearbox_ipc_multiplier_x": 1.227
   },
   "visual_svg_benchmark_path": "C:\\Users\\dusan\\Documents\\GitHub\\Krystal-stack-platform-framework\\reports\\visual_allocation_and_llm_speed_benchmark.svg",
@@ -172,7 +172,7 @@
     "base_fps": 60.0,
     "boosted_fps": 148.8,
     "fps_multiplier_x": 2.48,
-    "synthesis_latency_us": 169.7,
+    "synthesis_latency_us": 153.8,
     "engine_presets_summary": [
       {
         "code": "ENG_UNREAL_5_VULKAN",
@@ -247,7 +247,7 @@
       "l1d_48kb_zero_copy_hit_rate": 0.986,
       "l2_1280kb_tile_prefetch_hit_rate": 0.954,
       "l3_8mb_shared_ring_hit_rate": 0.928,
-      "measured_simd_cache_burst_ms": 0.1914,
+      "measured_simd_cache_burst_ms": 0.1857,
       "acceleration_mechanism": "64B cache-line alignment + 128B SPSC ring prefetch + zero-heap CSO cache"
     },
     "uma_bus_telemetry_series": {
@@ -321,8 +321,8 @@
       "simulated_duels_n": 1024,
       "recipes_evaluated_total": 4096,
       "total_crafted_power_score": 85354.2,
-      "simulation_wall_ms": 0.2075,
-      "duel_craft_evaluations_per_ms": 19739.8
+      "simulation_wall_ms": 0.2194,
+      "duel_craft_evaluations_per_ms": 18669.1
     },
     "timeline_and_llm_damage": {
       "vital_max_hp": 6,
@@ -330,7 +330,7 @@
       "frame_budget_ms": 16.667,
       "scanout_window_ms": 9.333,
       "shadow_compute_budget_ms": 7.333,
-      "measured_statistical_llm_damage_ms": 0.2892,
+      "measured_statistical_llm_damage_ms": 0.3031,
       "meets_realtime_frame_deadline": true,
       "combat_events_evaluated": 512,
       "mean_hp_damage": 1.607,
@@ -414,7 +414,7 @@
         3
       ],
       "effective_pixel_stream_multiplier_x": 8.0,
-      "dag_execution_ms": 0.2664
+      "dag_execution_ms": 0.2618
     },
     "blender_cycles_comparison": {
       "vital_max_hp": 6,
@@ -426,13 +426,13 @@
         "classroom": 21.2
       },
       "krystal_best_config_hybrid_spm": {
-        "monster": 147.09,
-        "junkshop": 96.29,
-        "classroom": 73.04
+        "monster": 158.79,
+        "junkshop": 105.07,
+        "classroom": 78.89
       },
       "total_composite_score_stock": 93.1,
-      "total_composite_score_krystal": 316.42,
-      "effective_render_acceleration_x": 3.4,
+      "total_composite_score_krystal": 342.75,
+      "effective_render_acceleration_x": 3.68,
       "raytrace_preview": {
         "vital_max_hp": 6,
         "resolution": [
@@ -479,7 +479,7 @@
           }
         ],
         "mean_ambient_occlusion": 0.9307,
-        "preview_render_ms": 10.23,
+        "preview_render_ms": 6.639,
         "raytraced_preview_ppm_path": "C:\\Users\\dusan\\Documents\\GitHub\\Krystal-stack-platform-framework\\artifacts\\arc_raytrace_previews\\intel_arc_predictive_raytrace.ppm"
       }
     }
@@ -539,5 +539,5 @@
       "all_presets_count": 4
     }
   },
-  "attestation_sha256": "fa4be3ec56c3edc3e9c017abd99d366d7320e6779002860408a86dfcc8bd4de3"
+  "attestation_sha256": "066b27286ff2daf368767b959dda24afdb9ab4fd268fdbc6d88c649e618aa2b4"
 }

@@ -20,7 +20,27 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: #070b14; color: var(--text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; touch-action: none; user-select: none; }
     #gl-canvas { display: block; width: 100%; height: 100%; }
     .hud-layer { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 14px; z-index: 10; }
-    .panel { pointer-events: auto; background: var(--bg-panel); border: 1px solid var(--border-panel); border-radius: 12px; }
+    .panel { pointer-events: auto; background: rgba(11, 16, 30, 0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 32px rgba(0,0,0,0.62); }
+    @keyframes cardAnimCryo { 0% { transform: scale(1) translateY(0); } 40% { transform: translateY(-16px) scale(1.12); box-shadow: 0 0 24px #38bdf8; } 100% { transform: scale(1) translateY(0); } }
+    @keyframes cardAnimMeteor { 0% { transform: translateY(-12px) scale(1.1); } 55% { transform: translateY(6px) scale(0.95); box-shadow: 0 0 26px #0ea5e9; } 100% { transform: translateY(0) scale(1); } }
+    @keyframes cardAnimMortar { 0% { transform: rotate(0deg); } 35% { transform: translateY(-14px) rotate(-5deg) scale(1.1); box-shadow: 0 0 26px #a3e635; } 100% { transform: rotate(0deg); } }
+    @keyframes cardAnimShield { 0% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 26px #2dd4bf; border-color: #2dd4bf; } 100% { transform: scale(1); } }
+    @keyframes cardAnimWhirl { 0% { transform: rotate(0deg); } 50% { transform: rotate(10deg) scale(1.08); box-shadow: 0 0 24px #fb7185; } 100% { transform: rotate(0deg); } }
+    @keyframes cardAnimAlgebra { 0% { transform: scale(1); } 45% { transform: skewX(-6deg) translateY(-10px); box-shadow: 0 0 24px #38bdf8; } 100% { transform: skewX(0) translateY(0); } }
+    @keyframes cardAnimBeacon { 0% { transform: scale(1); } 50% { transform: translateY(-10px) scale(1.09); box-shadow: 0 0 24px #fbbf24; } 100% { transform: scale(1); } }
+    @keyframes cardAnimCombo { 0% { transform: scale(1); } 50% { transform: translateY(-14px) scale(1.12); box-shadow: 0 0 28px #fbbf24, 0 0 18px #38bdf8; } 100% { transform: scale(1); } }
+    .card-anim-cryo { animation: cardAnimCryo 0.45s ease; }
+    .card-anim-meteor { animation: cardAnimMeteor 0.50s ease; }
+    .card-anim-mortar { animation: cardAnimMortar 0.52s ease; }
+    .card-anim-shield { animation: cardAnimShield 0.48s ease; }
+    .card-anim-whirl { animation: cardAnimWhirl 0.45s ease; }
+    .card-anim-algebra { animation: cardAnimAlgebra 0.46s ease; }
+    .card-anim-beacon { animation: cardAnimBeacon 0.45s ease; }
+    .card-anim-combo { animation: cardAnimCombo 0.55s ease; }
+    .elem-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 5px; }
+    .elem-pill { cursor: pointer; padding: 3px 2px; border-radius: 5px; font-size: 8.5px; font-weight: 700; text-align: center; border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.85); color: #cbd5e1; }
+    .elem-pill.active { border-color: #fbbf24; color: #fef3c7; background: rgba(251,191,36,0.22); box-shadow: 0 0 8px rgba(251,191,36,0.35); }
+    .queue-pill { font-size: 9px; padding: 2px 5px; border-radius: 4px; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd; margin: 2px 2px 0 0; display: inline-block; }
     .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .unit-card { padding: 7px 11px; display: flex; align-items: center; gap: 10px; min-width: 220px; }
     .hp-pips { display: flex; gap: 4px; margin-top: 3px; }
@@ -270,6 +290,28 @@
         <span>🪙 Truhlice: <strong id="loot-lbl">0/6</strong></span>
         <span>🪨<strong id="ore-lbl">1</strong> 🌿<strong id="herb-lbl">1</strong> ✨<strong id="relic-lbl">0</strong></span>
       </div>
+    </div>
+
+    <div class="panel side-box" id="action-planner-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;">
+        <span>🎛️ Plánovač Sekvencií</span>
+        <span id="control-mode-lbl" style="color:var(--cyan);font-size:8.5px;">Myš:Pohyb · Karty:Útok</span>
+      </div>
+      <div style="font-size:9px;color:var(--muted);margin-top:2px;">Elementálny selektor (algebraická matica):</div>
+      <div class="elem-row" id="elem-selector-row">
+        <button class="elem-pill active" data-elem="CRYO" title="Kryo · Spomalenie">❄️Kryo</button>
+        <button class="elem-pill" data-elem="PHASE_LIGHTNING" title="Fáza · Zrazenie">⚡Fáza</button>
+        <button class="elem-pill" data-elem="MORTAR_FIRE" title="Mortár · Prieboj">🔥Ohň</button>
+        <button class="elem-pill" data-elem="KRYSTAL_RUNE" title="Krystal · Rezonancia">✨Krys</button>
+      </div>
+      <div id="planner-queue-list" style="margin-top:5px;min-height:18px;font-size:9px;color:#cbd5e1;">Fronta prázdna · zvoľ kartu a pridaj ťahy dopredu</div>
+      <div style="display:flex;gap:4px;margin-top:5px;">
+        <button class="act-btn" id="btn-queue-card" style="flex:1;padding:4px 5px;font-size:9.5px;">+ Do Fronty</button>
+        <button class="act-btn cyan-on" id="btn-play-projection" style="flex:1.25;padding:4px 5px;font-size:9.5px;">▶ Projekcia</button>
+        <button class="act-btn" id="btn-introspect" style="padding:4px 6px;font-size:9.5px;" title="Introspekcia krokov uprostred hry">🔍</button>
+        <button class="act-btn" id="btn-clear-queue" style="padding:4px 6px;font-size:9.5px;">✕</button>
+      </div>
+      <div id="introspection-readout" style="margin-top:4px;font-size:8.5px;color:#94a3b8;line-height:1.25;"></div>
     </div>
   </div>
 
@@ -521,19 +563,32 @@
         { id: "DUEL",   label: "⚔️ Skóp: Súbojový [Z]",      fov: 33, height: 15, dist: 20, xOff: 5,  targetEnemy: false },
       ];
 
+      const ELEMENT_AFFINITY = {
+        CRYO: { CRYO: 1.0, PHASE_LIGHTNING: 0.9, MORTAR_FIRE: 1.45, KRYSTAL_RUNE: 1.15 },
+        PHASE_LIGHTNING: { CRYO: 1.45, PHASE_LIGHTNING: 1.0, MORTAR_FIRE: 1.05, KRYSTAL_RUNE: 0.9 },
+        MORTAR_FIRE: { CRYO: 0.85, PHASE_LIGHTNING: 1.1, MORTAR_FIRE: 1.0, KRYSTAL_RUNE: 1.5 },
+        KRYSTAL_RUNE: { CRYO: 1.15, PHASE_LIGHTNING: 1.45, MORTAR_FIRE: 0.95, KRYSTAL_RUNE: 1.0 },
+      };
+
       const CARDS = [
-        { id: "cryo_spear", key: "1", cat: "ÚTOK", name: "Kryo Kopija", desc: "Dosah 4 · Spomalí", dmg: 2, range: 4, aoe: 0, mana: 1, atk: 2, def: 4, rarity: "COMMON", art: "spear" },
-        { id: "ice_meteor", key: "2", cat: "PLOŠNÝ", name: "Ľadový Meteor", desc: "Dosah 5 · Vlna AoE", dmg: 3, range: 5, aoe: 1, mana: 3, atk: 3, def: 5, rarity: "RARE", art: "meteor" },
-        { id: "prism_guard", key: "3", cat: "OBRANA", name: "Prizma Štít", desc: "+2 HP (max 6) & Blok", dmg: 0, heal: 2, range: 2, aoe: 0, mana: 2, atk: 0, def: 6, rarity: "EPIC", art: "shield" },
-        { id: "whirlwind", key: "4", cat: "VÍRIVÝ", name: "Vírivý Sek", desc: "Dosah 2 · Plošne okolo", dmg: 2, range: 2, aoe: 2, mana: 2, atk: 2, def: 2, rarity: "RARE", art: "whirl" },
-        { id: "ext_theory", key: "5", cat: "TEÓRIA", name: "Kryštálový Aegis", desc: "EXT-1 · +1 DMG / +2 HP", dmg: 1, heal: 2, range: 2, aoe: 0, mana: 2, atk: 1, def: 3, rarity: "LEGENDARY", art: "theory" },
+        { id: "cryo_spear", key: "1", cat: "ÚTOK / PASCA", name: "Mrázový Oštep", desc: "Dosah 4 · Zásah & Spomalenie", dmg: 2, range: 4, aoe: 0, mana: 1, atk: 2, def: 4, rarity: "COMMON", art: "spear", element: "CRYO", animClass: "card-anim-cryo" },
+        { id: "ice_meteor", key: "2", cat: "PLOŠNÝ AoE", name: "Kruhová Smršť", desc: "Dosah 5 · Meteor & Prelom", dmg: 3, range: 5, aoe: 1, mana: 3, atk: 3, def: 5, rarity: "RARE", art: "meteor", element: "CRYO", animClass: "card-anim-meteor" },
+        { id: "mortar_salvo", key: "3", cat: "BALISTIKA", name: "Dúhová Baráž", desc: "Dosah 6 · Mortár Oblúk AoE", dmg: 3, range: 6, aoe: 1, isMortar: true, mana: 2, atk: 3, def: 3, rarity: "RARE", art: "mortar", element: "MORTAR_FIRE", animClass: "card-anim-mortar" },
+        { id: "prism_guard", key: "4", cat: "ŠTÍT / KRYT", name: "Fázový Štít", desc: "+2 HP (max 6) · Ochrana", dmg: 0, heal: 2, range: 2, aoe: 0, mana: 2, atk: 0, def: 6, rarity: "EPIC", art: "shield", element: "KRYSTAL_RUNE", animClass: "card-anim-shield" },
+        { id: "whirlwind", key: "5", cat: "KRUH / ČISTKA", name: "Bleskový Vírový Rez", desc: "Dosah 2 · Kruhový Sek", dmg: 2, range: 2, aoe: 2, mana: 2, atk: 2, def: 2, rarity: "RARE", art: "whirl", element: "PHASE_LIGHTNING", animClass: "card-anim-whirl" },
+        { id: "algebraic_pulse", key: "6", cat: "ZÁMKY / REŤAZ", name: "Rúnová Pečať", desc: "Elementálny Reťazový Výboj", dmg: 2, range: 4, aoe: 1, mana: 2, atk: 2, def: 4, rarity: "EPIC", art: "algebra", element: "PHASE_LIGHTNING", animClass: "card-anim-algebra" },
+        { id: "beacon_trap", key: "7", cat: "MANÉVER / NÁSTRAHA", name: "Tieňový Výpad", desc: "Presun / Kotva & Pasca", dmg: 1, range: 3, aoe: 1, mana: 1, atk: 1, def: 5, rarity: "COMMON", art: "beacon", element: "KRYSTAL_RUNE", animClass: "card-anim-beacon" },
+        { id: "ext_theory", key: "8", cat: "KOMBO / PARLEY", name: "Rezolithový Aegis", desc: "+2 DMG · +2 HP · Harmónia", dmg: 2, heal: 2, range: 3, aoe: 1, mana: 3, atk: 2, def: 4, rarity: "LEGENDARY", art: "theory", element: "KRYSTAL_RUNE", animClass: "card-anim-combo" },
       ];
       function getCardIconSvg(art) {
-        if (art === "spear") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 20L19 5M14 4h6v6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="#bae6fd"/></svg>`;
-        if (art === "meteor") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="14" cy="14" r="5" fill="#38bdf8" opacity="0.85"/><path d="M5 4l6 6M9 3l5 5M3 9l5 5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>`;
-        if (art === "shield") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.35)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
-        if (art === "whirl") return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 4a8 8 0 1 1-7.5 10.5" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round"/><path d="M12 4l4 3-4 2" fill="#fb7185"/></svg>`;
-        return `<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.35)" stroke="#fbbf24" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#38bdf8"/></svg>`;
+        if (art === "spear") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 20L19 5M14 4h6v6" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="6" r="2" fill="#bae6fd"/></svg>`;
+        if (art === "meteor") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="14" cy="14" r="5" fill="#38bdf8" opacity="0.85"/><path d="M5 4l6 6M9 3l5 5M3 9l5 5" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>`;
+        if (art === "mortar") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 18Q12 2 20 14" stroke="#a3e635" stroke-width="2.2" stroke-dasharray="3 2"/><circle cx="20" cy="15" r="3" fill="#fb7185"/></svg>`;
+        if (art === "shield") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="rgba(45,212,191,0.35)" stroke="#2dd4bf" stroke-width="2"/></svg>`;
+        if (art === "whirl") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 4a8 8 0 1 1-7.5 10.5" stroke="#fbbf24" stroke-width="2.3" stroke-linecap="round"/><path d="M12 4l4 3-4 2" fill="#fb7185"/></svg>`;
+        if (art === "algebra") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6" height="6" stroke="#2dd4bf" stroke-width="1.8"/><rect x="14" y="14" width="6" height="6" stroke="#fbbf24" stroke-width="1.8"/><path d="M10 7h7v7" stroke="#38bdf8" stroke-width="1.8"/></svg>`;
+        if (art === "beacon") return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,3 17,19 7,19" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="2"/><circle cx="12" cy="9" r="2" fill="#2dd4bf"/></svg>`;
+        return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><polygon points="12,2 20,8 17,20 7,20 4,8" fill="rgba(251,191,36,0.35)" stroke="#fbbf24" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="#38bdf8"/></svg>`;
       }
 
       // Predefined Engine Render Regions + 6 VATS Aim Zones + Throwables + Builds + Duel Modes
@@ -1935,8 +1990,20 @@
       }
 
       function getTargetEnemy() {
-        return units.enemies.find(e => e.id === state.selectedEnemyId && e.hp > 0 && !e.hiddenInLair)
-          || units.enemies.find(e => e.hp > 0 && !e.hiddenInLair) || units.enemies[0];
+        const pinned = units.enemies.find(e => e.id === state.selectedEnemyId && e.hp > 0 && !e.hiddenInLair);
+        if (pinned) return pinned;
+        const hT = tileMap.get(state.heroPos);
+        const living = units.enemies.filter(e => e.hp > 0 && !e.hiddenInLair);
+        if (hT && living.length) {
+          living.sort((a, b) => {
+            const ta = tileMap.get(a.posId), tb = tileMap.get(b.posId);
+            const da = ta ? hexHops(hT, ta) : 999;
+            const db = tb ? hexHops(hT, tb) : 999;
+            return da - db;
+          });
+          return living[0];
+        }
+        return living[0] || units.enemies[0];
       }
 
       function computeHitProbability(hT, eT, zoneIdx = state.aimZoneIdx) {
@@ -2099,13 +2166,20 @@
         }
 
         const tl = document.getElementById("threat-list");
+        const selCard = CARDS[state.selectedCard] || CARDS[0];
+        const actElem = state.activeElementSelector || selCard.element || "CRYO";
         tl.innerHTML = units.enemies.filter(e => !e.hiddenInLair).map((en) => {
           const et = tileMap.get(en.posId);
           const dist = (hT && et) ? hexHops(hT, et) : 99;
           const isTarget = en.id === state.selectedEnemyId;
+          const inReach = dist <= (selCard.range || 4);
+          const pHit = Math.round(computeHitProbability(hT, et, state.aimZoneIdx) * 100);
+          const mult = (ELEMENT_AFFINITY[actElem] || ELEMENT_AFFINITY.CRYO)[en.element || "CRYO"] || 1.0;
+          const expDmg = inReach ? ((selCard.dmg || 0) * mult * (pHit / 100)).toFixed(1) : "0.0";
+          const markTag = en.hp <= 0 ? "💀" : (!inReach ? "🔒mimo" : (Number(expDmg) >= en.hp ? "🔥LETHAL" : "🎯v-dosahu"));
           return `<div class="threat-row ${en.aggro && en.hp > 0 ? "aggro" : ""}" data-eid="${en.id}" style="${isTarget ? "outline:1px solid #38bdf8;" : ""}${en.hp <= 0 ? "opacity:0.45;" : ""}">
-            <span>${en.name}</span>
-            <span>${en.hp > 0 ? `❤️${en.hp}/${en.maxHp} · ${dist}b` : "💀 Padol"}</span>
+            <span>${en.name} <small style="color:var(--gold);">${markTag}</small></span>
+            <span>${en.hp > 0 ? `❤️${en.hp}/${en.maxHp} · ${dist}b · ${expDmg}⚔️` : "💀 Padol"}</span>
           </div>`;
         }).join("");
         tl.querySelectorAll(".threat-row").forEach((row) => {
@@ -2292,43 +2366,108 @@
         toast(`${th.label} -> ${tgt.name} (${zone.label}, ${Math.round(pHit * 100)}%)!`, "#fbbf24");
       }
 
+      function playCardMoveAnimation(card, hT, tgt, eT) {
+        if (!card || !hT) return;
+        const targetTile = eT || hT;
+        const yaw = Math.atan2(targetTile.x - hT.x, targetTile.z - hT.z);
+        const dx = targetTile.x - hT.x, dz = targetTile.z - hT.z;
+        const dist = Math.hypot(dx, dz) || 1.0;
+        const ux = dx / dist, uz = dz / dist;
+        const lungeDist = eT ? Math.min(dist * 0.78, 2.45) : 0.85;
+        const midPos = { x: targetTile.x - ux * 0.45, y: Math.max(hT.elev, targetTile.elev), z: targetTile.z - uz * 0.45 };
+
+        if (units.hero) {
+          units.hero.model.rotation.y = yaw;
+          const clipMap = {
+            cryo_spear: ["Throw", "1H_Ranged_Shoot"],
+            ice_meteor: ["Spellcast_Raise", "2H_Melee_Attack_Overhead"],
+            mortar_salvo: ["Throw", "2H_Melee_Attack_Chop"],
+            prism_guard: ["Block", "Blocking"],
+            whirlwind: ["2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Slice"],
+            algebraic_pulse: ["Spellcast_Shoot", "1H_Melee_Attack_Slice_Diagonal"],
+            beacon_trap: ["1H_Melee_Attack_Jump_Chop", "Running_A"],
+            ext_theory: ["2H_Melee_Attack_Spin", "Spellcast_Raise"],
+          };
+          units.hero.playClip(clipMap[card.id] || ["1H_Melee_Attack_Chop"], true);
+          state.heroLungeAnim = {
+            anchorX: hT.x, anchorY: hT.elev + 0.10, anchorZ: hT.z,
+            dx: ux * lungeDist, dz: uz * lungeDist,
+            t: 0, dur: card.id === "whirlwind" ? 0.46 : 0.36, hitFired: false,
+          };
+        }
+
+        const colorMap = {
+          CRYO: 0x38bdf8,
+          PHASE_LIGHTNING: 0x2dd4bf,
+          MORTAR_FIRE: 0xfb7185,
+          KRYSTAL_RUNE: 0xfbbf24,
+        };
+        const fxCol = colorMap[card.element] || 0x38bdf8;
+        spawnBladeSlashArc(midPos, yaw, fxCol, card.aoe > 0 ? 1.55 : 1.15);
+        spawnWhetSparks(tgt ? tgt.ctrl : units.hero, fxCol, 12);
+
+        // Opponent contact choreography (stagger / block tremor / hit flash on contact)
+        if (tgt && tgt.hp > 0) {
+          tgt.ctrl.model.rotation.y = yaw + Math.PI;
+          tgt.ctrl.playClip(card.heal ? ["Block", "Hit_A"] : ["Hit_B", "Hit_A"], true);
+          spawnShockwave(targetTile.x, targetTile.elev, targetTile.z, fxCol, card.aoe > 0 ? 3.8 : 2.1);
+        }
+      }
+
       function selectOrUseCard(cardIdx) {
         const c = CARDS[cardIdx];
         if (!c) return;
         state.selectedCard = cardIdx;
-        state.mortarArmed = false;
+        state.mortarArmed = Boolean(c.isMortar);
+        const cardEl = document.querySelector(`.card-btn[data-card="${cardIdx}"]`);
+        if (cardEl && c.animClass) {
+          cardEl.classList.remove(c.animClass);
+          void cardEl.offsetWidth;
+          cardEl.classList.add(c.animClass);
+        }
         const bld = HERO_BUILDS[state.buildIdx % HERO_BUILDS.length];
         state.cardCooldowns[cardIdx] = 2.0 * bld.cdMult;
+        const hT = tileMap.get(state.heroPos);
+        let tgt = getTargetEnemy();
+        let eT = tgt ? tileMap.get(tgt.posId) : null;
+        if (c.dmg > 0 && hT && (!tgt || !eT || hexHops(hT, eT) > c.range)) {
+          const nearestInReach = units.enemies
+            .filter(e => e.hp > 0 && !e.hiddenInLair && tileMap.get(e.posId) && hexHops(hT, tileMap.get(e.posId)) <= c.range)
+            .sort((a, b) => hexHops(hT, tileMap.get(a.posId)) - hexHops(hT, tileMap.get(b.posId)))[0];
+          if (nearestInReach) {
+            tgt = nearestInReach;
+            eT = tileMap.get(tgt.posId);
+            state.selectedEnemyId = tgt.id;
+          }
+        }
+        const actElem = state.activeElementSelector || c.element || "CRYO";
+        const elemMult = tgt ? ((ELEMENT_AFFINITY[actElem] || ELEMENT_AFFINITY.CRYO)[tgt.element || "CRYO"] || 1.0) : 1.0;
+        playCardMoveAnimation(c, hT, tgt, eT);
+
         if (c.heal) {
           state.heroHp = Math.min(VITAL_MAX_HP, state.heroHp + c.heal);
           state.shieldActive = true;
           if (units.hero) units.hero.playClip(["Block", "Blocking", "Cheer"], true);
-          const hT = tileMap.get(state.heroPos);
-          if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0x2dd4bf, 3.2);
-          let strikeMsg = "";
-          if (c.dmg > 0) {
-            const tgt = getTargetEnemy();
-            const eT = tgt ? tileMap.get(tgt.posId) : null;
-            if (tgt && hT && eT && hexHops(hT, eT) <= c.range) {
-              strikeEnemy(tgt, c);
-              strikeMsg = ` + Výboj -> ${tgt.name}`;
-            } else {
-              strikeMsg = ` (útok v dosahu ${c.range})`;
-            }
-          }
-          toast(`🛡️ ${c.name}: +${c.heal} HP (max ${VITAL_MAX_HP}) & Blok${strikeMsg}`, "#2dd4bf");
-        } else if (c.id === "whirlwind") {
-          const hT = tileMap.get(state.heroPos);
+          if (hT) spawnShockwave(hT.x, hT.elev, hT.z, c.id === "ext_theory" ? 0xfbbf24 : 0x2dd4bf, 3.6);
+        }
+
+        if (c.id === "whirlwind" || (c.aoe > 0 && c.dmg > 0)) {
           let hitCount = 0;
           state.explorePeace = false;
-          if (hT) {
-            if (units.hero) units.hero.playClip(["2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Slice"], true);
-            spawnWhetSparks(units.hero, 0x38bdf8, 14);
-            spawnShockwave(hT.x, hT.elev, hT.z, 0x38bdf8, 5.2);
+          const centerT = (c.id === "whirlwind" || !eT) ? hT : eT;
+          if (centerT) {
+            if (units.hero) units.hero.playClip([c.id === "whirlwind" ? "2H_Melee_Attack_Spin" : "Spellcast_Raise", "Throw"], true);
+            spawnWhetSparks(units.hero, c.isMortar ? 0xa3e635 : 0x38bdf8, 14);
+            spawnShockwave(centerT.x, centerT.elev, centerT.z, c.id === "algebraic_pulse" ? 0x2dd4bf : (c.isMortar ? 0xfb7185 : 0x38bdf8), 4.8);
+            if (c.isMortar && hT) {
+              const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), new THREE.MeshBasicMaterial({ color: 0xa3e635 }));
+              scene.add(ball);
+              activeProjectiles.push({ mesh: ball, from: hT, to: centerT, t: 0, dmg: Math.max(1, Math.round(c.dmg * elemMult)), isEnemy: false, spin: true, zoneLabel: actElem, targetEnemy: tgt });
+            }
             units.enemies.forEach((en) => {
-              const eT = tileMap.get(en.posId);
-              if (en.hp > 0 && !en.hiddenInLair && eT && hexHops(hT, eT) <= c.range) {
-                const dmg = c.dmg + state.dmgBonus + bld.bonusDmg;
+              const enT = tileMap.get(en.posId);
+              if (en.hp > 0 && !en.hiddenInLair && enT && hexHops(centerT, enT) <= Math.max(1, c.aoe) && (!hT || hexHops(hT, centerT) <= c.range)) {
+                const dmg = Math.max(1, Math.round((c.dmg + state.dmgBonus + bld.bonusDmg) * elemMult));
                 en.hp = Math.max(0, en.hp - dmg);
                 en.aggro = true;
                 en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : ["Hit_A", "Hit_B"], true);
@@ -2339,9 +2478,21 @@
             if (hitCount > 0) { triggerAdrenalineFlash(); grantXp(12 * hitCount); }
           }
           evaluateQuests();
-          toast(hitCount > 0 ? `🌪️ Mor ho! Vírivý Sek zasiahol ${hitCount} nepriateľov!` : "🌪️ Vírivý Sek — priblíž sa do 2 hexov!", hitCount > 0 ? "#a3e635" : "#fbbf24");
-        } else {
-          toast(`🃏 Karta: ${c.name} (ťukni na nepriateľa v dosahu ${c.range})`, "#38bdf8");
+          toast(`🃏 ${c.name} [${actElem}]: zásah ${hitCount} cieľov (${c.isMortar ? "Mortár AoE" : "Plošná vlna"})`, hitCount > 0 ? "#a3e635" : "#38bdf8");
+        } else if (c.dmg > 0) {
+          if (tgt && hT && eT && hexHops(hT, eT) <= c.range) {
+            strikeEnemy(tgt, c);
+            if (c.id === "cryo_spear") {
+              const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 1.5, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+              scene.add(spear);
+              activeProjectiles.push({ mesh: spear, from: hT, to: eT, t: 0, dmg: 0, isEnemy: false, spin: true });
+            }
+            toast(`🃏 ${c.name} [${actElem} ×${elemMult}] -> ${tgt.name}!`, "#38bdf8");
+          } else {
+            toast(`🃏 ${c.name}: označ cieľ myšou v dosahu ${c.range} hexov!`, "#fbbf24");
+          }
+        } else if (c.heal) {
+          toast(`🛡️ ${c.name}: +${c.heal} HP (max ${VITAL_MAX_HP}) & Blok`, "#2dd4bf");
         }
         renderHud();
       }
@@ -2508,10 +2659,14 @@
           return;
         }
 
+        // Control invariant: Mouse ONLY selects/marks enemies or moves Hero — NEVER triggers direct attacks
         const enemyOnTile = units.enemies.find(e => e.hp > 0 && e.posId === targetTile.id);
         if (enemyOnTile) {
           state.selectedEnemyId = enemyOnTile.id;
-          if (hops <= card.range && card.dmg > 0) { strikeEnemy(enemyOnTile, card); return; }
+          updateAimArc(hT, targetTile, state.mortarArmed);
+          toast(`🎯 Cieľ ${enemyOnTile.name} označený myšou — útoč voľbou karty [1-8] alebo cez Plánovač!`, "#38bdf8");
+          renderHud();
+          return;
         }
 
         const isEnterableBuilding = CASTLE_KEEPS.includes(targetTile.id) || (SHOP_IDS.has(targetTile.id) && hops <= 1);
@@ -2765,14 +2920,12 @@
           const br = b.dataset.branch || "INVESTIGATE_CLUES";
           if (br === "APPLY_ALCHEMICAL_OIL") applyWitcherBladeOil();
           else if (br === "CHALLENGE_DIRECT_DUEL") {
-            const tgt = getTargetEnemy();
-            const card = CARDS[state.selectedCard] || CARDS[0];
-            if (tgt) strikeEnemy(tgt, card);
+            selectOrUseCard(state.selectedCard || 0);
           }
           triggerWitcherMedallion(br);
         });
       });
-      document.getElementById("btn-mortar").addEventListener("click", () => { state.mortarArmed = !state.mortarArmed; renderHud(); toast(state.mortarArmed ? "🎯 Mortár pripravený!" : "Mortár zrušený", "#a3e635"); });
+      document.getElementById("btn-mortar").addEventListener("click", () => { selectOrUseCard(2); });
       document.getElementById("btn-eagle").addEventListener("click", triggerEagleFlight);
       document.getElementById("btn-recon").addEventListener("click", triggerEagleReconSweep);
       function cycleCameraScope() {
@@ -3214,6 +3367,126 @@
       document.querySelectorAll(".comm-btn").forEach((btn) => {
         btn.addEventListener("click", () => sendZeroGCUmaComm(btn.dataset.comm));
       });
+
+      // Multi-Round Action Sequence Planner, AI Card Awareness & Element Selectors
+      state.activeElementSelector = state.activeElementSelector || "CRYO";
+      state.plannedQueue = state.plannedQueue || [];
+
+      function renderPlannerQueue() {
+        const ql = document.getElementById("planner-queue-list");
+        if (!ql) return;
+        if (!state.plannedQueue.length) {
+          ql.textContent = "Fronta prázdna · zvoľ kartu a pridaj ťahy dopredu";
+          return;
+        }
+        ql.innerHTML = state.plannedQueue.map((st, idx) => {
+          const c = CARDS[st.cardIdx] || CARDS[0];
+          return `<span class="queue-pill">K${idx + 1}: ${c.name} [${st.element}]</span>`;
+        }).join("");
+      }
+
+      document.querySelectorAll("#elem-selector-row .elem-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          state.activeElementSelector = pill.dataset.elem || "CRYO";
+          document.querySelectorAll("#elem-selector-row .elem-pill").forEach((p) => {
+            p.classList.toggle("active", p.dataset.elem === state.activeElementSelector);
+          });
+          toast(`🧬 Elementálny selektor: ${state.activeElementSelector}`, "#fbbf24");
+          renderHud();
+        });
+      });
+
+      const btnQueue = document.getElementById("btn-queue-card");
+      if (btnQueue) {
+        btnQueue.addEventListener("click", () => {
+          if (state.plannedQueue.length >= 8) {
+            toast("⚠️ Max 8 kôl naplánovaných naraz", "#fbbf24");
+            return;
+          }
+          state.plannedQueue.push({
+            cardIdx: state.selectedCard || 0,
+            element: state.activeElementSelector || "CRYO",
+            targetEnemyId: state.selectedEnemyId,
+          });
+          renderPlannerQueue();
+          toast(`📋 Kolo ${state.plannedQueue.length}: pridaná karta ${(CARDS[state.selectedCard] || CARDS[0]).name}`, "#38bdf8");
+        });
+      }
+
+      const btnClearQueue = document.getElementById("btn-clear-queue");
+      if (btnClearQueue) {
+        btnClearQueue.addEventListener("click", () => {
+          state.plannedQueue = [];
+          renderPlannerQueue();
+          toast("🧹 Fronta sekvencií vyčistená", "#94a3b8");
+        });
+      }
+
+      const btnPlayProj = document.getElementById("btn-play-projection");
+      if (btnPlayProj) {
+        btnPlayProj.addEventListener("click", () => {
+          if (!state.plannedQueue.length) {
+            toast("⚠️ Pridaj najprv aspoň 1 kartu do fronty!", "#fbbf24");
+            return;
+          }
+          const snapshot = state.plannedQueue.slice();
+          state.plannedQueue = [];
+          renderPlannerQueue();
+          toast(`▶️ Spúšťam projekciu ${snapshot.length} kôl...`, "#2dd4bf");
+          snapshot.forEach((step, idx) => {
+            setTimeout(() => {
+              state.activeElementSelector = step.element;
+              if (step.targetEnemyId) state.selectedEnemyId = step.targetEnemyId;
+              selectOrUseCard(step.cardIdx);
+            }, idx * 650);
+          });
+        });
+      }
+
+      window.KrystalActionPlanner = {
+        getAvailableCardMovesForAI: () => CARDS.map((c, idx) => ({
+          index: idx,
+          id: c.id,
+          name: c.name,
+          category: c.cat,
+          element: c.element,
+          range: c.range,
+          aoe: c.aoe,
+          isMortar: Boolean(c.isMortar),
+          cooldownRemaining: Math.max(0, state.cardCooldowns[idx] || 0),
+          ready: (state.cardCooldowns[idx] || 0) <= 0,
+        })),
+        interactWithNpcViaCardOrDialogue: (npcCommandOrCardIdx) => {
+          if (typeof npcCommandOrCardIdx === "number") return selectOrUseCard(npcCommandOrCardIdx);
+          return sendZeroGCUmaComm(String(npcCommandOrCardIdx || "GREET_ENVOY"));
+        },
+        runMidgameIntrospection: () => {
+          const living = units.enemies.filter(e => e.hp > 0 && !e.hiddenInLair);
+          const nearTgt = getTargetEnemy();
+          const snap = {
+            observerOnly: true,
+            vitalHp: `${state.heroHp}/${VITAL_MAX_HP}`,
+            uma: Number(state.umaUtil.toFixed(3)),
+            elem: state.activeElementSelector || "CRYO",
+            readyCards: CARDS.filter((_, i) => (state.cardCooldowns[i] || 0) <= 0).length,
+            nearestOrMarkedTarget: nearTgt ? nearTgt.name : "None",
+            threatsAlive: living.length,
+            queueLen: state.plannedQueue.length,
+          };
+          const out = document.getElementById("introspection-readout");
+          if (out) {
+            out.textContent = `🔍 Introspect: HP ${snap.vitalHp} · UMA ${snap.uma} · Cieľ ${snap.nearestOrMarkedTarget} · Karty ${snap.readyCards}/8 · Fronta ${snap.queueLen}`;
+          }
+          return snap;
+        },
+      };
+      const btnIntro = document.getElementById("btn-introspect");
+      if (btnIntro) {
+        btnIntro.addEventListener("click", () => {
+          const snap = window.KrystalActionPlanner.runMidgameIntrospection();
+          toast(`🔍 Introspekcia: ${snap.nearestOrMarkedTarget} · UMA ${snap.uma} · Karty ${snap.readyCards}/8`, "#2dd4bf");
+        });
+      }
       document.getElementById("btn-atlas").addEventListener("click", () => {
         const am = document.getElementById("slovakia-atlas-modal");
         am.classList.toggle("open");
@@ -3555,8 +3828,8 @@
           else if (k === "s" || ev.key === "ArrowDown") moveInteriorRunner(0, -1);
           return;
         }
-        if (k === "1" || k === "2" || k === "3" || k === "4" || k === "5") selectOrUseCard(Number(k) - 1);
-        else if (k === "q") { state.mortarArmed = !state.mortarArmed; renderHud(); }
+        if (/^[1-8]$/.test(k)) selectOrUseCard(Number(k) - 1);
+        else if (k === "q") selectOrUseCard(2);
         else if (k === "e") triggerEagleFlight();
         else if (k === "r") triggerEagleReconSweep();
         else if (k === "f") activateSharpen();

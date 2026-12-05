@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "vital_max_hp_invariant": 6,
+  "uma_ceiling": 0.78,
+  "visual_engines": [
+    {
+      "engine_id": "KrystalEngineV2_WebGL2",
+      "pipeline_mode": "TRIPLANAR_INSTANCED_SHADER",
+      "frame_contract": "128B_SPSC_ZERO_COPY",
+      "npu_shadow_offload": true,
+      "narrative_projection_rule": "Render(S) != S via HUD SVG/CSS telemetry overlay",
+      "memory_preset": "LOW_MEM_UMA_SHADOW_BALANCED",
+      "bound_narrative_seed": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+      "bound_aspect_scores": {
+        "economy_scarcity": 0.6909,
+        "peaceful_diplomacy": 0.9008,
+        "sacred_zone_sanctuary": 0.555,
+        "frontier_exploration": 0.759,
+        "synthetic_research": 0.9205
+      },
+      "vital_max_hp_invariant": 6
+    },
+    {
+      "engine_id": "Godot4_Vulkan_MultiMesh",
+      "pipeline_mode": "FORWARD_PLUS_HEX_TERRAIN",
+      "frame_contract": "MORTAR_HEX_TEMPLATE_V4",
+      "npu_shadow_offload": true,
+      "narrative_projection_rule": "Deterministic GDScript Quest Ledger signal stream",
+      "memory_preset": "LOW_MEM_NPU_QUANT_INT8",
+      "bound_narrative_seed": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+      "bound_aspect_scores": {
+        "economy_scarcity": 0.6909,
+        "peaceful_diplomacy": 0.9008,
+        "sacred_zone_sanctuary": 0.555,
+        "frontier_exploration": 0.759,
+        "synthetic_research": 0.9205
+      },
+      "vital_max_hp_invariant": 6
+    },
+    {
+      "engine_id": "BabylonJS_XR_Canvas",
+      "pipeline_mode": "PBR_LIGHTMAP_HOLOGRAM_OVERLAY",
+      "frame_contract": "ASYNC_WASM_TENSOR_BRIDGE",
+      "npu_shadow_offload": false,
+      "narrative_projection_rule": "Spatial hologram placard bound to sanctuary totem nodes",
+      "memory_preset": "LOW_MEM_STREAMING_CONSERVE",
+      "bound_narrative_seed": "Fázové zosúladenie pre aspekt 'synthetic_research': preferovať relé kódy [102, 103, 104] pod rozpočtom tepelnej dane UMA=0.26.",
+      "bound_aspect_scores": {
+        "economy_scarcity": 0.6909,
+        "peaceful_diplomacy": 0.9008,
+        "sacred_zone_sanctuary": 0.555,
+        "frontier_exploration": 0.759,
+        "synthetic_research": 0.9205
+      },
+      "vital_max_hp_invariant": 6
+    }
+  ],
+  "lexicon_style": "Techno-Mythic Noir",
+  "render_projection_only": true
+}
