@@ -45,6 +45,13 @@ CRITICAL_PYTHON_MODULES: List[str] = [
     "projects/last_tribe_vulkan_hybrid_showcase/render_pipeline_algorithms.py",
     "projects/last_tribe_vulkan_hybrid_showcase/purposeful_artifact_forge.py",
     "projects/last_tribe_vulkan_hybrid_showcase/purposeful_scenario_synthesizer.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/lost_heaven_hybrid.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/lost_heaven_scenarios.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/dual_game_modes.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/future_scene_sensor_bridge.py",
+    "projects/last_tribe_vulkan_hybrid_showcase/procedural_sector_generator.py",
+    "krystal_kernel/smef_three_space.py",
+    "benchmarks/smef_lost_heaven_benchmark.py",
 ]
 
 
@@ -86,6 +93,7 @@ def run_mvp_verification_gate(*, run_pytest: bool = True) -> Dict[str, Any]:
                 "-m",
                 "pytest",
                 "tests/test_kmttm_pvp_hybrid_community_build.py",
+                "tests/test_smef_three_space_and_lost_heaven.py",
                 "-q",
             ],
             cwd=str(REPO_ROOT),

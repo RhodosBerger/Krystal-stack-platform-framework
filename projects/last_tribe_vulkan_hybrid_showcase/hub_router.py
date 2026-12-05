@@ -15,11 +15,12 @@ Constitutional Invariants:
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 
-from krystal_kernel.constants import VITAL_MAX_HP, ContractViolation
+from krystal_kernel.constants import UMA_SATURATION_THRESHOLD, VITAL_MAX_HP, ContractViolation
 from projects.last_tribe_vulkan_hybrid_showcase.action_knowledge_model import ActionKnowledgeBase
 from projects.last_tribe_vulkan_hybrid_showcase.derived_game_pattern_io_modules import (
     evaluate_all_derived_pattern_io,
@@ -52,6 +53,32 @@ from projects.last_tribe_vulkan_hybrid_showcase.best_practices_game_engine impor
 from projects.last_tribe_vulkan_hybrid_showcase.experimental_theory_aggregator import (
     aggregate_experimental_theories,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.lost_heaven_hybrid import (
+    create_initial_lost_heaven_state,
+    evaluate_lost_heaven_hybrid_step,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.lost_heaven_scenarios import (
+    LostHeavenConvoySession,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.dual_game_modes import (
+    DUAL_GAME_MODES_SPEC,
+    resolve_demo_teaser_action,
+    validate_dual_modes_schema,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.future_scene_sensor_bridge import (
+    FutureSceneSensorBridge,
+    UnknownFrameSlot,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.procedural_sector_generator import (
+    craft_combat_item,
+    gather_materials_along_travel,
+    generate_geodetic_adventure_biome,
+    generate_procedural_sector,
+)
+
+_LOST_HEAVEN_SESSION = LostHeavenConvoySession()
+_TEASER_DEMAND_COUNTER: Dict[str, int] = {}
+_FUTURE_SENSOR_BRIDGE = FutureSceneSensorBridge()
 from projects.last_tribe_vulkan_hybrid_showcase.purposeful_artifact_forge import (
     GEOMETRY_BLUEPRINTS,
     PURPOSE_DEFINITIONS,
@@ -117,12 +144,77 @@ def _read_capped_json_body(handler: Any) -> Dict[str, Any]:
     return parsed
 
 
+_UI_TELEMETRY_EVENTS: List[Dict[str, Any]] = []
+_UI_TELEMETRY_TOTAL: int = 0
+_UI_TELEMETRY_SURFACES: Dict[str, int] = {}
+
+
+def record_ui_telemetry_event(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Records bounded cross-UI telemetry while enforcing VITAL_MAX_HP and UMA < 0.78."""
+    global _UI_TELEMETRY_TOTAL
+    uma = float(payload.get("uma_utilization", 0.34))
+    fps = float(payload.get("fps", 60.0))
+    vital_hp = int(payload.get("vital_hp", VITAL_MAX_HP))
+    if not math.isfinite(uma) or uma < 0.0 or uma >= UMA_SATURATION_THRESHOLD:
+        raise ContractViolation(
+            f"Telemetry UMA {uma} violates < {UMA_SATURATION_THRESHOLD} (Delta S = 0)",
+            violation_code="ERR_TELEMETRY_UMA",
+        )
+    if not math.isfinite(fps) or fps < 0.0:
+        raise ContractViolation("Telemetry FPS must be finite and >= 0", violation_code="ERR_TELEMETRY_FPS")
+    if vital_hp < 0 or vital_hp > VITAL_MAX_HP:
+        raise ContractViolation(
+            f"Telemetry vital_hp {vital_hp} violates VITAL_MAX_HP == {VITAL_MAX_HP}",
+            violation_code="ERR_TELEMETRY_HP",
+        )
+
+    surface = str(payload.get("surface", "unknown_surface"))[:48]
+    event_type = str(payload.get("event_type", "ui_action"))[:48]
+    entry = {
+        "surface": surface,
+        "event_type": event_type,
+        "fps": round(fps, 1),
+        "uma_utilization": round(uma, 4),
+        "vital_hp": vital_hp,
+        "detail": payload.get("detail") if isinstance(payload.get("detail"), dict) else {},
+        "ts_iso": str(payload.get("ts_iso", ""))[:32],
+    }
+    _UI_TELEMETRY_EVENTS.insert(0, entry)
+    if len(_UI_TELEMETRY_EVENTS) > 120:
+        del _UI_TELEMETRY_EVENTS[120:]
+    _UI_TELEMETRY_TOTAL += 1
+    _UI_TELEMETRY_SURFACES[surface] = _UI_TELEMETRY_SURFACES.get(surface, 0) + 1
+    return {
+        "status": "OK",
+        "vital_max_hp": VITAL_MAX_HP,
+        "total_tracked": _UI_TELEMETRY_TOTAL,
+        "surfaces": dict(_UI_TELEMETRY_SURFACES),
+        "recent_events": _UI_TELEMETRY_EVENTS[:20],
+    }
+
+
 def handle_showcase_request(handler: Any, method: str) -> None:
     parsed = urlparse(handler.path)
     route = parsed.path.rstrip("/")
     qs = parse_qs(parsed.query)
 
     try:
+        if route == "/api/showcase/telemetry_track":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                handler.send_json(record_ui_telemetry_event(body))
+                return
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "total_tracked": _UI_TELEMETRY_TOTAL,
+                    "surfaces": dict(_UI_TELEMETRY_SURFACES),
+                    "recent_events": _UI_TELEMETRY_EVENTS[:25],
+                }
+            )
+            return
+
         if method == "GET" and route == "/api/showcase/status":
             audit = BranchAlignmentDebugger.audit_workspace_and_branches()
             go_obs = UnthrottledGoCoreObserverAndArCorpusBridge.scrape_isolated_telemetry_snapshot()
@@ -301,10 +393,77 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                 player_hp=int(body.get("player_hp", VITAL_MAX_HP)),
                 enemy_hp=int(body.get("enemy_hp", VITAL_MAX_HP)),
                 difficulty=str(body.get("difficulty", qs.get("difficulty", ["tactical_fair"])[0])),
+                movement_archetype=str(body.get("movement_archetype", qs.get("archetype", ["FLANK_SKIRMISHER"])[0])),
                 wave_disturbance_delta_psi=float(body.get("wave_disturbance_delta_psi", 0.12)),
                 uma_utilization=float(body.get("uma_utilization", 0.34)),
             )
             handler.send_json(res)
+            return
+
+        if route == "/api/showcase/witcher_contract":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = TacticalEnemyDirector.synthesize_witcher_contract_encounter(
+                sector_id=str(body.get("sector_id", qs.get("sector_id", ["SEC_TATRY_DUNAJ_01"])[0])),
+                city_key=str(body.get("city_key", qs.get("city", ["bratislava_castle_danube"])[0])),
+                player_q=int(body.get("player_q", qs.get("pq", ["0"])[0])),
+                player_r=int(body.get("player_r", qs.get("pr", ["0"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0])),
+                chosen_branch=body.get("branch", qs.get("branch", [None])[0]),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/mode_showcase":
+            city_key = str(qs.get("city", ["bratislava_castle_danube"])[0])
+            uma = float(qs.get("uma", ["0.34"])[0])
+            if not math.isfinite(uma) or uma < 0.0 or uma >= UMA_SATURATION_THRESHOLD:
+                raise ContractViolation(f"UMA {uma} violates < {UMA_SATURATION_THRESHOLD} (Delta S = 0)", violation_code="ERR_MODE_UMA")
+            sector = generate_geodetic_adventure_biome(city_key=city_key, traversal_index=0, uma_utilization=uma)
+            witcher = TacticalEnemyDirector.synthesize_witcher_contract_encounter(
+                sector_id=sector["sector_id"], city_key=city_key, uma_utilization=uma
+            )
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "authoritative_state": {
+                        "vital_max_hp": VITAL_MAX_HP,
+                        "uma_utilization": uma,
+                        "sector_id": sector["sector_id"],
+                        "city_key": city_key,
+                        "render_ne_state": True,
+                    },
+                    "projections": [
+                        {
+                            "mode_id": "WITCHER_3D_CONTRACT",
+                            "title": "3D Tatry & Dunaj · Zaklínačský Súboj",
+                            "url": "/api/showcase/krystal_engine_v2",
+                            "visual_spec": "Three.js PBR + Blender GLB + Symplectic Dual Lunge",
+                            "summary": witcher["witcher_contract"]["title"],
+                        },
+                        {
+                            "mode_id": "LOST_HEAVEN_NOIR_CONVOY",
+                            "title": "Lost Heaven Noir · Mestský Konvoj",
+                            "url": "/api/showcase/lost_heaven_hybrid",
+                            "visual_spec": "Canvas 2D Noir-Gold + Three-Space T7 Sync",
+                            "summary": sector["geodetic_biome_anchor"]["biome_archetype"],
+                        },
+                        {
+                            "mode_id": "TABLETOP_CODEX_VATS",
+                            "title": "Kódex & WebGL2 Taktická Aréna",
+                            "url": "/api/showcase/best_practices_game",
+                            "visual_spec": "6-Zone VATS + KMB1 Bitboard + Hex Strategy",
+                            "summary": f"{len(sector['hex_plates'])} hex plates / {len(sector['travel_roads'])} roads",
+                        },
+                        {
+                            "mode_id": "MISSION_CONTROL_STATE_B",
+                            "title": "Design System v2.0 & Live Telemetria",
+                            "url": "/ui-kit",
+                            "visual_spec": "Obsidian Flat Bento + Cross-UI Telemetry Ring",
+                            "summary": f"Aesthetic score {sector['aesthetic_synthesis']['overall_aesthetic_score']}",
+                        },
+                    ],
+                }
+            )
             return
         if route == "/api/showcase/pattern_io":
             body = _read_capped_json_body(handler) if method == "POST" else {}
@@ -975,6 +1134,184 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                 vital_hp=int(body.get("hero_hp", VITAL_MAX_HP)),
             )
             handler.send_json(enc)
+            return
+
+        if route == "/api/showcase/lost_heaven_hybrid":
+            lh_path = Path(__file__).resolve().parent / "web" / "lost_heaven_hybrid.html"
+            if not lh_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {lh_path.name}"}, status=404)
+                return
+            handler.send_text(lh_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
+            return
+
+        if route == "/api/showcase/lost_heaven_api":
+            global _LOST_HEAVEN_SESSION
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            req_action = str(body.get("action", "init"))
+            if req_action == "reset":
+                _LOST_HEAVEN_SESSION = LostHeavenConvoySession()
+                res = create_initial_lost_heaven_state(
+                    profile_id=str(body.get("profile_id", "RENDER_BALANCED_UMA")),
+                    uma_utilization=float(body.get("uma_utilization", 0.36)),
+                )
+                res["session_telemetry"] = _LOST_HEAVEN_SESSION.export_telemetry()
+            elif req_action == "dispatch_convoy":
+                res = _LOST_HEAVEN_SESSION.dispatch_convoy_horizon(
+                    mcp_cause=str(body.get("mcp_cause", "BALANCED_NOMINAL")),
+                    t7_phase=str(body.get("t7_phase", "SHADOW_COMPUTE")),
+                    uma_utilization=float(body.get("uma_utilization", 0.34)),
+                    residual_by_district=body.get("residual_by_district")
+                    if isinstance(body.get("residual_by_district"), dict)
+                    else None,
+                    tolerance_c=float(body.get("tolerance_c", 2.0)),
+                )
+            elif method != "POST" or req_action == "init" or not isinstance(body.get("state"), dict):
+                profile = str(body.get("profile_id", qs.get("profile", ["RENDER_BALANCED_UMA"])[0]))
+                uma = float(body.get("uma_utilization", qs.get("uma", ["0.36"])[0]))
+                res = create_initial_lost_heaven_state(profile_id=profile, uma_utilization=uma)
+                res["session_telemetry"] = _LOST_HEAVEN_SESSION.export_telemetry()
+            else:
+                res = _LOST_HEAVEN_SESSION.step_district(
+                    district_id=body.get("district_id"),
+                    profile_id=body.get("profile_id"),
+                    mcp_cause=body.get("mcp_cause"),
+                    t7_phase=body.get("t7_phase"),
+                    uma_utilization=body.get("uma_utilization"),
+                    vital_hp=body.get("vital_hp"),
+                    residual_temp_c=float(body.get("residual_temp_c", 0.12)),
+                    tolerance_c=float(body.get("tolerance_c", 2.0)),
+                    action=req_action,
+                )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/dual_game_modes":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            if method == "POST":
+                res = resolve_demo_teaser_action(
+                    teaser_item_id=str(body.get("teaser_item_id", "")),
+                    action=str(body.get("action", "shadow_preview")),
+                    owned_dlc_packs=body.get("owned_dlc_packs")
+                    if isinstance(body.get("owned_dlc_packs"), list)
+                    else None,
+                    uma_utilization=float(body.get("uma_utilization", 0.34)),
+                    interest_counter=_TEASER_DEMAND_COUNTER,
+                )
+                handler.send_json(res)
+                return
+            val = validate_dual_modes_schema()
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "validation": val,
+                    "spec": DUAL_GAME_MODES_SPEC,
+                    "teaser_interest": dict(_TEASER_DEMAND_COUNTER),
+                }
+            )
+            return
+
+        if route == "/api/showcase/future_scene_sensor":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            act = str(body.get("action", "precache_and_sample"))
+            slot_id = str(body.get("slot_id", qs.get("slot_id", ["E7_THERMAL_MOTION"])[0]))
+            if method == "POST" and act == "materialize":
+                res = _FUTURE_SENSOR_BRIDGE.materialize_sensor_output(
+                    slot_id=slot_id,
+                    measured_value=float(body.get("measured_value", 62.1)),
+                    mcp_cause=str(body.get("mcp_cause", "ROW_MISS")),
+                    tolerance_override=float(body["tolerance_override"]) if "tolerance_override" in body else None,
+                )
+                handler.send_json(res)
+                return
+            if method == "POST" and act == "register_dependency":
+                deps = _FUTURE_SENSOR_BRIDGE.register_forward_dependency(
+                    slot_id=slot_id,
+                    consumer_id=str(body.get("consumer_id", "CentralIslandBridgeShader")),
+                    stage=str(body.get("stage", "SCENE_PRECACHE")),
+                    rollback_class=str(body.get("rollback_class", "SHADOW_PURE")),
+                    max_tolerance=float(body.get("max_tolerance", 2.0)),
+                )
+                handler.send_json({"status": "OK", "slot_id": slot_id, "dependencies": deps})
+                return
+            slot = UnknownFrameSlot(
+                slot_id=slot_id,
+                dimension=str(body.get("dimension", "Celsius")),
+                allowed_range=(
+                    float(body.get("range_min", 58.0)),
+                    float(body.get("range_max", 66.0)),
+                ),
+                current_measured_anchor=float(body.get("anchor", 60.0)),
+                predicted_target=float(body.get("predicted_target", 62.0)),
+                confidence=float(body.get("confidence", 0.85)),
+            )
+            res = _FUTURE_SENSOR_BRIDGE.precache_story_and_sample_sensor(
+                story_id=str(body.get("story_id", "LOST_HEAVEN_BRIDGE_CROSSING")),
+                slot=slot,
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.34"])[0])),
+                t7_phase=str(body.get("t7_phase", qs.get("t7", ["SHADOW_COMPUTE"])[0])),
+                mcp_cause=str(body.get("mcp_cause", "ROW_MISS")),
+                supersample_factor=int(body.get("supersample_factor", 2)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/procedural_sector":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            act = str(body.get("action", qs.get("action", ["generate"])[0]))
+            uma_val = float(body.get("base_uma_floor", qs.get("uma", ["0.14"])[0]))
+            city_val = body.get("city") or qs.get("city", [None])[0]
+            sector_id = str(body.get("sector_id", qs.get("sector_id", ["SEC_LOST_HEAVEN_01"])[0]))
+            traversal_idx = int(body.get("traversal_index", qs.get("traversal_index", ["0"])[0]))
+
+            if method == "POST" and act == "craft":
+                res = craft_combat_item(
+                    recipe_id=str(body.get("recipe_id", "TATRA_SWORD")),
+                    inventory=dict(body.get("inventory", {"ore": 1, "herb": 0, "relic": 1})),
+                    hero_hp=int(body.get("hero_hp", VITAL_MAX_HP)),
+                    uma_utilization=float(body.get("uma_utilization", uma_val)),
+                )
+                handler.send_json(res)
+                return
+
+            if city_val:
+                res = generate_geodetic_adventure_biome(
+                    city_key=str(city_val),
+                    traversal_index=traversal_idx,
+                    uma_utilization=float(body.get("uma_utilization", max(0.20, uma_val))),
+                )
+            else:
+                raw_ml = body.get("ml_pattern_coords")
+                ml_coords = (
+                    [(float(p[0]), float(p[1])) for p in raw_ml]
+                    if isinstance(raw_ml, list)
+                    else None
+                )
+                res = generate_procedural_sector(
+                    sector_id=sector_id,
+                    traversal_index=traversal_idx,
+                    base_uma_floor=uma_val,
+                    ml_pattern_coords=ml_coords,
+                )
+
+            if act == "gather":
+                node_id = str(
+                    body.get(
+                        "node_id",
+                        qs.get("node_id", [res["resource_nodes"][0]["node_id"]])[0],
+                    )
+                )
+                gather_res = gather_materials_along_travel(
+                    sector_manifest=res,
+                    node_id=node_id,
+                    travel_distance_hex=int(body.get("travel_distance_hex", qs.get("travel_distance_hex", ["4"])[0])),
+                    inventory=dict(body.get("inventory", {})) if isinstance(body.get("inventory"), dict) else None,
+                    uma_utilization=float(body.get("uma_utilization", 0.34)),
+                    roll_seed=str(body.get("roll_seed", "travel_roll_0")),
+                )
+                handler.send_json({"status": "OK", "gather_result": gather_res, "sector": res})
+                return
+
+            handler.send_json({"status": "OK", **res})
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

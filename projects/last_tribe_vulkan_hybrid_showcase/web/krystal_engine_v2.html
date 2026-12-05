@@ -113,6 +113,10 @@
     body.mode-interior #interior-dock { display: flex; }
     body.mode-interior #interior-status-panel { display: block; }
     #adrenaline-flash { position: fixed; inset: 0; pointer-events: none; z-index: 22; opacity: 0; transition: opacity .18s; background: radial-gradient(circle at center, transparent 48%, rgba(251,113,133,0.42) 86%, rgba(251,191,36,0.55) 100%); box-shadow: inset 0 0 90px rgba(251,113,133,0.75); }
+    #witcher-contract-panel { width: 100%; padding: 7px 9px; font-family: ui-monospace, monospace; font-size: 9.5px; border-color: rgba(251, 191, 36, 0.45); background: linear-gradient(180deg, rgba(24, 18, 12, 0.94), rgba(11, 15, 24, 0.94)); }
+    .tools-dropdown { position: relative; display: inline-block; }
+    .tools-dropdown-menu { display: none; position: absolute; bottom: 112%; left: 0; min-width: 225px; padding: 7px; border-radius: 10px; background: rgba(10, 14, 24, 0.98); border: 1px solid rgba(56, 189, 248, 0.42); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72); z-index: 40; flex-direction: column; gap: 4px; }
+    .tools-dropdown.open .tools-dropdown-menu, .tools-dropdown:hover .tools-dropdown-menu { display: flex; }
   </style>
 </head>
 <body>
@@ -152,6 +156,21 @@
       </div>
       <div id="formation-readout-lbl" style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.18);color:var(--sky);font-size:9px;line-height:1.35;">
         ⬡ Formácia: Klin Štítov · Horali · Interpose
+      </div>
+    </div>
+
+    <div id="witcher-contract-panel" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-weight:700;">
+        <span>🐺 Zaklínačský Kontrakt</span>
+        <span id="witcher-oil-lbl" style="color:var(--cyan);">Olej: 0×</span>
+      </div>
+      <div id="witcher-contract-title" style="color:#fef3c7;margin-top:3px;font-weight:700;">Kontrakt: Prízrak Dunajských Terás</div>
+      <div id="witcher-weakness-lbl" style="color:#cbd5e1;margin-top:2px;line-height:1.3;">Slabina: Olej proti Prízrakom (+1 DMG) · Quen/Igni</div>
+      <div class="comm-grid" style="margin-top:5px;">
+        <button class="comm-btn" id="btn-medallion" title="Medailón: odhalí slabiny a suroviny okolo hrdinu">🐺 Medailón</button>
+        <button class="comm-btn" id="btn-blade-oil" title="Naniesť Olej na čepeľ (1🌿 -> +1 DMG & Quen štít)">🧪 Olej (1🌿)</button>
+        <button class="comm-btn witcher-branch-btn" data-branch="APPLY_ALCHEMICAL_OIL" style="border-color:rgba(251,191,36,0.45);">⚗️ Príprava</button>
+        <button class="comm-btn witcher-branch-btn" data-branch="CHALLENGE_DIRECT_DUEL" style="border-color:rgba(251,113,133,0.45);">⚔️ Priamy Súboj</button>
       </div>
     </div>
   </div>
@@ -334,24 +353,41 @@
     </div>
 
     <div id="tools-drawer" class="panel">
-      <button id="btn-recon" class="act-btn" title="[R] Orlí prieskum Tatier & Podolia v chunkoch">🔭 Prieskum [R]</button>
-      <button id="btn-craft" class="act-btn" title="[K] Podtatranský Crafting">🔨 Crafting [K]</button>
-      <button id="btn-scope" class="act-btn" title="[Z] Taktické skopy kamery">📷 Skóp [Z]</button>
-      <button id="btn-cam-reset" class="act-btn" title="[X] Zarovnať kameru na hrdinu">🧭 Zarovnať [X]</button>
-      <button id="btn-labyrinth" class="act-btn" title="[L] Prepínaj 8 rozšírených vzorov rozloženia">🧩 Vzor [L]</button>
-      <button id="btn-map-scale" class="act-btn" title="[N] Mierka Slovenska (1.0× / 1.5× / 2.4×)">📐 Mierka SR [N]</button>
-      <button id="btn-autorun" class="act-btn" title="[G] Auto-beh na quest">🧭 Auto-Beh [G]</button>
-      <button id="btn-autocombat" class="act-btn" title="[T] Dota/LoL Auto-útoky">⚔️ Auto-Boj [T]</button>
-      <button id="btn-recruit" class="act-btn" title="[H] Verbovať aliančné vojsko (💎2)">🏳️ Verbovať [H]</button>
-      <button id="btn-retreat" class="act-btn" title="[Y] Taktický ústup">💨 Ústup [Y]</button>
-      <button id="btn-build" class="act-btn" title="[B] Prepínaj buildy/triedy hrdinu">🛡️ Build: Strážca</button>
-      <button id="btn-race" class="act-btn" title="Prepínaj rasu/kmeň (Horali, Podolanci, Bralní, Víli Mágovia)">⛰️ Kmeň: Horali</button>
-      <button id="btn-doctrine" class="act-btn" title="Prepínaj taktiku strážcov (Interpose, Falanga ΔS=0, Krytý Ústup)">🛡️ Taktika: Zachytenie</button>
-      <button id="btn-mode" class="act-btn" title="[M] Režim: Kampaň, Duel 1v1, Survival">🎭 Režim: Kampaň</button>
-      <button id="btn-weather" class="act-btn" title="[V] Počasie & Blesky">☀️ Jasno [V]</button>
-      <button id="btn-env-skin" class="act-btn" title="Prepínaj biómy">🌲 Tatry & Podolie</button>
-      <button id="btn-render-algo" class="act-btn cyan-on" title="Prepínaj 3D Render Pipeline: ULTRA GLSL / BALANCED UMA / ESPORTS FAST">⚡ Render: ULTRA GLSL</button>
-      <a id="btn-best-practices-game" href="/api/showcase/best_practices_game" class="act-btn gold" style="text-decoration:none;" title="Otvoriť hru Kódex Lepších Praktík">🏛️ Kódex Hra</a>
+      <div class="tools-dropdown">
+        <button class="act-btn cyan-on" type="button">🗺️ Svet &amp; Kamera ▾</button>
+        <div class="tools-dropdown-menu">
+          <button id="btn-recon" class="act-btn" title="[R] Orlí prieskum Tatier & Podolia v chunkoch">🔭 Prieskum [R]</button>
+          <button id="btn-scope" class="act-btn" title="[Z] Taktické skopy kamery">📷 Skóp [Z]</button>
+          <button id="btn-cam-reset" class="act-btn" title="[X] Zarovnať kameru na hrdinu">🧭 Zarovnať [X]</button>
+          <button id="btn-labyrinth" class="act-btn" title="[L] Prepínaj 8 rozšírených vzorov rozloženia">🧩 Vzor [L]</button>
+          <button id="btn-map-scale" class="act-btn" title="[N] Mierka Slovenska (1.0× / 1.5× / 2.4×)">📐 Mierka SR [N]</button>
+          <button id="btn-weather" class="act-btn" title="[V] Počasie & Blesky">☀️ Jasno [V]</button>
+          <button id="btn-env-skin" class="act-btn" title="Prepínaj biómy">🌲 Tatry &amp; Podolie</button>
+        </div>
+      </div>
+      <div class="tools-dropdown">
+        <button class="act-btn gold" type="button">⚔️ Boj, Build &amp; Taktika ▾</button>
+        <div class="tools-dropdown-menu">
+          <button id="btn-craft" class="act-btn" title="[K] Podtatranský Crafting">🔨 Crafting [K]</button>
+          <button id="btn-autorun" class="act-btn" title="[G] Auto-beh na quest">🧭 Auto-Beh [G]</button>
+          <button id="btn-autocombat" class="act-btn" title="[T] Dota/LoL Auto-útoky">⚔️ Auto-Boj [T]</button>
+          <button id="btn-recruit" class="act-btn" title="[H] Verbovať aliančné vojsko (💎2)">🏳️ Verbovať [H]</button>
+          <button id="btn-retreat" class="act-btn" title="[Y] Taktický ústup">💨 Ústup [Y]</button>
+          <button id="btn-build" class="act-btn" title="[B] Prepínaj buildy/triedy hrdinu">🛡️ Build: Strážca</button>
+          <button id="btn-race" class="act-btn" title="Prepínaj rasu/kmeň (Horali, Podolanci, Bralní, Víli Mágovia)">⛰️ Kmeň: Horali</button>
+          <button id="btn-doctrine" class="act-btn" title="Prepínaj taktiku strážcov (Interpose, Falanga ΔS=0, Krytý Ústup)">🛡️ Taktika: Zachytenie</button>
+          <button id="btn-mode" class="act-btn" title="[M] Režim: Kampaň, Duel 1v1, Survival">🎭 Režim: Kampaň</button>
+        </div>
+      </div>
+      <div class="tools-dropdown">
+        <button class="act-btn" type="button">⚡ Render &amp; Portály ▾</button>
+        <div class="tools-dropdown-menu">
+          <button id="btn-render-algo" class="act-btn cyan-on" title="Prepínaj 3D Render Pipeline: ULTRA GLSL / BALANCED UMA / ESPORTS FAST">⚡ Render: ULTRA GLSL</button>
+          <a id="btn-best-practices-game" href="/api/showcase/best_practices_game" class="act-btn gold" style="text-decoration:none;" title="Otvoriť hru Kódex Lepších Praktík">🏛️ Kódex Hra</a>
+          <a id="btn-lost-heaven-hybrid" href="/api/showcase/lost_heaven_hybrid" class="act-btn cyan-on" style="text-decoration:none;" title="Otvoriť hybrid Lost Heaven × Krystal Stack">🌆 Lost Heaven</a>
+          <a href="/" class="act-btn" style="text-decoration:none;" title="Návrat na Mission Control 127.0.0.1:8080">🏠 Hlavný Hub (:8080)</a>
+        </div>
+      </div>
     </div>
 
     <div id="overworld-dock" class="panel bottom-dock">
@@ -637,6 +673,16 @@
         lightningFlash: 0,
         heroQueue: [],
         heroStepAnim: null,
+        heroLungeAnim: null,
+        heroRecoilAnim: null,
+        cameraShake: 0,
+        bladeOilCharges: 0,
+        medallionCooldown: 0,
+        witcherContract: {
+          title: "Kontrakt: Prízrak Dunajských Terás",
+          weakness_oil: "Olej proti Prízrakom (+1 DMG) · Quen/Igni",
+          active_branch: "INVESTIGATE_CLUES",
+        },
         eagleFlight: null,
         eagleReconSweep: 0,
         hoveredHex: null,
@@ -1038,7 +1084,9 @@
       const activeOrbs = [];
       const activeShockwaves = [];
       const activeSparks = [];
+      const activeSlashes = [];
       const sparkGeo = new THREE.BoxGeometry(0.09, 0.09, 0.22);
+      const slashArcGeo = new THREE.RingGeometry(0.68, 1.54, 22, 1, -0.35, Math.PI * 1.12);
       const gltfLoader = new THREE.GLTFLoader();
       const units = { hero: null, allyMage: null, forestMage: null, eagle: null, enemies: [] };
 
@@ -1226,6 +1274,73 @@
           ctrl.playClip(["1H_Melee_Attack_Slice_Horizontal", "Idle_Combat", "2H_Melee_Idle"], true, null, 0.85);
         }, 0.78);
         spawnWhetSparks(ctrl, sparkColor, 10);
+      }
+
+      // Symplectic Real-Battle Choreography Helpers (Fast-Render Pooled Ribbons + Mutual Lunge/Recoil)
+      function spawnBladeSlashArc(originPos, yawAngle, tintHex = 0x38bdf8, scale = 1.0) {
+        const reg = PREDEFINED_REGIONS[state.unlockedSector] || PREDEFINED_REGIONS[1];
+        if (activeSlashes.length >= Math.min(12, reg.particleCap)) {
+          const oldest = activeSlashes.shift();
+          scene.remove(oldest.mesh);
+          oldest.mesh.material.dispose();
+        }
+        const mat = new THREE.MeshBasicMaterial({
+          color: tintHex,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.92,
+        });
+        const mesh = new THREE.Mesh(slashArcGeo, mat);
+        mesh.position.set(originPos.x, originPos.y + 1.15, originPos.z);
+        mesh.rotation.set(Math.PI * 0.42, yawAngle, (Math.random() - 0.5) * 0.75);
+        mesh.scale.setScalar(scale);
+        scene.add(mesh);
+        activeSlashes.push({ mesh, t: 0, spinDir: Math.random() < 0.5 ? 1 : -1, baseYaw: yawAngle });
+      }
+
+      function applyWitcherBladeOil() {
+        if (state.herbs < 1) {
+          toast("⚠️ Na alchymistický olej potrebuješ 1🌿 Bylinu!", "#fbbf24");
+          return;
+        }
+        state.herbs -= 1;
+        state.bladeOilCharges = Math.min(6, state.bladeOilCharges + 3);
+        state.shieldActive = true;
+        triggerBladeSharpening(units.hero, 0xa3e635);
+        const hT = tileMap.get(state.heroPos);
+        if (hT) spawnShockwave(hT.x, hT.elev, hT.z, 0xfbbf24, 3.6);
+        renderHud();
+        toast(`🧪 Olej na čepeľ nanesený (${state.bladeOilCharges}× +1 DMG + Quen kryt)!`, "#a3e635");
+      }
+
+      function triggerWitcherMedallion(branchOverride = null) {
+        const hT = tileMap.get(state.heroPos);
+        if (hT) {
+          spawnShockwave(hT.x, hT.elev, hT.z, 0xfbbf24, 7.2);
+          spawnWhetSparks(units.hero, 0xfbbf24, 12);
+        }
+        if (units.hero) units.hero.playClip(["Interact", "Cheer", "Spellcasting"], true);
+        units.enemies.forEach((en) => {
+          if (en.hp <= 0 || en.hiddenInLair) return;
+          const et = tileMap.get(en.posId);
+          if (et && hT && hexHops(hT, et) <= 6) {
+            spawnShockwave(et.x, et.elev, et.z, 0xfb7185, 3.8);
+          }
+        });
+        const branchQ = branchOverride ? `&branch=${encodeURIComponent(branchOverride)}` : "";
+        fetch(`/api/showcase/witcher_contract?city=bratislava_castle_danube${branchQ}`)
+          .then((r) => r.json())
+          .then((data) => {
+            if (data && data.witcher_contract) {
+              state.witcherContract = data.witcher_contract;
+              renderHud();
+            }
+          })
+          .catch(() => {});
+        toast(`🐺 Medailón zavibroval: ${state.witcherContract.title} (${state.witcherContract.weakness_oil})`, "#fbbf24");
+        if (window.KrystalTracker) {
+          window.KrystalTracker.track("witcher_medallion", { branch: branchOverride || "SCAN", contract: state.witcherContract.title }, state.umaUtil, state.heroHp);
+        }
       }
 
       let hexInstMesh = null;
@@ -1759,7 +1874,7 @@
           units.forestMage = { ctrl: createCharacterCtrl(mageAllyG, mT, 1.50, 0.9), posId: "m2_s4", cooldown: 0 };
         }
 
-        const makeEnemy = (id, name, gltf, spawnId, maxHp, isRanged, speed, scale) => {
+        const makeEnemy = (id, name, gltf, spawnId, maxHp, isRanged, speed, scale, archetype = "FLANK_SKIRMISHER") => {
           const t = tileMap.get(spawnId);
           if (!gltf || !t) return null;
           const face = hT ? Math.atan2(hT.x - t.x, hT.z - t.z) : 0;
@@ -1773,17 +1888,20 @@
           scene.add(ring);
           return {
             id, name, spawnId, posId: spawnId, hp: maxHp, maxHp, isRanged, speed,
+            archetype,
             ctrl, ring, aggro: false, slowed: false,
             attackCooldown: 1.5 + Math.random() * 1.4, sharpenTimer: 1.0 + Math.random() * 2.0,
+            clashTimer: 1.8 + Math.random() * 1.5, flankPhase: Math.random() * Math.PI * 2,
+            windupTimer: 0, lungeAnim: null, recoilAnim: null,
             stepMove: null, queue: [],
           };
         };
 
         units.enemies = [
-          makeEnemy("boss", "💀 Kostlivý Boss", bossG, "m5_s2", VITAL_MAX_HP, false, 0.95, 1.78),
-          makeEnemy("skel_mage", "🔥 Černokňažník", skelMageG, "m8_s0", 4, true, 0.88, 1.48),
-          makeEnemy("barbarian", "🪓 Berserker", barbG, "m12_s4", 4, false, 1.02, 1.62),
-          makeEnemy("rogue", "🗡️ Tieňový Vrah", rogueG, "m15_s2", 4, false, 1.15, 1.54),
+          makeEnemy("boss", "💀 Kostlivý Boss", bossG, "m5_s2", VITAL_MAX_HP, false, 0.95, 1.78, "APEX_DUELIST"),
+          makeEnemy("skel_mage", "🔥 Černokňažník", skelMageG, "m8_s0", 4, true, 0.88, 1.48, "CASTER_KITE"),
+          makeEnemy("barbarian", "🪓 Berserker", barbG, "m12_s4", 4, false, 1.02, 1.62, "HEAVY_BERSERKER"),
+          makeEnemy("rogue", "🗡️ Tieňový Vrah", rogueG, "m15_s2", 4, false, 1.15, 1.54, "FLANK_SKIRMISHER"),
         ].filter(Boolean);
 
         // Concealed Boss-Fight Reinforcement inside Open Cavern Pass m8_s4 (never clipped inside mountain!)
@@ -1893,6 +2011,12 @@
         document.getElementById("dmg-bonus-lbl").textContent = String(state.dmgBonus + bannerBonus);
         const ehEl = document.getElementById("eagle-hp-lbl");
         if (ehEl) ehEl.textContent = `${state.eagleHp}/${state.eagleMaxHp}`;
+        const oilEl = document.getElementById("witcher-oil-lbl");
+        if (oilEl) oilEl.textContent = `Olej: ${state.bladeOilCharges || 0}×`;
+        const wcTitleEl = document.getElementById("witcher-contract-title");
+        if (wcTitleEl && state.witcherContract) wcTitleEl.textContent = state.witcherContract.title || "Kontrakt: Prízrak Dunajských Terás";
+        const wcWeakEl = document.getElementById("witcher-weakness-lbl");
+        if (wcWeakEl && state.witcherContract) wcWeakEl.textContent = `Slabina: ${state.witcherContract.weakness_oil || "Olej proti Prízrakom (+1 DMG)"}`;
         document.getElementById("btn-autorun").classList.toggle("cyan-on", state.autoRun);
         const acBtn = document.getElementById("btn-autocombat");
         if (acBtn) acBtn.classList.toggle("cyan-on", state.autoCombat || state.autopilotActive);
@@ -2231,7 +2355,12 @@
         const zone = BODY_ZONES[state.aimZoneIdx % BODY_ZONES.length];
         const pHit = computeHitProbability(hT, eT, state.aimZoneIdx);
         const landed = Math.random() <= pHit;
-        const dmg = landed ? Math.max(1, (card.dmg || 2) + state.dmgBonus + bld.bonusDmg + (state.eagleHp > 0 ? 1 : 0) + (state.alliesRecruited > 0 ? 1 : 0) + zone.bonusDmg) : 0;
+        const oilBonus = state.bladeOilCharges > 0 ? 1 : 0;
+        if (oilBonus > 0) state.bladeOilCharges = Math.max(0, state.bladeOilCharges - 1);
+        if (window.KrystalTracker) {
+          window.KrystalTracker.track("combat_lunge", { card: card.id, enemy: en.id, landed, oil: oilBonus > 0 }, state.umaUtil, state.heroHp);
+        }
+        const dmg = landed ? Math.max(1, (card.dmg || 2) + state.dmgBonus + oilBonus + bld.bonusDmg + (state.eagleHp > 0 ? 1 : 0) + (state.alliesRecruited > 0 ? 1 : 0) + zone.bonusDmg) : 0;
         if (dmg > 0) {
           en.hp = Math.max(0, en.hp - dmg);
           if (card.id === "cryo_spear" || zone.id.includes("leg") || zone.id === "knee") en.slowed = true;
@@ -2239,12 +2368,42 @@
           grantXp(en.hp <= 0 ? 22 : 10);
           if (en.id === "boss") checkBossLairReinforcement(en);
         }
+        const yawToEnemy = Math.atan2(eT.x - hT.x, eT.z - hT.z);
+        const dVecX = eT.x - hT.x, dVecZ = eT.z - hT.z;
+        const dMag = Math.hypot(dVecX, dVecZ) || 1.0;
+        const ux = dVecX / dMag, uz = dVecZ / dMag;
+        const clashDist = Math.min(dMag * 0.72, 2.25);
+
         if (units.hero) {
-          units.hero.model.rotation.y = Math.atan2(eT.x - hT.x, eT.z - hT.z);
-          units.hero.playClip(["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"], true);
-          spawnWhetSparks(units.hero, landed ? 0x38bdf8 : 0x94a3b8, 8);
+          units.hero.model.rotation.y = yawToEnemy;
+          units.hero.playClip(["1H_Melee_Attack_Jump_Chop", "1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal"], true);
+          state.heroLungeAnim = {
+            anchorX: hT.x, anchorY: hT.elev + 0.10, anchorZ: hT.z,
+            dx: ux * clashDist, dz: uz * clashDist,
+            t: 0, dur: 0.38, hitFired: false,
+          };
+          spawnBladeSlashArc(
+            { x: hT.x + ux * (clashDist * 0.82), y: Math.max(hT.elev, eT.elev), z: hT.z + uz * (clashDist * 0.82) },
+            yawToEnemy,
+            oilBonus > 0 ? 0xfbbf24 : (landed ? 0x38bdf8 : 0x94a3b8),
+            1.15
+          );
+          spawnWhetSparks(units.hero, oilBonus > 0 ? 0xfbbf24 : (landed ? 0x38bdf8 : 0x94a3b8), 10);
         }
-        en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : (landed ? ["Hit_A", "Hit_B"] : ["Dodge_Backward"]), true);
+        // Mutual combat animation on enemy: knockback stagger on hit OR lateral dodge + counter-slash on miss!
+        en.ctrl.model.rotation.y = Math.atan2(hT.x - eT.x, hT.z - eT.z);
+        en.ctrl.playClip(en.hp <= 0 ? ["Death_A"] : (landed ? ["Hit_A", "Hit_B"] : ["Dodge_Backward", "Block_Attack"]), true);
+        if (en.hp > 0) {
+          en.recoilAnim = {
+            dx: landed ? ux * 0.68 : -uz * 0.82,
+            dz: landed ? uz * 0.68 : ux * 0.82,
+            t: 0, dur: 0.30,
+          };
+          if (!landed) {
+            spawnBladeSlashArc({ x: eT.x - ux * 0.45, y: eT.elev, z: eT.z - uz * 0.45 }, yawToEnemy + Math.PI, 0xfbbf24, 0.92);
+          }
+        }
+        state.cameraShake = landed ? 0.26 : 0.14;
         spawnShockwave(eT.x, eT.elev, eT.z, landed ? 0xfb7185 : 0x94a3b8, 4.0);
         if (landed && card.aoe > 0) {
           units.enemies.forEach((other) => {
@@ -2493,24 +2652,56 @@
         if (best) { state.heroQueue = [best.id]; if (units.hero) units.hero.playClip(["Running_A", "Walking_A"], false); }
       }
 
-      function enemyPerformAttack(en, hT) {
+      function enemyPerformAttack(en, hT, visualSparOnly = false) {
         if (!en || en.hp <= 0 || !hT) return;
         const eT = tileMap.get(en.posId);
         if (!eT) return;
-        en.ctrl.model.rotation.y = Math.atan2(hT.x - eT.x, hT.z - eT.z);
-        if (en.isRanged) {
+        const dx = hT.x - eT.x, dz = hT.z - eT.z;
+        const distM = Math.hypot(dx, dz) || 1.0;
+        const ux = dx / distM, uz = dz / distM;
+        const yawToHero = Math.atan2(dx, dz);
+        en.ctrl.model.rotation.y = yawToHero;
+
+        if (en.isRanged && !visualSparOnly) {
           en.ctrl.playClip(["Spellcast_Shoot", "Spellcasting"], true);
+          en.recoilAnim = { dx: -uz * 0.55, dz: ux * 0.55, t: 0, dur: 0.34 }; // CASTER_KITE sidestep
+          spawnBladeSlashArc({ x: eT.x + ux * 0.7, y: eT.elev, z: eT.z + uz * 0.7 }, yawToHero, 0xa855f7, 0.9);
           const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
           scene.add(bolt);
           activeProjectiles.push({ mesh: bolt, from: eT, to: hT, t: 0, dmg: 1, isEnemy: true });
         } else {
-          en.ctrl.playClip(["1H_Melee_Attack_Jump_Chop", "2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Slice"], true);
-          spawnWhetSparks(en.ctrl, 0xfb7185, 7);
-          const dmg = state.shieldActive ? 0 : 1;
-          state.shieldActive = false;
+          const strikeClips = en.archetype === "HEAVY_BERSERKER"
+            ? ["2H_Melee_Attack_Spin", "1H_Melee_Attack_Jump_Chop"]
+            : ["1H_Melee_Attack_Jump_Chop", "Dualwield_Melee_Attack_Slice", "1H_Melee_Attack_Slice_Horizontal"];
+          en.ctrl.playClip(strikeClips, true);
+          const lungeReach = Math.min(distM * 0.78, 2.85);
+          en.lungeAnim = {
+            anchorX: eT.x, anchorY: eT.elev + 0.10, anchorZ: eT.z,
+            dx: ux * lungeReach, dz: uz * lungeReach,
+            t: 0, dur: 0.44,
+          };
+          spawnBladeSlashArc(
+            { x: eT.x + ux * (lungeReach * 0.85), y: Math.max(hT.elev, eT.elev), z: eT.z + uz * (lungeReach * 0.85) },
+            yawToHero,
+            visualSparOnly ? 0xfbbf24 : 0xfb7185,
+            en.archetype === "HEAVY_BERSERKER" ? 1.35 : 1.1
+          );
+          spawnWhetSparks(en.ctrl, visualSparOnly ? 0xfbbf24 : 0xfb7185, 9);
+          const blocked = visualSparOnly || state.shieldActive;
+          const dmg = blocked ? 0 : 1;
+          if (!visualSparOnly) state.shieldActive = false;
           if (dmg > 0 && state.heroHp > 0) state.heroHp = Math.max(0, state.heroHp - dmg);
-          if (units.hero) units.hero.playClip(dmg === 0 ? ["Block_Attack"] : ["Hit_A"], true);
-          spawnShockwave(hT.x, hT.elev, hT.z, dmg === 0 ? 0x2dd4bf : 0xfb7185, 3.2);
+          if (units.hero) {
+            units.hero.model.rotation.y = Math.atan2(eT.x - hT.x, eT.z - hT.z);
+            units.hero.playClip(blocked ? ["Block_Attack", "1H_Melee_Attack_Slice_Horizontal"] : ["Hit_A"], true);
+            state.heroRecoilAnim = {
+              dx: blocked ? ux * 0.26 : ux * 0.56,
+              dz: blocked ? uz * 0.26 : uz * 0.56,
+              t: 0, dur: 0.26,
+            };
+          }
+          state.cameraShake = blocked ? 0.14 : 0.26;
+          spawnShockwave(hT.x, hT.elev, hT.z, blocked ? 0x2dd4bf : 0xfb7185, 3.4);
         }
       }
 
@@ -2565,6 +2756,22 @@
 
       document.getElementById("btn-sharpen").addEventListener("click", activateSharpen);
       document.getElementById("btn-bullet").addEventListener("click", activateBulletTime);
+      const medBtn = document.getElementById("btn-medallion");
+      if (medBtn) medBtn.addEventListener("click", () => triggerWitcherMedallion());
+      const oilBtn = document.getElementById("btn-blade-oil");
+      if (oilBtn) oilBtn.addEventListener("click", applyWitcherBladeOil);
+      document.querySelectorAll(".witcher-branch-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const br = b.dataset.branch || "INVESTIGATE_CLUES";
+          if (br === "APPLY_ALCHEMICAL_OIL") applyWitcherBladeOil();
+          else if (br === "CHALLENGE_DIRECT_DUEL") {
+            const tgt = getTargetEnemy();
+            const card = CARDS[state.selectedCard] || CARDS[0];
+            if (tgt) strikeEnemy(tgt, card);
+          }
+          triggerWitcherMedallion(br);
+        });
+      });
       document.getElementById("btn-mortar").addEventListener("click", () => { state.mortarArmed = !state.mortarArmed; renderHud(); toast(state.mortarArmed ? "🎯 Mortár pripravený!" : "Mortár zrušený", "#a3e635"); });
       document.getElementById("btn-eagle").addEventListener("click", triggerEagleFlight);
       document.getElementById("btn-recon").addEventListener("click", triggerEagleReconSweep);
@@ -3551,6 +3758,27 @@
                 renderHud();
               }
             }
+          } else if (state.heroLungeAnim) {
+            state.heroLungeAnim.t = Math.min(1.0, state.heroLungeAnim.t + heroDt / state.heroLungeAnim.dur);
+            const u = Math.sin(state.heroLungeAnim.t * Math.PI);
+            hCtrl.model.position.set(
+              state.heroLungeAnim.anchorX + state.heroLungeAnim.dx * u,
+              state.heroLungeAnim.anchorY + Math.sin(u * Math.PI * 0.5) * 0.24,
+              state.heroLungeAnim.anchorZ + state.heroLungeAnim.dz * u
+            );
+            if (state.heroLungeAnim.t >= 1.0) state.heroLungeAnim = null;
+          } else if (state.heroRecoilAnim) {
+            state.heroRecoilAnim.t = Math.min(1.0, state.heroRecoilAnim.t + heroDt / state.heroRecoilAnim.dur);
+            const curT = tileMap.get(state.heroPos);
+            const u = Math.sin(state.heroRecoilAnim.t * Math.PI);
+            if (curT) {
+              hCtrl.model.position.set(
+                curT.x + state.heroRecoilAnim.dx * u,
+                curT.elev + 0.10,
+                curT.z + state.heroRecoilAnim.dz * u
+              );
+            }
+            if (state.heroRecoilAnim.t >= 1.0) state.heroRecoilAnim = null;
           } else if (state.jumpArc > 0) {
             state.jumpArc = Math.max(0, state.jumpArc - rawDt * 2.2);
             const curT = tileMap.get(state.heroPos);
@@ -3746,12 +3974,60 @@
               en.ctrl.model.position.x += (-dz / mag) * lateralArc;
               en.ctrl.model.position.z += (dx / mag) * lateralArc;
               if (en.stepMove.t >= 1.0) { en.posId = en.stepMove.nt.id; en.stepMove = null; en.ctrl.playClip(["Idle_Combat", "Taunt"], false); renderHud(); }
+            } else if (en.lungeAnim) {
+              en.lungeAnim.t = Math.min(1.0, en.lungeAnim.t + enemyDt / en.lungeAnim.dur);
+              const u = Math.sin(en.lungeAnim.t * Math.PI);
+              en.ctrl.model.position.set(
+                en.lungeAnim.anchorX + en.lungeAnim.dx * u,
+                en.lungeAnim.anchorY + Math.sin(u * Math.PI * 0.5) * 0.34,
+                en.lungeAnim.anchorZ + en.lungeAnim.dz * u
+              );
+              if (en.lungeAnim.t >= 1.0) {
+                en.lungeAnim = null;
+                en.ctrl.playClip(["Idle_Combat", "Blocking"], false);
+              }
+            } else if (en.recoilAnim) {
+              en.recoilAnim.t = Math.min(1.0, en.recoilAnim.t + enemyDt / en.recoilAnim.dur);
+              const u = Math.sin(en.recoilAnim.t * Math.PI);
+              en.ctrl.model.position.set(
+                eT.x + en.recoilAnim.dx * u,
+                eT.elev + 0.10,
+                eT.z + en.recoilAnim.dz * u
+              );
+              if (en.recoilAnim.t >= 1.0) en.recoilAnim = null;
             } else {
-              en.attackCooldown -= enemyDt;
-              if (en.attackCooldown <= 0) {
-                en.attackCooldown = 4.6;
-                if (Math.random() < 0.32) triggerBladeSharpening(en.ctrl, 0xfbbf24);
-                else { enemyPerformAttack(en, hT); renderHud(); }
+              // Real-battle circling footwork sway + telegraph windup + sparring blade clashes
+              en.flankPhase = (en.flankPhase || 0) + enemyDt * (en.archetype === "APEX_DUELIST" ? 2.6 : 1.8);
+              const swayAmp = en.archetype === "HEAVY_BERSERKER" ? 0.18 : 0.34;
+              const toHeroX = hT.x - eT.x, toHeroZ = hT.z - eT.z;
+              const toHeroLen = Math.hypot(toHeroX, toHeroZ) || 1.0;
+              en.ctrl.model.position.set(
+                eT.x + (-toHeroZ / toHeroLen) * Math.sin(en.flankPhase) * swayAmp,
+                eT.elev + 0.10,
+                eT.z + (toHeroX / toHeroLen) * Math.sin(en.flankPhase) * swayAmp
+              );
+              en.ctrl.model.rotation.x = 0.08;
+              if (en.windupTimer > 0) {
+                en.windupTimer -= enemyDt;
+                if (en.windupTimer <= 0) {
+                  enemyPerformAttack(en, hT, false);
+                  renderHud();
+                }
+              } else {
+                en.attackCooldown -= enemyDt;
+                en.clashTimer = (en.clashTimer || 2.4) - enemyDt;
+                if (en.attackCooldown <= 0) {
+                  en.attackCooldown = 4.4;
+                  if (Math.random() < 0.25) triggerBladeSharpening(en.ctrl, 0xfbbf24);
+                  else {
+                    en.windupTimer = 0.36;
+                    en.ctrl.playClip(["Taunt", "Blocking"], true);
+                    spawnWhetSparks(en.ctrl, 0xfb7185, 6);
+                  }
+                } else if (en.clashTimer <= 0 && dist <= 3 && !en.isRanged) {
+                  en.clashTimer = 2.6;
+                  enemyPerformAttack(en, hT, true); // Non-lethal mutual parry sparring exchange
+                }
               }
             }
           }
@@ -3817,7 +4093,21 @@
           if (sp.t >= 1.0) { scene.remove(sp.mesh); sp.mesh.material.dispose(); activeSparks.splice(i, 1); }
         }
 
+        for (let i = activeSlashes.length - 1; i >= 0; i--) {
+          const sl = activeSlashes[i];
+          sl.t += rawDt * 3.8;
+          sl.mesh.rotation.z += rawDt * 11.5 * sl.spinDir;
+          sl.mesh.scale.setScalar(1.0 + sl.t * 0.55);
+          sl.mesh.material.opacity = Math.max(0, 0.92 * (1.0 - sl.t));
+          if (sl.t >= 1.0) { scene.remove(sl.mesh); sl.mesh.material.dispose(); activeSlashes.splice(i, 1); }
+        }
+
         controls.update();
+        if (state.cameraShake > 0.005 && !state.inDungeon) {
+          camera.position.x += (Math.random() - 0.5) * state.cameraShake;
+          camera.position.y += (Math.random() - 0.5) * state.cameraShake * 0.5;
+          state.cameraShake *= Math.max(0, 1.0 - rawDt * 12.0);
+        }
         if (framePhase === 0) runSpatialLodAndCulling();
         renderer.render(state.inDungeon ? interiorScene : scene, camera);
 
@@ -3897,5 +4187,6 @@
       animate();
     })();
   </script>
+  <script src="/static/krystal_telemetry_tracker.js"></script>
 </body>
 </html>

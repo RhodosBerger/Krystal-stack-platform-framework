@@ -1497,3 +1497,110 @@ def test_purposeful_scenario_synthesizer_and_synergies(tmp_path):
     assert "synergy-encounter-box" in Path("projects/last_tribe_vulkan_hybrid_showcase/web/best_practices_game.html").read_text(encoding="utf-8")
     v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
     assert "btn-synth-encounter" in v2_text and "v2-encounter-box" in v2_text
+
+
+def test_lost_heaven_krystal_hybrid_routes_and_invariants() -> None:
+    """Verify Lost Heaven x Krystal Hybrid Three-Space transitions, invariants, and web/router wiring."""
+    import http.server
+    import threading
+    import urllib.error
+    import urllib.request
+
+    from projects.last_tribe_vulkan_hybrid_showcase import hub_router
+    from projects.last_tribe_vulkan_hybrid_showcase.lost_heaven_hybrid import (
+        create_initial_lost_heaven_state,
+        evaluate_lost_heaven_hybrid_step,
+    )
+
+    init = create_initial_lost_heaven_state(profile_id="RENDER_BALANCED_UMA", uma_utilization=0.36)
+    assert init["status"] == "OK"
+    assert init["vital_max_hp"] == 6
+    assert len(init["districts"]) == 5
+    s0 = init["state"]
+    assert s0["batch_id"] == 104 and s0["active_delta_q"] == 0
+
+    # T5 causal topology switch + T12 commit
+    s1_res = evaluate_lost_heaven_hybrid_step(
+        s0, district_id="little_italy", mcp_cause="ROW_MISS", t7_phase="SHADOW_COMPUTE", action="step"
+    )
+    assert s1_res["state"]["t5_topology"] == "TOPOLOGY_G1_COALESCED_SOA"
+    assert s1_res["state"]["authority_disposition"] == "COMMIT_AUTHORITATIVE"
+    assert s1_res["state"]["batch_id"] == 105
+
+    # SCANOUT phase holds speculative branch in READY_HOLD without incrementing batch
+    s_scan = evaluate_lost_heaven_hybrid_step(
+        s1_res["state"], mcp_cause="ROW_MISS", t7_phase="SCANOUT", action="step"
+    )
+    assert s_scan["state"]["feasibility_status"] == "SCANOUT_HOLD"
+    assert s_scan["state"]["authority_disposition"] == "READY_HOLD"
+    assert s_scan["state"]["batch_id"] == 105
+
+    # Constitutional vetoes: UMA >= 0.78, VITAL_MAX_HP > 6, NaN residual -> ContractViolation
+    with pytest.raises(ContractViolation):
+        evaluate_lost_heaven_hybrid_step(s0, uma_utilization=0.82)
+    with pytest.raises(ContractViolation):
+        evaluate_lost_heaven_hybrid_step(s0, vital_hp=7)
+    with pytest.raises(ContractViolation):
+        evaluate_lost_heaven_hybrid_step(s0, residual_temp_c=float("nan"))
+
+    # Live HTTP router verification
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def send_json(self, data: Dict[str, Any], status: int = 200) -> None:
+            raw = json.dumps(data).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def send_text(self, text: str, content_type: str = "text/html; charset=utf-8", status: int = 200) -> None:
+            raw = text.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:
+            hub_router.handle_showcase_request(self, "GET")
+
+        def do_POST(self) -> None:
+            hub_router.handle_showcase_request(self, "POST")
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with urllib.request.urlopen(f"{base}/api/showcase/lost_heaven_hybrid", timeout=5.0) as resp:
+            html_body = resp.read().decode("utf-8")
+        assert "Lost Heaven" in html_body and "/api/showcase/lost_heaven_api" in html_body
+
+        with urllib.request.urlopen(f"{base}/api/showcase/lost_heaven_api", timeout=5.0) as resp:
+            api_init = json.loads(resp.read().decode("utf-8"))
+        assert api_init["status"] == "OK" and api_init["vital_max_hp"] == 6
+
+        req = urllib.request.Request(
+            f"{base}/api/showcase/lost_heaven_api",
+            data=json.dumps({"action": "step", "state": api_init["state"], "uma_utilization": 0.82}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(urllib.error.HTTPError) as exc_info:
+            urllib.request.urlopen(req, timeout=5.0)
+        try:
+            assert exc_info.value.code == 400
+            veto_body = json.loads(exc_info.value.read().decode("utf-8"))
+            assert veto_body["status"] == "VETO" and veto_body["delta_s"] == 0
+        finally:
+            exc_info.value.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2.0)
+
+    v2_text = Path("projects/last_tribe_vulkan_hybrid_showcase/web/krystal_engine_v2.html").read_text(encoding="utf-8")
+    assert "btn-lost-heaven-hybrid" in v2_text and "/api/showcase/lost_heaven_hybrid" in v2_text
