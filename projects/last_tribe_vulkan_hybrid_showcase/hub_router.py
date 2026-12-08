@@ -60,6 +60,18 @@ from projects.last_tribe_vulkan_hybrid_showcase.lost_heaven_hybrid import (
 from projects.last_tribe_vulkan_hybrid_showcase.lost_heaven_scenarios import (
     LostHeavenConvoySession,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.logistics_os_language_pack import (
+    discover_os_features_as_language_pack,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.cross_module_integration_structures import (
+    audit_legacy_code_traces,
+    reinterpret_legacy_sdk_state,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.adaptive_threshold_sweep import (
+    run_two_stage_threshold_calibration,
+    simulate_positive_threshold_sweep,
+)
+from src.python.krystal_sdk import Phase as LegacySdkPhase, State as LegacySdkState
 from projects.last_tribe_vulkan_hybrid_showcase.dual_game_modes import (
     DUAL_GAME_MODES_SPEC,
     resolve_demo_teaser_action,
@@ -97,6 +109,19 @@ from projects.last_tribe_vulkan_hybrid_showcase.render_pipeline_algorithms impor
 from projects.last_tribe_vulkan_hybrid_showcase.tactical_enemy_director import TacticalEnemyDirector
 from projects.last_tribe_vulkan_hybrid_showcase.uma_zero_gc_connector import evaluate_uma_connector_request
 from projects.last_tribe_vulkan_hybrid_showcase.xerj_dusan_krystal_synthesis import run_unified_synthesis_probe
+from projects.last_tribe_vulkan_hybrid_showcase.platform_peak_assets import run_all_platform_peak_assets
+from projects.last_tribe_vulkan_hybrid_showcase.openvino_telemetry_graphql_layer import (
+    GRAPHQL_SCHEMA_SDL,
+    STRUCTURAL_PRESETS,
+    emit_purposeful_taxonomy_log,
+    evaluate_distribution_sheaf_theory,
+    execute_graphql_preset_operation,
+    fetch_purposeful_taxonomy_logs,
+    get_windows_cooperation_resource_matrix,
+    list_scene_preset_bindings,
+    run_openvino_governed_control_step,
+    validate_and_export_tuner_config,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.showcase_engine import (
     AccelerationCalibrationLoop,
     BackOfficeManagerAndLoreAuditScaler,
@@ -1312,6 +1337,139 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                 return
 
             handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/system_tuner":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                validated = validate_and_export_tuner_config(body)
+                if body.get("run_openvino_control", False):
+                    validated["control_step"] = run_openvino_governed_control_step(
+                        config=validated["config"],
+                        probe_wmi_thermal=bool(body.get("probe_wmi_thermal", False)),
+                    )
+                handler.send_json(validated)
+                return
+            tuner_path = Path(__file__).resolve().parent / "web" / "krystal_system_tuner_ui.html"
+            if not tuner_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {tuner_path.name}"}, status=404)
+                return
+            handler.send_text(tuner_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
+            return
+
+        if route == "/api/showcase/peak_assets":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            probe_wmi = bool(body.get("probe_wmi_thermal", qs.get("probe_wmi", ["0"])[0] == "1"))
+            res = run_all_platform_peak_assets()
+            res["control_layer"] = run_openvino_governed_control_step(probe_wmi_thermal=probe_wmi)
+            res["scene_bindings"] = list_scene_preset_bindings()
+            res["vital_max_hp"] = VITAL_MAX_HP
+            handler.send_json({"status": "OK", **res})
+            return
+
+        if route == "/api/showcase/graphql":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                gql_res = execute_graphql_preset_operation(
+                    query=str(body.get("query", "")),
+                    variables=body.get("variables") if isinstance(body.get("variables"), dict) else None,
+                    probe_wmi_thermal=bool(body.get("probe_wmi_thermal", False)),
+                )
+                handler.send_json(gql_res)
+                return
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "schema_sdl": GRAPHQL_SCHEMA_SDL,
+                    "presets": list(STRUCTURAL_PRESETS.values()),
+                    "scene_bindings": list_scene_preset_bindings(),
+                }
+            )
+            return
+
+        if route == "/api/showcase/windows_cooperation":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            worker_threads = int(body.get("worker_threads", qs.get("threads", ["4"])[0]))
+            probe_wsl = bool(body.get("probe_wsl", qs.get("probe_wsl", ["0"])[0] == "1"))
+            run_compile = bool(body.get("run_wsl_compile", False))
+            probe_wmi = bool(body.get("probe_wmi_thermal", qs.get("probe_wmi", ["0"])[0] == "1"))
+            coop = get_windows_cooperation_resource_matrix(
+                worker_threads=worker_threads,
+                probe_wsl=probe_wsl,
+                run_wsl_compile=run_compile,
+                probe_wmi_thermal=probe_wmi,
+            )
+            handler.send_json(coop)
+            return
+
+        if route == "/api/showcase/distribution_theory":
+            handler.send_json(evaluate_distribution_sheaf_theory())
+            return
+
+        if route == "/api/showcase/logistics_language_pack":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            worker_threads = int(body.get("worker_threads", qs.get("threads", ["4"])[0]))
+            probe_wsl = bool(body.get("probe_wsl", qs.get("probe_wsl", ["0"])[0] == "1"))
+            probe_wmi = bool(body.get("probe_wmi_thermal", qs.get("probe_wmi", ["0"])[0] == "1"))
+            pack = discover_os_features_as_language_pack(
+                worker_threads=worker_threads,
+                probe_wsl=probe_wsl,
+                probe_wmi_thermal=probe_wmi,
+            )
+            handler.send_json(pack)
+            return
+
+        if route == "/api/showcase/taxonomy_logs":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                coord = body.get("grid_coord", [0, 0])
+                created = emit_purposeful_taxonomy_log(
+                    purpose_id=str(body.get("purpose_id", "PURPOSE_TRANSMUTE_IPC")),
+                    taxonomy_kernel=str(body.get("taxonomy_kernel", "mem_stream")),
+                    source_domain=str(body.get("source_domain", "Win32.IPC")),
+                    target_domain=str(body.get("target_domain", "OpenVINO.USM")),
+                    grid_coord=(int(coord[0]), int(coord[1])),
+                    uma_utilization=float(body.get("uma_utilization", 0.34)),
+                    temp_celsius=float(body["temp_celsius"]) if body.get("temp_celsius") is not None else None,
+                    evidence_class=str(body.get("evidence_class", "LOCAL-MEASURED")),
+                    payload_summary=body.get("payload_summary") if isinstance(body.get("payload_summary"), dict) else None,
+                )
+                handler.send_json({"status": "OK", "entry": created})
+                return
+            purpose_q = qs.get("purpose", [None])[0]
+            tax_q = qs.get("taxonomy", [None])[0]
+            handler.send_json(fetch_purposeful_taxonomy_logs(purpose_id=purpose_q, taxonomy_kernel=tax_q))
+            return
+
+        if route == "/api/showcase/cross_module_integrations":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                phase_name = str(body.get("legacy_phase", "LIQUID")).upper()
+                if phase_name not in LegacySdkPhase.__members__:
+                    raise ContractViolation(
+                        f"Unknown legacy_phase={phase_name}",
+                        violation_code="ERR_LEGACY_PHASE_UNKNOWN",
+                    )
+                raw_vals = body.get("values") if isinstance(body.get("values"), dict) else {"cpu": 0.4, "mem": 0.35}
+                clean_vals = {str(k): float(v) for k, v in raw_vals.items()}
+                res = reinterpret_legacy_sdk_state(
+                    legacy_phase=LegacySdkPhase[phase_name],
+                    legacy_state=LegacySdkState.from_dict(clean_vals),
+                )
+                handler.send_json(res)
+                return
+            handler.send_json(audit_legacy_code_traces())
+            return
+
+        if route == "/api/showcase/threshold_sweep":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            run_hw = bool(body.get("run_hardware_verification", qs.get("hardware", ["0"])[0] == "1"))
+            if run_hw:
+                iters = int(body.get("iterations", 15))
+                handler.send_json(run_two_stage_threshold_calibration(iterations=iters, probe_wmi_thermal=False))
+            else:
+                handler.send_json(simulate_positive_threshold_sweep())
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)
