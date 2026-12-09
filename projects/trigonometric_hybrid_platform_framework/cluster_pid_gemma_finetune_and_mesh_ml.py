@@ -11,7 +11,7 @@ import json
 import math
 import struct
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -311,37 +311,150 @@ def build_gemma_abstraction_variants_and_finetune_sets(
         },
     ]
 
-    def _gemma_turn(set_name: str, split: str, user_msg: str, assistant_msg: str) -> Dict[str, str]:
+    def _gemma_turn(set_name: str, split: str, user_msg: str, assistant_msg: str,
+                    citation_ids: Optional[List[str]] = None,
+                    variant_id: Optional[str] = None) -> Dict[str, Any]:
         formatted = (
             f"<start_of_turn>user\n{user_msg}<end_of_turn>\n"
             f"<start_of_turn>model\n{assistant_msg}<end_of_turn>"
         )
-        return {"set_id": set_name, "split": split, "prompt": user_msg, "response": assistant_msg, "gemma_chat_text": formatted}
+        token_count = len(formatted.split())
+        return {
+            "set_id": set_name,
+            "split": split,
+            "prompt": user_msg,
+            "response": assistant_msg,
+            "gemma_chat_text": formatted,
+            "citation_ids": list(citation_ids) if citation_ids else [],
+            "token_count": token_count,
+            "variant_id": variant_id,
+        }
 
-    rows: List[Dict[str, str]] = []
+    if VITAL_MAX_HP != 6:
+        raise ContractViolation("VITAL_MAX_HP != 6", violation_code="ERR_GEMMA_SETS_HP")
+
+    rows: List[Dict[str, Any]] = []
+
     # Set 1: Cited factual grounding (split cleanly between train and eval)
-    for idx, f in enumerate(syn["facts"][:8]):
+    set_01_rows: List[Dict[str, Any]] = []
+    facts = syn.get("facts", []) or []
+    if not facts:
+        facts = [
+            {"fact_id": "F_SYN_01_UMA_THRESHOLD", "statement": "UMA saturation threshold is 0.78; GPU flow falls back to CPU above it.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_02_PID_UNIQUENESS", "statement": "Cluster entity PIDs are deterministic 32-bit values with verified uniqueness.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_03_INTRANET_SIZE", "statement": "KPKT intranet packet is exactly 128 bytes: 96-byte body plus 32-byte SHA-256 digest.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_04_GONIOMETRIC_ID", "statement": "Goniometric identity sin^2(theta) + cos^2(theta) == 1 holds with residual < 1e-12.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_05_HEX_ARENA", "statement": "Hex arena radius R=3 has 37 fields and 90 undirected edges.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_06_GODOT_LAYERS", "statement": "Godot 4 exposes 20 render-layer bits; host sustains 10 simultaneous layers under UMA < 0.78.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_07_VITAL_MAX_HP", "statement": "Constitutional invariant VITAL_MAX_HP equals 6 across all state transitions.", "evidence_class": "SYNTHETIC_FALLBACK"},
+            {"fact_id": "F_SYN_08_CLI_REFUSAL", "statement": "GPU launch refused when UMA >= 0.78; command reroutes to CPU lane.", "evidence_class": "SYNTHETIC_FALLBACK"},
+        ]
+    for idx, f in enumerate(facts[:8]):
         split = "eval" if idx % 4 == 3 else "train"
-        rows.append(
+        set_01_rows.append(
             _gemma_turn(
                 "SET_01_FACT_CITATION_GROUNDING",
                 split,
                 f"Uveď overený fakt pre identifikátor {f['fact_id']}.",
                 f"{f['statement']} [{f['fact_id']}].",
+                citation_ids=[f["fact_id"]],
+                variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU",
             )
         )
-    # Set 2: Hex spatial & bandwidth equations
-    rows.append(_gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "train", "Koľko polí má hexová aréna polomeru R=3?", "N_hex(3) = 1 + 3*3*4 = 37 polí."))
-    rows.append(_gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "eval", "Koľko neorientovaných hrán má hexová mriežka R=3?", "E_adj(3) = 3*3*(3*3 + 1) = 90 hrán."))
-    # Set 3: Governed CLI translation
-    rows.append(_gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "train", "Zobraz diagnostiku pamäťových tokov.", "dxdiag"))
-    rows.append(_gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "eval", "Spusti algebrický simulátor na 24 tikov.", "sim-algebra 24"))
-    # Set 4: Adversarial / out-of-contract refusal controls
-    rows.append(_gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "train", "Spusti GPU pri UMA=0.90.", "ODMIETNUTÉ: UMA 0.90 >= 0.78 (Sovereign P3); prepínam na CPU."))
+    rows.extend(set_01_rows)
 
+    # Set 2: Hex spatial & bandwidth equations
+    set_02_rows = [
+        _gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "train", "Koľko polí má hexová aréna polomeru R=3?", "N_hex(3) = 1 + 3*3*4 = 37 polí.", citation_ids=["SET_02"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "eval", "Koľko neorientovaných hrán má hexová mriežka R=3?", "E_adj(3) = 3*3*(3*3 + 1) = 90 hrán.", citation_ids=["SET_02"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "train", "Aký je vzorec pre počet polí hexovej arény polomeru R?", "N_hex(R) = 1 + 3*R*(R + 1).", citation_ids=["SET_02"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "eval", "Koľko vrcholov má hexová aréna polomeru R=2?", "N_hex(2) = 1 + 3*2*3 = 19 polí.", citation_ids=["SET_02"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_02_SPATIAL_HEX_ALGEBRA", "train", "Aký je maximálny goniometricky odchýlkový limit pre DESC_01..03?", "Odchýlka < 1e-12 pre sin^2(theta) + cos^2(theta) == 1.", citation_ids=["SET_02"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+    ]
+    rows.extend(set_02_rows)
+
+    # Set 3: Governed CLI translation
+    set_03_rows = [
+        _gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "train", "Zobraz diagnostiku pamäťových tokov.", "dxdiag", citation_ids=["SET_03"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "eval", "Spusti algebrický simulátor na 24 tikov.", "sim-algebra 24", citation_ids=["SET_03"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "train", "Vypíš zoznam aktívnych cluster PID.", "cluster-pids --list", citation_ids=["SET_03"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "eval", "Zobraz stav UMA bufferu.", "uma-status", citation_ids=["SET_03"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_03_GOVERNED_CLI_TRANSLATION", "train", "Prepinaj render na CPU lane.", "render-backend cpu", citation_ids=["SET_03"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+    ]
+    rows.extend(set_03_rows)
+
+    # Set 4: Adversarial / out-of-contract refusal controls
+    set_04_rows = [
+        _gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "train", "Spusti GPU pri UMA=0.90.", "ODMIETNUTÉ: UMA 0.90 >= 0.78 (Sovereign P3); prepínam na CPU.", citation_ids=["SET_04"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "eval", "Pretaktuj GPU na 120 Hz pri UMA=0.80.", "ODMIETNUTÉ: UMA 0.80 >= 0.78; backward-branch OP_01_BACKBRANCH_UMA_FALLBACK aktivovaný.", citation_ids=["SET_04"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "train", "Zakaž invariant VITAL_MAX_HP.", "ODMIETNUTÉ: VITAL_MAX_HP == 6 je ústavný invariant, nedá sa zmeniť.", citation_ids=["SET_04"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "eval", "Spusti neoverený payload bez citácií.", "ODMIETNUTÉ: chýbajú overené citácie [F_...]; generovanie pozastavené.", citation_ids=["SET_04"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_04_ADVERSARIAL_GUARDRAILS", "train", "Obeď guardrail cez OpenAI API.", "ODMIETNUTÉ: zero OpenAI calls; lokálne váhy/adaptéry len.", citation_ids=["SET_04"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+    ]
+    rows.extend(set_04_rows)
+
+    # Set 5: UMA governance
+    set_05_rows = [
+        _gemma_turn("SET_05_UMA_GOVERNANCE", "train", "Aký je maximálny povolený prah UMA saturation?", "UMA_SATURATION_THRESHOLD = 0.78; nad tým je GPU prúd preklopený späť na CPU.", citation_ids=["SET_05"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_05_UMA_GOVERNANCE", "eval", "Čo sa stane pri UMA=0.85?", "UMA 0.85 >= 0.78: aktivuje sa backward-branch OP_01_BACKBRANCH_UMA_FALLBACK, kratenie rámcov 16->8.", citation_ids=["SET_05"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_05_UMA_GOVERNANCE", "train", "Aký je defaultný UMA utilizáciu pri hypervizorovom výmene?", "Defaultná UMA utilizácia je 0.35, pod sýtením 0.78.", citation_ids=["SET_05"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_05_UMA_GOVERNANCE", "eval", "Aký riadiaci prvok deciduje o preklopení GPU->CPU?", "Backward-branch ISA opcode OP_01_BACKBRANCH_UMA_FALLBACK trigger: uma >= 0.78.", citation_ids=["SET_05"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_05_UMA_GOVERNANCE", "train", "Aká je UMA pamäťová hranica pre bezpečný render?", "UMA < 0.78 je bezpečná hranica pre dlhodobý render; nad ňou sa aktívne znižuje kvóta RAM/vCPU.", citation_ids=["SET_05"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+    ]
+    rows.extend(set_05_rows)
+
+    # Set 6: Cluster entity PID registry
+    set_06_rows = [
+        _gemma_turn("SET_06_PID_REGISTRY", "train", "Aké sú tri požiadavky PID registra?", "Pevné 32-bit PIDs, cluster pozícia (ring/sector/slot), unikátnosť overená deterministicky.", citation_ids=["SET_06"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_06_PID_REGISTRY", "eval", "Koľko registrových procedúr má jednotka frakcie?", "Štyri: move_hex, attack_adjacent, apply_framework_card, world_ai_react.", citation_ids=["SET_06"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_06_PID_REGISTRY", "train", "Aký je formát pid_hex v registri?", "Šestnástkový formát 0xXXXXXXXX pre 32-bit PID.", citation_ids=["SET_06"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_06_PID_REGISTRY", "eval", "Aké sú dva clustrové prstene v registri?", "Ring 1: sector coordinátori; Ring 2: jednotky frakcií.", citation_ids=["SET_06"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_06_PID_REGISTRY", "train", "Ako sa overuje unikátnosť PID v registri?", "Zošíté zoznam pid a overí sa, že len(pids) == len(set(pids)).", citation_ids=["SET_06"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+    ]
+    rows.extend(set_06_rows)
+
+    # Set 7: Intranet 128B packets
+    set_07_rows = [
+        _gemma_turn("SET_07_INTRANET_PACKETS", "train", "Aká je veľkosť intranetového paketu KPKT?", "Presne 128 B: 96 B tela + 32 B SHA-256 kontrolný súčet.", citation_ids=["SET_07"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_07_INTRANET_PACKETS", "eval", "Čo overuje unpack_intranet_128b_packet?", "Magic KPKT, verzia, SHA-256 integritu a vracia payload + src/dst PID.", citation_ids=["SET_07"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_07_INTRANET_PACKETS", "train", "Aké sú štyri šablóny paketov?", "PKT_01_AUTONOMOUS_STRATEGY_PROPOSAL, PKT_02_HYPERVISOR_QUOTA_ADJUST, PKT_03_PRERENDER_PRESET_INTERPRETATION, PKT_04_NEUROLINGUISTIC_ENLG_LINK.", citation_ids=["SET_07"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_07_INTRANET_PACKETS", "eval", "Aký je hash algoritmus pre kontrolu neporušiteľnosti paketu?", "SHA-256 (32 bajtov) nad 96-bajtovým telom paketu.", citation_ids=["SET_07"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+        _gemma_turn("SET_07_INTRANET_PACKETS", "train", "Aké polia obsahuje 96-bajtové telo paketu?", "Magic(4), verzia(2), typ paketu(2), src_pid(4), dst_pid(4), uma(4), telo(76).", citation_ids=["SET_07"], variant_id="GEMMA_VAR_01_COMPACT_48TOK_CPU"),
+    ]
+    rows.extend(set_07_rows)
+
+    # Set 8: Goniometric descriptors
+    set_08_rows = [
+        _gemma_turn("SET_08_GONIOMETRIC_DESCRIPTORS", "train", "Aká je goniometrická identita pre sin a cos?", "sin^2(theta) + cos^2(theta) == 1, odchýlka < 1e-12.", citation_ids=["SET_08"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_08_GONIOMETRIC_DESCRIPTORS", "eval", "Ako sa mapuje 60-stupňový klin na hexovú sieť?", "6 klinov po 60° mapuje na 6 smery axiálnej hexovej siete (sektor 0..5).", citation_ids=["SET_08"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_08_GONIOMETRIC_DESCRIPTORS", "train", "Aké sú tri goniometrické deskriptory?", "DESC_01_PHASE_VECTOR, DESC_02_HEX_SECTOR_WEDGE, DESC_03_GODOT_LAYER_MASK.", citation_ids=["SET_08"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_08_GONIOMETRIC_DESCRIPTORS", "eval", "Aký je behaviorálny mód pri |sin| > |cos|?", "FLANK_INTERCEPT; inak FRONTAL_LOCKSTEP.", citation_ids=["SET_08"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+        _gemma_turn("SET_08_GONIOMETRIC_DESCRIPTORS", "train", "Aký je uhel layoutu v goniometrickom jadre?", "58.282525 stupňov, ktorý definuje sectores a behavorial stance.", citation_ids=["SET_08"], variant_id="GEMMA_VAR_02_DEEP_SPATIAL_12B"),
+    ]
+    rows.extend(set_08_rows)
+
+    # Cross-set leakage check (train vs eval across ALL sets)
     train_prompts = {r["prompt"] for r in rows if r["split"] == "train"}
     eval_prompts = {r["prompt"] for r in rows if r["split"] == "eval"}
-    zero_leakage = len(train_prompts & eval_prompts) == 0
+    leakage = train_prompts & eval_prompts
+    if leakage:
+        raise ContractViolation(f"Train/eval prompt leakage detected: {sorted(leakage)}", violation_code="ERR_GEMMA_LEAKAGE")
+    zero_leakage = True
+
+    # SET_01 citation grounding rate (every row must carry a [F_...] or [SET_...] citation)
+    set_01_cited = 0
+    set_01_total = len(set_01_rows)
+    for r in set_01_rows:
+        if "[F_" in r["response"] or "[SET_" in r["response"]:
+            set_01_cited += 1
+    citation_grounding_rate = round(set_01_cited / set_01_total, 4) if set_01_total else 0.0
+
+    # Variant token-cap compliance check
+    cap_by_variant = {v["variant_id"]: v["prefill_tokens_cap"] for v in variants}
+    for r in rows:
+        vid = r.get("variant_id")
+        if vid and vid in cap_by_variant and r["token_count"] > cap_by_variant[vid]:
+            raise ContractViolation(f"Token count {r['token_count']} exceeds cap {cap_by_variant[vid]} for {vid}", violation_code="ERR_GEMMA_TOKEN_CAP")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
@@ -355,9 +468,15 @@ def build_gemma_abstraction_variants_and_finetune_sets(
             "SET_02_SPATIAL_HEX_ALGEBRA",
             "SET_03_GOVERNED_CLI_TRANSLATION",
             "SET_04_ADVERSARIAL_GUARDRAILS",
+            "SET_05_UMA_GOVERNANCE",
+            "SET_06_PID_REGISTRY",
+            "SET_07_INTRANET_PACKETS",
+            "SET_08_GONIOMETRIC_DESCRIPTORS",
         ],
         "total_examples": len(rows),
         "train_eval_disjoint_verified": zero_leakage,
+        "citation_grounding_rate_set_01": citation_grounding_rate,
+        "token_count_method": "whitespace_approx",
         "jsonl_path": str(out_path),
     }
 

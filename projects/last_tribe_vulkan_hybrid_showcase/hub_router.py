@@ -94,6 +94,39 @@ from projects.last_tribe_vulkan_hybrid_showcase.asset_timeline_composer import (
     compose_asset_timeline,
     list_shortcut_macros,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.linux_runtime_tuner import (
+    run_pure_linux_app_finetune,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.qualified_extension_sorter import (
+    discover_available_extensions,
+    qualify_and_sort_extensions,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.rubiks_cube_pattern_ruleset import (
+    analyze_rubik_procedural_variations,
+    list_rubik_pattern_templates,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.main_perception_synthesizer import (
+    synthesize_main_perception_display,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.user_interaction_dialog_system import (
+    synthesize_user_interaction_dialog,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.mortar_timeline_bridge import (
+    synchronize_mortar_range_with_timeline,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.shuffle_mod_ruleset_engine import (
+    list_shuffle_rulesets,
+    run_ruleset_shuffle_mod,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.skills_library import (
+    list_skills_library,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.terminal_script_llm_assistant import (
+    configure_terminal_script,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.timeline_possibility_autoconfigurator import (
+    autoconfigure_possibilities_from_timeline,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.purpose_root_synthesizer import (
     compose_feature_from_purpose_roots,
     synthesize_purpose_roots_overview,
@@ -1589,6 +1622,174 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                     viewport_width_px=int(body.get("viewport_width_px", 1280)),
                     preferred_modality=str(body.get("preferred_modality", "INFINITE_GEOMETRY_DOM")),
                 )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/interaction_dialog":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            raw_sel = body.get("selected_variation_indices")
+            selected_indices = [int(x) for x in raw_sel] if isinstance(raw_sel, list) else None
+            res = synthesize_user_interaction_dialog(
+                adoption_policy=str(body.get("adoption_policy", qs.get("policy", ["balanced_all_layers"])[0])),
+                rubik_template_id=str(body.get("rubik_template_id", qs.get("template", ["RUBIK_SUPERFLIP"])[0])),
+                rubik_orientation_index=int(body.get("rubik_orientation_index", qs.get("ori", ["0"])[0])),
+                selected_variation_indices=selected_indices,
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                measured_fps=float(body.get("measured_fps", qs.get("fps", ["58.0"])[0])),
+                vital_hp=int(body.get("vital_hp", qs.get("vital_hp", ["6"])[0])),
+                commit_adoption=bool(body.get("commit_adoption", False)),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/main_perception":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            zero_bloat_qs = qs.get("zero_bloat", ["0"])[0] in ("1", "true", "True")
+            res = synthesize_main_perception_display(
+                world_name=str(body.get("world_name", qs.get("world", ["LOST_HEAVEN_TATRY"])[0])),
+                faction_name=str(body.get("faction_name", qs.get("faction", ["KRYSTAL_VANGUARD"])[0])),
+                system_id=str(body.get("system_id", qs.get("system", ["TATRA_BASALT_RIFT"])[0])),
+                mortar_origin_q=int(body.get("mortar_origin_q", qs.get("origin_q", ["-2"])[0])),
+                mortar_origin_r=int(body.get("mortar_origin_r", qs.get("origin_r", ["1"])[0])),
+                mortar_target_q=int(body.get("mortar_target_q", qs.get("target_q", ["2"])[0])),
+                mortar_target_r=int(body.get("mortar_target_r", qs.get("target_r", ["-1"])[0])),
+                muzzle_velocity_mps=float(body.get("muzzle_velocity_mps", qs.get("vel", ["36.0"])[0])),
+                rubik_template_id=str(body.get("rubik_template_id", qs.get("template", ["RUBIK_SUPERFLIP"])[0])),
+                rubik_orientation_index=int(body.get("rubik_orientation_index", qs.get("ori", ["0"])[0])),
+                shuffle_ruleset_id=str(body.get("shuffle_ruleset_id", qs.get("ruleset", ["RULESET_PARITY_ALTERNATE"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                measured_fps=float(body.get("measured_fps", qs.get("fps", ["58.0"])[0])),
+                vital_hp=int(body.get("vital_hp", qs.get("vital_hp", ["6"])[0])),
+                zero_bloat_mode=bool(body.get("zero_bloat_mode", zero_bloat_qs)),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/rubik_patterns":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                res = analyze_rubik_procedural_variations(
+                    template_id=str(body.get("template_id", "RUBIK_SUPERFLIP")),
+                    orientation_index=int(body.get("orientation_index", 0)),
+                    custom_moves=str(body.get("custom_moves", "")),
+                    variation_count=int(body.get("variation_count", 4)),
+                    uma_utilization=float(body.get("uma_utilization", 0.44)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+                )
+                handler.send_json(res)
+                return
+            handler.send_json(list_rubik_pattern_templates())
+            return
+
+        if route == "/api/showcase/qualified_extensions":
+            if method == "GET" and qs.get("discover", ["0"])[0] == "1":
+                handler.send_json(discover_available_extensions())
+                return
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = qualify_and_sort_extensions(
+                sort_policy=str(body.get("sort_policy", qs.get("policy", ["balanced_readiness"])[0])),
+                target_platform=str(body.get("target_platform", qs.get("platform", ["auto"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                allow_audit_required=bool(body.get("allow_audit_required", qs.get("audit", ["1"])[0] != "0")),
+                include_wsl_linux=bool(body.get("include_wsl_linux", qs.get("wsl", ["1"])[0] != "0")),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/linux_runtime_tune":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = run_pure_linux_app_finetune(
+                profile_id=str(body.get("profile_id", qs.get("profile", ["LINUX_LOW_LATENCY_60HZ"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                benchmark_iterations=int(body.get("benchmark_iterations", 4)),
+                apply_runtime_gc=bool(body.get("apply_runtime_gc", method == "POST")),
+                run_live_wsl_probe=bool(body.get("run_live_wsl_probe", qs.get("wsl", ["0"])[0] == "1")),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/shuffle_mod":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                shuf = run_ruleset_shuffle_mod(
+                    ruleset_id=str(body.get("ruleset_id", "RULESET_PARITY_ALTERNATE")),
+                    seed=str(body.get("seed", "krystal-seed-42")),
+                    draw_count=int(body.get("draw_count", 6)),
+                    loop_id=str(body.get("loop_id", "LOOP_GOLDEN_BENTO_GRID")),
+                    canvas_width=float(body.get("canvas_width", 960.0)),
+                    uma_utilization=float(body.get("uma_utilization", 0.44)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+                )
+                handler.send_json(shuf)
+                return
+            handler.send_json(list_shuffle_rulesets())
+            return
+
+        if route == "/api/showcase/mortar_timeline_sync":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            sync_res = synchronize_mortar_range_with_timeline(
+                origin_q=int(body.get("origin_q", qs.get("oq", ["-2"])[0])),
+                origin_r=int(body.get("origin_r", qs.get("or", ["1"])[0])),
+                target_q=int(body.get("target_q", qs.get("tq", ["2"])[0])),
+                target_r=int(body.get("target_r", qs.get("tr", ["-1"])[0])),
+                muzzle_velocity_mps=float(body.get("muzzle_velocity_mps", qs.get("vel", ["36.0"])[0])),
+                shortcut_sequence=body.get("shortcut_sequence", qs.get("seq", ["1 -> 2 -> 3 -> 5"])[0]),
+                loop_id=str(body.get("loop_id", qs.get("loop_id", ["LOOP_HEX_RADIAL_DOCK"])[0])),
+                context_topic=str(body.get("context_topic", "Mortar Ballistic & Asset Timeline Sync")),
+                sync_duration_to_flight=bool(body.get("sync_duration_to_flight", True)),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                measured_fps=float(body.get("measured_fps", qs.get("fps", ["58.0"])[0])),
+                reject_out_of_range=bool(body.get("reject_out_of_range", True)),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(sync_res)
+            return
+
+        if route == "/api/showcase/skills_library":
+            handler.send_json(list_skills_library())
+            return
+
+        if route == "/api/showcase/terminal_llm_assistant":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            prompt_val = str(
+                body.get(
+                    "prompt_or_command",
+                    qs.get("prompt", ["Nakonfiguruj UI loop a kniznicu pre UMA 0.44"])[0],
+                )
+            )
+            res = configure_terminal_script(
+                prompt_or_command=prompt_val,
+                skill_id=str(body["skill_id"]) if body.get("skill_id") else None,
+                override_params=body.get("override_params") if isinstance(body.get("override_params"), dict) else None,
+                execute_safe=bool(body.get("execute_safe", False)),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/timeline_possibilities":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            res = autoconfigure_possibilities_from_timeline(
+                shortcut_sequence=body.get("shortcut_sequence", qs.get("seq", ["1 -> 2 -> 3 -> 5"])[0]),
+                target_goal=str(body.get("target_goal", qs.get("goal", ["balanced_auto"])[0])),
+                uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.44"])[0])),
+                ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                measured_fps=float(body.get("measured_fps", qs.get("fps", ["58.0"])[0])),
+                viewport_width_px=int(body.get("viewport_width_px", 1280)),
+                context_topic=str(body.get("context_topic", "Krystal Stack Timeline Possibility Matrix")),
+                emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+            )
             handler.send_json(res)
             return
 

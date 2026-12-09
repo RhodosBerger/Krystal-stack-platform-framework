@@ -240,6 +240,40 @@ def test_adaptive_2b_study_fieldlines_game_theory_wsl_and_cluster_gemma(tmp_path
 
     gemma = build_gemma_abstraction_variants_and_finetune_sets(out_path=tmp_path / "gemma.jsonl")
     assert gemma["train_eval_disjoint_verified"] is True
+    assert gemma["vital_max_hp"] == 6
+
+    # Rehydrate written JSONL and verify cross-set leakage + per-set sizes
+    written_rows = [json.loads(line) for line in (tmp_path / "gemma.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    written_by_set: dict = {}
+    for r in written_rows:
+        written_by_set.setdefault(r["set_id"], []).append(r)
+    train_prompts = {r["prompt"] for r in written_rows if r["split"] == "train"}
+    eval_prompts = {r["prompt"] for r in written_rows if r["split"] == "eval"}
+    assert not (train_prompts & eval_prompts), "Cross-set train/eval prompt leakage"
+    for set_id, rows in written_by_set.items():
+        assert len(rows) >= 5, f"Set {set_id} has fewer than 5 examples: {len(rows)}"
+        has_train = any(r["split"] == "train" for r in rows)
+        has_eval = any(r["split"] == "eval" for r in rows)
+        assert has_train and has_eval, f"Set {set_id} missing train or eval split"
+
+    # SET_01 citation grounding: every row cites [F_...] or [SET_...]
+    for r in written_by_set.get("SET_01_FACT_CITATION_GROUNDING", []):
+        assert "[F_" in r["response"] or "[SET_" in r["response"], f"SET_01 row missing citation: {r['response']}"
+
+    # Gemma chat template well-formedness + token caps
+    variant_cap = {v["variant_id"]: v["prefill_tokens_cap"] for v in gemma["optimized_variants"]}
+    for r in written_rows:
+        text = r["gemma_chat_text"]
+        assert text.count("<start_of_turn>user") == text.count("<start_of_turn>model"), f"Unbalanced turns in {r['set_id']}"
+        assert text.rstrip().endswith("<end_of_turn>"), f"SET does not end with <end_of_turn>: {r['set_id']}"
+        assert "citation_ids" in r and "token_count" in r and "variant_id" in r
+        vid = r.get("variant_id")
+        if vid and vid in variant_cap:
+            assert r["token_count"] <= variant_cap[vid], f"Token cap exceeded for {vid}: {r['token_count']} > {variant_cap[vid]}"
+
+    assert gemma["citation_grounding_rate_set_01"] == 1.0, "SET_01 citation grounding not 100%"
+    assert len(gemma["sets_defined"]) == 8
+    assert (tmp_path / "gemma.jsonl").exists()
 
     from projects.trigonometric_hybrid_platform_framework.cluster_pid_gemma_finetune_and_mesh_ml import (
         build_godot_scene_and_goniometric_behavioral_kernel,

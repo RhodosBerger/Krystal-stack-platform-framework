@@ -294,7 +294,7 @@
     {
       "keyword": "VITAL_MAX_HP",
       "phase_id": "PHASE_R2_KERNEL_AND_AST_PARSER",
-      "source_occurrences": 644,
+      "source_occurrences": 650,
       "relevance": 6.0,
       "info_gain": 5.5,
       "falsifier_power": 6.0,
@@ -318,7 +318,7 @@
     {
       "keyword": "UMA_SATURATION_THRESHOLD",
       "phase_id": "PHASE_R1_SILICON_FOUNDATION",
-      "source_occurrences": 131,
+      "source_occurrences": 132,
       "relevance": 6.0,
       "info_gain": 5.6,
       "falsifier_power": 5.8,
@@ -354,7 +354,7 @@
     {
       "keyword": "OP_01_BACKBRANCH_UMA_FALLBACK",
       "phase_id": "PHASE_R4_CROSS_LAYER_COPILOTS",
-      "source_occurrences": 7,
+      "source_occurrences": 10,
       "relevance": 5.9,
       "info_gain": 5.4,
       "falsifier_power": 5.7,

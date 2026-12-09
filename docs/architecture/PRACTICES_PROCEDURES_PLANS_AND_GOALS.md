@@ -2,7 +2,7 @@
 
 - **Ústavný invariant:** `VITAL_MAX_HP == 6` · ochrana zbernice `UMA < 0.78`
 - **Overený 120 Hz rozpočet dejov:** `3.315 ms / 8.333 ms`
-- **Kontrolný bod autonómneho exekútora:** `3` krokov dokončených, `1` bezpečne odložený pri 15 % tokenovej rezerve (`SHA-256: 0b87ef2a5acae343...`)
+- **Kontrolný bod autonómneho exekútora:** `3` krokov dokončených, `1` bezpečne odložený pri 15 % tokenovej rezerve (`SHA-256: b4f48b7facd91b2e...`)
 
 ---
 

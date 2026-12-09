@@ -1,6 +1,6 @@
 {
   "vital_max_hp": 6,
-  "execution_ms": 28.873,
+  "execution_ms": 49.244,
   "telemetry_and_hypervisor_snapshot": {
     "uma_utilization": 0.82,
     "backward_branch_opcode": "OP_01_BACKBRANCH_UMA_FALLBACK",

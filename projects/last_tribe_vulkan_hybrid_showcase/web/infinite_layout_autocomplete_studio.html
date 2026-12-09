@@ -187,6 +187,79 @@
   }
   .geo-card.affiliate { border-left: 3px solid var(--affiliate-accent); }
   .geo-card.game { border-left: 3px solid var(--game-accent); }
+  html[data-zero-bloat="1"] .geo-card,
+  html[data-zero-bloat="1"] .percept-panel,
+  html[data-zero-bloat="1"] .percept-slot {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  #perceptionOverlay {
+    display: none;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    padding: 12px;
+    min-height: 620px;
+  }
+  .percept-panel {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+  }
+  .percept-t1 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .percept-mid {
+    display: grid;
+    grid-template-columns: 225px 1fr 235px;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .percept-hex-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #030712;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  #perceptionHexSvg {
+    width: 100%;
+    max-width: 600px;
+    height: 390px;
+  }
+  .percept-hex-poly { cursor: pointer; transition: opacity 0.12s ease; }
+  .percept-hex-poly:hover { opacity: 0.85; stroke: #f8fafc !important; stroke-width: 2.2 !important; }
+  .percept-t5 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(130px, 1fr));
+    gap: 8px;
+  }
+  .percept-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .percept-slot.slot-READY { border-color: rgba(52, 211, 153, 0.7); }
+  .percept-slot.slot-HARDWARE_VETOED { border-color: rgba(248, 113, 113, 0.85); opacity: 0.78; cursor: not-allowed; }
+  .percept-slot.slot-PRECONDITION_LOCKED { border-color: rgba(251, 146, 60, 0.75); opacity: 0.82; cursor: not-allowed; }
+  .percept-slot.slot-INSUFFICIENT_FRAMES { border-color: rgba(148, 163, 184, 0.6); opacity: 0.75; cursor: not-allowed; }
   .geo-card-head {
     display: flex;
     justify-content: space-between;
@@ -206,7 +279,8 @@
   .tag-kind.game { background: rgba(34, 211, 238, 0.16); color: var(--game-accent); }
   .geo-card h3 { margin: 6px 0 3px; font-size: 14px; color: #f8fafc; }
   .geo-sub { font-size: 11px; color: var(--accent-alt); font-weight: 600; margin-bottom: 5px; }
-  .geo-body { font-size: 12px; color: #cbd5e1; line-height: 1.38; margin: 0 0 8px; }
+  .geo-body { font-size: 12px; color: #cbd5e1; line-height: 1.38; margin: 0 0 8px; flex: 1; min-height: 0; overflow-y: auto; }
+  .geo-card > div:first-child { display: flex; flex-direction: column; min-height: 0; flex: 1; }
   .geo-foot {
     display: flex;
     justify-content: space-between;
@@ -254,6 +328,92 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     font-size: 12px;
+  }
+
+  /* ACCESSIBLE BEST-PRACTICES USER INTERACTION DIALOG */
+  .ux-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .ux-dialog-backdrop[hidden] { display: none; }
+  .ux-dialog {
+    width: min(1040px, 96vw);
+    max-height: 90vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+    color: var(--text);
+  }
+  html[data-zero-bloat="1"] .ux-dialog-backdrop { backdrop-filter: none !important; }
+  html[data-zero-bloat="1"] .ux-dialog,
+  html[data-zero-bloat="1"] .ux-layer-card,
+  html[data-zero-bloat="1"] .ux-var-card { box-shadow: none !important; }
+  .ux-dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .ux-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ux-tab-btn[aria-selected="true"] {
+    background: rgba(52, 211, 153, 0.25);
+    border-color: var(--accent-alt);
+    color: #ecfdf5;
+  }
+  .ux-dialog-body {
+    overflow: auto;
+    padding-right: 4px;
+    display: grid;
+    gap: 10px;
+  }
+  .ux-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ux-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ux-layer-card, .ux-var-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 10px;
+    font-size: 11px;
+    display: grid;
+    gap: 4px;
+  }
+  .ux-dialog-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    font-size: 11px;
   }
 </style>
 </head>
@@ -333,6 +493,8 @@
         <button class="btn" id="autoLoopBtn" type="button">Start Endless Loop</button>
         <button class="btn" id="adaptLayersBtn" type="button">Adapt Layers + Skill</button>
         <button class="btn primary" id="synthPurposeBtn" type="button">Synthesize Purpose Root</button>
+        <button class="btn primary" id="synthPerceptionBtn" type="button">Main Perception Display</button>
+        <button class="btn primary" id="openInteractionDialogBtn" type="button">Interaction Dialog &amp; Timeline</button>
         <button class="btn warn" id="testVetoBtn" type="button">Test UMA 0.85 Veto</button>
         <button class="btn" id="resetCanvasBtn" type="button">Reset</button>
       </div>
@@ -340,6 +502,18 @@
     <div class="stage-wrap" id="stageWrap">
       <svg id="geometrySvg" width="960" height="640"></svg>
       <div id="cardsLayer"></div>
+      <div id="perceptionOverlay">
+        <div class="percept-panel percept-t1" id="perceptTier1"></div>
+        <div class="percept-mid">
+          <div class="percept-panel" id="perceptTier2"></div>
+          <div class="percept-hex-stage">
+            <svg id="perceptionHexSvg" viewBox="0 0 600 430"></svg>
+            <div id="perceptionHexLegend" style="font-size:10px;color:#94a3b8;margin-top:4px;">Click any hex cell to retarget Mortar Origin/Target reticle</div>
+          </div>
+          <div class="percept-panel" id="perceptTier4"></div>
+        </div>
+        <div class="percept-t5" id="perceptTier5"></div>
+      </div>
     </div>
   </section>
 
@@ -377,6 +551,112 @@
       <button class="btn primary" id="compileTimelineBtn" type="button">Compile Timeline</button>
     </div>
     <pre id="timelineEdlPreview"></pre>
+
+    <h2>Autoconfigurator Možností z Timeline</h2>
+    <div class="row-2">
+      <select id="autoconfigGoalSelect">
+        <option value="balanced_auto">Vyvážený Auto-Výber</option>
+        <option value="monetization_focus">Monetizácia &amp; Affiliate</option>
+        <option value="biome_showcase">3D Bióm Showcase</option>
+        <option value="thermal_safe">Tepelná Bezpečnosť (State B)</option>
+        <option value="rapid_preview">Rýchly Náhľad (2.0x–2.5x)</option>
+      </select>
+      <button class="btn primary" id="autoconfigTimelineBtn" type="button">Autokonfigurovať Možnosti</button>
+    </div>
+    <div id="possibilityList" style="display:grid;gap:6px;"></div>
+
+    <h2>Mortar Range &harr; Timeline Sync</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <div><label for="mortarOriginQ">Origin (q,r)</label><div class="row-2"><input id="mortarOriginQ" type="number" min="-3" max="3" value="-2" /><input id="mortarOriginR" type="number" min="-3" max="3" value="1" /></div></div>
+      <div><label for="mortarTargetQ">Target (q,r)</label><div class="row-2"><input id="mortarTargetQ" type="number" min="-3" max="3" value="2" /><input id="mortarTargetR" type="number" min="-3" max="3" value="-1" /></div></div>
+      <div><label for="mortarVelocity">Vel (m/s)</label><input id="mortarVelocity" type="number" min="10" max="120" step="1" value="36" /></div>
+    </div>
+    <button class="btn primary" id="syncMortarTimelineBtn" type="button">Sync Mortar Range &amp; Timeline</button>
+    <svg id="mortarArcSvg" viewBox="0 0 310 95" style="width:100%;height:95px;background:#030712;border:1px solid var(--border);border-radius:8px;"></svg>
+
+    <h2>Shuffle Mod (Ruleset of Types &amp; Objects)</h2>
+    <div>
+      <label for="shuffleRulesetSelect">Ruleset Typov &amp; Objektov</label>
+      <select id="shuffleRulesetSelect">
+        <option value="RULESET_PARITY_ALTERNATE">Striedanie Typov (Zero Adjacent Repeat)</option>
+        <option value="RULESET_MORTAR_SYNERGY_CAP">Minometná &amp; Guard Synergia</option>
+        <option value="RULESET_AFFILIATE_FUNNEL_CADENCE">Affiliate Lievik (Offer -&gt; Proof -&gt; 3D)</option>
+        <option value="RULESET_TYPE_QUOTA_BALANCED">Vyvážená Kvóta Všetkých 7 Typov</option>
+        <option value="RULESET_CHAOS_FAIR_GUARDED">Strážený Chaos Shuffle</option>
+      </select>
+    </div>
+    <div class="row-2">
+      <div><label for="shuffleSeedInput">Seed</label><input id="shuffleSeedInput" type="text" value="krystal-seed-42" /></div>
+      <div><label for="shuffleCountInput">Count (2-14)</label><input id="shuffleCountInput" type="number" min="2" max="14" value="6" /></div>
+    </div>
+    <div class="row-2">
+      <button class="btn primary" id="runShuffleModBtn" type="button">Shuffle Mod &amp; Draw</button>
+      <button class="btn" id="randomizeSeedBtn" type="button">New Seed</button>
+    </div>
+
+    <h2>LLM Terminálový Asistent &amp; Knižnica Skillov</h2>
+    <div>
+      <label for="skillLibSelect">Skill z knižnice (voliteľné)</label>
+      <select id="skillLibSelect">
+        <option value="">Auto-detekcia z príkazu (SK / EN)</option>
+      </select>
+    </div>
+    <div>
+      <label for="llmPromptInput">Príkaz pre skript / rozhranie</label>
+      <input id="llmPromptInput" type="text" value="Nakonfiguruj timeline 1 -> 2 -> P speed=1.5" />
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn primary" id="askLlmBtn" type="button">Konfigurovať Skript (LLM)</button>
+      <button class="btn" id="syncLlmUiBtn" type="button">Syncovať do UI</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn" data-llm-tab="powershell" type="button">PowerShell</button>
+      <button class="btn" data-llm-tab="bash_wsl" type="button">Bash WSL</button>
+      <button class="btn" data-llm-tab="cli_command" type="button">CLI</button>
+      <button class="btn" data-llm-tab="python" type="button">Python</button>
+    </div>
+    <pre id="llmScriptPreview"></pre>
+
+    <h2>Pure Linux Tune &amp; Runtime Finetuner</h2>
+    <div class="row-2">
+      <select id="linuxProfileSelect">
+        <option value="LINUX_LOW_LATENCY_60HZ">Low-Latency 60Hz Hub</option>
+        <option value="LINUX_BALANCED_UMA">Balanced Shared UMA</option>
+        <option value="LINUX_THERMAL_ECO_SAFE">Thermal Eco Wireframe</option>
+      </select>
+      <button class="btn primary" id="runLinuxTuneBtn" type="button">Finetune Whole App</button>
+    </div>
+    <pre id="linuxTunePreview"></pre>
+
+    <h2>Qualified Extensions Assembly &amp; Sorter</h2>
+    <div class="row-2">
+      <select id="extSortPolicySelect">
+        <option value="balanced_readiness">Balanced Readiness (DAG + Trust)</option>
+        <option value="low_uma_first">Low UMA Cost First</option>
+        <option value="linux_native_priority">Linux Native Priority</option>
+        <option value="game_render_pipeline">3D / Godot Render Pipeline</option>
+      </select>
+      <button class="btn primary" id="sortExtensionsBtn" type="button">Assemble &amp; Sort Extensions</button>
+    </div>
+    <pre id="extAssemblyPreview"></pre>
+
+    <h2>Rubik's Cube Patterns &amp; Procedural Render Sim</h2>
+    <div class="row-2">
+      <select id="rubikTemplateSelect">
+        <option value="RUBIK_SUPERFLIP">Superflip (Order 2, 12 Edges)</option>
+        <option value="RUBIK_CHECKERBOARD_P2">Checkerboard P2 (Parity)</option>
+        <option value="RUBIK_CUBE_IN_A_CUBE">Cube-in-a-Cube (C3 Nest)</option>
+        <option value="RUBIK_ANACONDA_HELIX">Anaconda Helix Corridor</option>
+        <option value="RUBIK_FOUR_SPOTS_QUAD">Four-Spots 4-Hub</option>
+        <option value="RUBIK_SOLVED_IDENTITY">Solved Identity</option>
+      </select>
+      <input id="rubikOriInput" type="number" min="0" max="23" value="0" title="SO(3) Orientation Index 0-23" />
+    </div>
+    <div class="row-2">
+      <input id="rubikMovesInput" type="text" placeholder="Optional moves e.g. U R2 F'" />
+      <button class="btn primary" id="runRubikSimBtn" type="button">Simulate Rubik Render</button>
+    </div>
+    <svg id="rubikNetSvg" viewBox="0 0 260 142" style="width:100%;height:142px;background:#030712;border:1px solid var(--border);border-radius:8px;"></svg>
   </section>
 </main>
 
@@ -384,6 +664,55 @@
   <div><strong>Z5 · Stream Cursor:</strong> <span id="cursorStatus">0</span> · <strong>Next Expansion:</strong> <span id="nextDirective">-</span></div>
   <div id="vetoBanner" class="pill ok">Gate Ready (Delta S intact)</div>
 </footer>
+
+<div id="uxInteractionDialogBackdrop" class="ux-dialog-backdrop" hidden>
+  <div id="uxInteractionDialog" class="ux-dialog" role="dialog" aria-modal="true" aria-labelledby="uxDialogTitle" tabindex="-1">
+    <div class="ux-dialog-head">
+      <div>
+        <h2 id="uxDialogTitle" style="margin:0;border:none;padding:0;font-size:15px;">KRYSTAL STACK // USER INTERACTION DIALOG &amp; TIMELINE ADOPTION</h2>
+        <div id="uxDialogSubtitle" style="font-size:11px;color:#94a3b8;margin-top:3px;">Progressive L0-L8 Layers · Pattern-Inspected Variation Assets · Render(S) != S Reversible Preview</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <span class="pill ok" id="uxDialogModeBadge">PREVIEW_ONLY (Delta S = 0)</span>
+        <span class="pill ok" id="uxDialogHpBadge">HP 6/6</span>
+        <button class="btn" id="closeUxDialogBtn" type="button" aria-label="Close Interaction Dialog">&times;</button>
+      </div>
+    </div>
+
+    <div class="ux-tab-bar">
+      <div role="tablist" aria-label="Interaction Dialog Sections" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn ux-tab-btn" id="uxTabLayersBtn" data-ux-tab="layers" role="tab" aria-selected="true" type="button">1. L0-L8 Functional Layers (9)</button>
+        <button class="btn ux-tab-btn" id="uxTabVarsBtn" data-ux-tab="variations" role="tab" aria-selected="false" type="button">2. Pattern-Inspected Variations (4)</button>
+        <button class="btn ux-tab-btn" id="uxTabTimelineBtn" data-ux-tab="timeline" role="tab" aria-selected="false" type="button">3. Timeline Adoption EDL</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label for="uxPolicySelect" style="margin:0;font-size:11px;">Policy:</label>
+        <select id="uxPolicySelect" style="width:auto;padding:4px 8px;font-size:11px;">
+          <option value="balanced_all_layers">Balanced All L0-L8 Layers</option>
+          <option value="zero_bloat_low_uma">Zero-Bloat Low UMA Eco</option>
+          <option value="max_entropy_showcase">Max Entropy Showcase</option>
+          <option value="custom_selection">Custom Checked Variations</option>
+        </select>
+        <button class="btn" id="refreshUxDialogBtn" type="button">Re-Inspect</button>
+      </div>
+    </div>
+
+    <div class="ux-dialog-body">
+      <div id="uxBestPracticesStrip" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div id="uxPanelLayers" role="tabpanel"></div>
+      <div id="uxPanelVariations" role="tabpanel" hidden></div>
+      <div id="uxPanelTimeline" role="tabpanel" hidden></div>
+    </div>
+
+    <div class="ux-dialog-foot">
+      <div id="uxDialogFootSummary">Esc / Cancel closes safely without mutating timeline (Delta S == 0).</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="cancelUxDialogBtn" type="button">Cancel (Delta S = 0)</button>
+        <button class="btn primary" id="commitUxAdoptionBtn" type="button">Adopt &amp; Apply to Timeline</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 const state = {
@@ -393,6 +722,7 @@ const state = {
   autoTimer: null,
   activeScriptTab: 'python_automation_loop',
   scripts: {},
+  zeroBloatMode: false,
 };
 
 const loopListEl = document.getElementById('loopList');
@@ -426,7 +756,22 @@ function renderScriptTab() {
   pre.textContent = state.scripts[state.activeScriptTab] || '// Generate a batch to view automation script';
 }
 
+function hidePerceptionOverlay() {
+  const ov = document.getElementById('perceptionOverlay');
+  if (ov) ov.style.display = 'none';
+  cardsLayerEl.style.display = 'block';
+  geometrySvgEl.style.display = 'block';
+}
+
+function showPerceptionOverlay() {
+  const ov = document.getElementById('perceptionOverlay');
+  if (ov) ov.style.display = 'grid';
+  cardsLayerEl.style.display = 'none';
+  geometrySvgEl.style.display = 'none';
+}
+
 function drawNodesOnCanvas(newNodes, audit) {
+  hidePerceptionOverlay();
   let maxBottom = 600;
   for (const node of newNodes) {
     state.nodes.push(node);
@@ -529,6 +874,7 @@ async function runAutocompleteStep(overrideUma = null) {
 }
 
 function resetCanvas() {
+  hidePerceptionOverlay();
   state.cursor = 0;
   state.nodes = [];
   cardsLayerEl.innerHTML = '';
@@ -553,12 +899,26 @@ function toggleEndlessLoop() {
 }
 
 async function initLibrary() {
-  const [resLoops, resLibs] = await Promise.all([
+  const [resLoops, resLibs, resSkills, resShuf] = await Promise.all([
     fetch('/api/showcase/infinite_ui_loops'),
     fetch('/api/showcase/content_libs'),
+    fetch('/api/showcase/skills_library'),
+    fetch('/api/showcase/shuffle_mod'),
   ]);
   const lib = await resLoops.json();
   const contentLibData = await resLibs.json();
+  const skillsLibData = await resSkills.json();
+  const shuffleData = await resShuf.json();
+  const shufSelectEl = document.getElementById('shuffleRulesetSelect');
+  if (shufSelectEl && Array.isArray(shuffleData.rulesets)) {
+    shufSelectEl.innerHTML = '';
+    for (const rs of shuffleData.rulesets) {
+      const opt = document.createElement('option');
+      opt.value = rs.ruleset_id;
+      opt.textContent = rs.title_sk || rs.ruleset_id;
+      shufSelectEl.appendChild(opt);
+    }
+  }
   const libSelectEl = document.getElementById('contentLibrary');
   for (const cl of (contentLibData.libraries || [])) {
     const opt = document.createElement('option');
@@ -566,22 +926,36 @@ async function initLibrary() {
     opt.textContent = `${cl.title} (${cl.domain_focus})`;
     libSelectEl.appendChild(opt);
   }
+  const skillSelectEl = document.getElementById('skillLibSelect');
+  for (const sk of (skillsLibData.executable_skills || [])) {
+    const opt = document.createElement('option');
+    opt.value = sk.skill_id;
+    opt.textContent = `${sk.title_sk} [${sk.skill_id}]`;
+    skillSelectEl.appendChild(opt);
+  }
   loopListEl.innerHTML = '';
   for (const loop of lib.loops) {
     const btn = document.createElement('button');
     btn.type = 'button';
+    btn.setAttribute('data-loop-id', loop.loop_id);
     btn.className = `loop-btn ${loop.loop_id === state.loopId ? 'active' : ''}`;
     btn.innerHTML = `<strong>${loop.title}</strong><small>${loop.complexity_o} · gap ${loop.min_gap_px}px</small>`;
     btn.addEventListener('click', () => {
       state.loopId = loop.loop_id;
-      document.querySelectorAll('.loop-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      setActiveLoopButton(loop.loop_id);
       resetCanvas();
       runAutocompleteStep();
     });
     loopListEl.appendChild(btn);
   }
   await runAutocompleteStep();
+}
+
+function setActiveLoopButton(loopId) {
+  document.querySelectorAll('#loopList .loop-btn').forEach(b => {
+    if (b.getAttribute('data-loop-id') === loopId) b.classList.add('active');
+    else b.classList.remove('active');
+  });
 }
 
 document.getElementById('drawBatchBtn').addEventListener('click', () => runAutocompleteStep());
@@ -727,6 +1101,757 @@ window.addEventListener('keydown', (ev) => {
     setStatusVeto(false, `Shortcut [${mapped}] appended to Asset Timeline`);
   }
 });
+
+let llmActiveTab = 'powershell';
+let llmScriptsCache = {};
+let llmSyncCache = null;
+
+function renderLlmScriptTab() {
+  document.getElementById('llmScriptPreview').textContent = llmScriptsCache[llmActiveTab] || '// Zadaj príkaz a klikni Konfigurovať Skript (LLM)';
+}
+
+async function askTerminalLlmAssistant() {
+  const promptVal = document.getElementById('llmPromptInput').value || 'Nakonfiguruj UI loop a kniznicu';
+  const skillId = document.getElementById('skillLibSelect').value || null;
+  const res = await fetch('/api/showcase/terminal_llm_assistant', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      prompt_or_command: promptVal,
+      skill_id: skillId,
+      execute_safe: true,
+      emit_telemetry_log: true,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `LLM VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  llmScriptsCache = data.generated_scripts || {};
+  llmSyncCache = data.ui_sync_action || null;
+  renderLlmScriptTab();
+  document.getElementById('auditPreview').textContent = JSON.stringify({
+    matched_skill: data.matched_skill,
+    resolved_parameters: data.resolved_parameters,
+    execution_result: data.execution_result,
+    ui_sync_action: data.ui_sync_action,
+  }, null, 2);
+  setStatusVeto(false, `LLM SKILL READY: ${data.matched_skill.skill_id} · CLI & PS1 vygenerované`);
+}
+
+document.getElementById('askLlmBtn').addEventListener('click', askTerminalLlmAssistant);
+document.querySelectorAll('[data-llm-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    llmActiveTab = btn.getAttribute('data-llm-tab');
+    renderLlmScriptTab();
+  });
+});
+document.getElementById('syncLlmUiBtn').addEventListener('click', async () => {
+  if (!llmSyncCache) await askTerminalLlmAssistant();
+  if (!llmSyncCache || !llmSyncCache.payload) return;
+  const p = llmSyncCache.payload;
+  if (p.loop_id) {
+    state.loopId = p.loop_id;
+    setActiveLoopButton(p.loop_id);
+  }
+  if (p.content_library_id) document.getElementById('contentLibrary').value = p.content_library_id;
+  if (p.batch_size !== undefined) document.getElementById('batchSize').value = String(p.batch_size);
+  if (p.uma_utilization !== undefined) document.getElementById('umaInput').value = String(p.uma_utilization);
+  if (p.ambient_temp_c !== undefined) document.getElementById('tempInput').value = String(p.ambient_temp_c);
+  if (p.shortcut_sequence) {
+    document.getElementById('shortcutSeqInput').value = p.shortcut_sequence;
+    await compileAssetTimeline();
+    return;
+  }
+  resetCanvas();
+  await runAutocompleteStep();
+});
+
+async function runTimelineAutoconfig() {
+  const seq = document.getElementById('shortcutSeqInput').value || '1 -> 2 -> 3 -> 5';
+  const goal = document.getElementById('autoconfigGoalSelect').value || 'balanced_auto';
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const res = await fetch('/api/showcase/timeline_possibilities', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      shortcut_sequence: seq,
+      target_goal: goal,
+      uma_utilization: uma,
+      ambient_temp_c: temp,
+      measured_fps: uma >= 0.70 ? 25.0 : 58.0,
+      context_topic: document.getElementById('contextTopic').value,
+      emit_telemetry_log: true,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `AUTOCONFIG VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  const listEl = document.getElementById('possibilityList');
+  listEl.innerHTML = '';
+  for (const p of (data.feasible_possibilities || []).slice(0, 4)) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `loop-btn ${p.possibility_id === data.selected_possibility.possibility_id ? 'active' : ''}`;
+    card.innerHTML = `<strong>${escHtml(p.title_sk)} (score ${escHtml(p.score)})</strong><small>${escHtml(p.config.modality)} · ${escHtml(p.config.loop_id)} · ${escHtml(p.config.speed_scale)}x (${escHtml(p.config.estimated_duration_s)}s)</small>`;
+    card.addEventListener('click', async () => {
+      document.querySelectorAll('#possibilityList .loop-btn').forEach(b => b.classList.remove('active'));
+      card.classList.add('active');
+      state.loopId = p.config.loop_id;
+      setActiveLoopButton(p.config.loop_id);
+      document.documentElement.setAttribute('data-state', p.config.css_token_state === 'B' ? 'B' : 'A');
+      const r2 = await fetch('/api/showcase/asset_timeline', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          shortcut_sequence: p.config.shortcut_sequence,
+          loop_id: p.config.loop_id,
+          speed_scale: p.config.speed_scale,
+          uma_utilization: uma,
+          ambient_temp_c: temp,
+        }),
+      });
+      const tlData = await r2.json();
+      if (r2.ok && tlData.status === 'OK') {
+        resetCanvas();
+        const mapped = tlData.keyframes.map((kf, i) => ({
+          ...kf.content_node,
+          node_id: kf.keyframe_id,
+          index: i,
+          context_ring: 1 + Math.floor(i / 4),
+          subtitle: `${kf.timecode_range} · ${kf.asset_rel_path}`,
+          geometry: { ...kf.geometry, svg_primitive: 'timeline_keyframe', min_plane_separation_m: 0.014 },
+        }));
+        state.cursor = mapped.length;
+        drawNodesOnCanvas(mapped, { applied_possibility: p.possibility_id, total_duration_s: tlData.total_duration_s });
+        document.getElementById('timelineEdlPreview').textContent = (tlData.edl_cutlist || []).join('\n');
+        setStatusVeto(false, `APPLIED ${p.possibility_id} · ${tlData.total_duration_s}s`);
+      }
+    });
+    listEl.appendChild(card);
+  }
+  llmScriptsCache = data.configured_terminal_scripts || {};
+  renderLlmScriptTab();
+  const sel = data.selected_possibility;
+  state.loopId = sel.config.loop_id;
+  setActiveLoopButton(sel.config.loop_id);
+  document.documentElement.setAttribute('data-state', sel.config.css_token_state === 'B' ? 'B' : 'A');
+  const tl = data.configured_timeline;
+  resetCanvas();
+  const mappedSel = tl.keyframes.map((kf, i) => ({
+    ...kf.content_node,
+    node_id: kf.keyframe_id,
+    index: i,
+    context_ring: 1 + Math.floor(i / 4),
+    subtitle: `${kf.timecode_range} · ${kf.asset_rel_path}`,
+    geometry: { ...kf.geometry, svg_primitive: 'timeline_keyframe', min_plane_separation_m: 0.014 },
+  }));
+  state.cursor = mappedSel.length;
+  drawNodesOnCanvas(mappedSel, {
+    autoconfig_plan_id: data.autoconfig_plan_id,
+    feasible: data.feasible_count,
+    pruned: data.pruned_count,
+    selected: sel.possibility_id,
+  });
+  document.getElementById('timelineEdlPreview').textContent = (tl.edl_cutlist || []).join('\n');
+  setStatusVeto(false, `AUTOCONFIG ${data.autoconfig_plan_id}: ${sel.possibility_id} (${data.feasible_count} feasible, ${data.pruned_count} pruned)`);
+}
+
+document.getElementById('autoconfigTimelineBtn').addEventListener('click', runTimelineAutoconfig);
+
+async function syncMortarAndTimeline() {
+  const payload = {
+    origin_q: parseInt(document.getElementById('mortarOriginQ').value || '-2', 10),
+    origin_r: parseInt(document.getElementById('mortarOriginR').value || '1', 10),
+    target_q: parseInt(document.getElementById('mortarTargetQ').value || '2', 10),
+    target_r: parseInt(document.getElementById('mortarTargetR').value || '-1', 10),
+    muzzle_velocity_mps: parseFloat(document.getElementById('mortarVelocity').value || '36'),
+    shortcut_sequence: document.getElementById('shortcutSeqInput').value || '1 -> 2 -> 3 -> 5',
+    loop_id: state.loopId,
+    uma_utilization: parseFloat(document.getElementById('umaInput').value || '0.44'),
+    ambient_temp_c: parseFloat(document.getElementById('tempInput').value || '64.0'),
+    sync_duration_to_flight: true,
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/mortar_timeline_sync', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `MORTAR VETO (${data.violation_code || res.status}): ${data.error || 'Out of Range'}`);
+    return;
+  }
+  const mb = data.mortar_ballistics;
+  const tc = data.timeline_coupling;
+  const arcEl = document.getElementById('mortarArcSvg');
+  const maxD = Math.max(1, mb.range_m);
+  const maxY = Math.max(1, ...mb.parabolic_arc_samples.map(s => s.altitude_m));
+  const pts = mb.parabolic_arc_samples.map(s => {
+    const px = 14 + (s.ground_dist_m / maxD) * 282;
+    const py = 82 - (s.altitude_m / maxY) * 66;
+    return `${px.toFixed(1)},${py.toFixed(1)}`;
+  }).join(' ');
+  const kfDots = data.synchronized_keyframes.map(kf => {
+    const bs = kf.ballistic_sync;
+    const px = 14 + (bs.arc_ground_dist_m / maxD) * 282;
+    const py = 82 - (bs.arc_altitude_m / maxY) * 66;
+    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${bs.within_mortar_envelope ? '#34d399' : '#f87171'}" />`;
+  }).join('');
+  arcEl.innerHTML = `
+    <line x1="14" y1="82" x2="296" y2="82" stroke="rgba(148,163,184,0.35)" stroke-dasharray="3 3" />
+    <polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${pts}" />
+    ${kfDots}
+    <text x="14" y="14" fill="#94a3b8" font-size="10">Range ${escHtml(mb.range_m)}/${escHtml(mb.max_theoretical_range_m)}m · Flight ${escHtml(mb.flight_time_s)}s · Speed ${escHtml(tc.derived_speed_scale)}x</text>
+  `;
+  resetCanvas();
+  const mapped = data.synchronized_keyframes.map((kf, i) => ({
+    ...kf.content_node,
+    node_id: kf.keyframe_id,
+    index: i,
+    context_ring: 1 + Math.floor(i / 4),
+    subtitle: `${kf.timecode_range} · Arc ${kf.ballistic_sync.arc_ground_dist_m}m / Alt ${kf.ballistic_sync.arc_altitude_m}m`,
+    badge: `${kf.ballistic_sync.within_mortar_envelope ? 'IN_MORTAR' : 'OUT_ENV'} · ${kf.ballistic_sync.flight_time_offset_s}s`,
+    geometry: { ...kf.geometry, svg_primitive: 'mortar_synced_kf', min_plane_separation_m: 0.014 },
+  }));
+  state.cursor = mapped.length;
+  drawNodesOnCanvas(mapped, { mortar_range_m: mb.range_m, flight_time_s: mb.flight_time_s, coverage: tc.envelope_coverage_ratio });
+  document.getElementById('timelineEdlPreview').textContent = (tc.edl_cutlist || []).join('\n');
+  setStatusVeto(false, `MORTAR SYNCED: ${mb.range_m}m @ ${mb.elevation_deg}deg · Flight ${mb.flight_time_s}s (${tc.keyframes_within_mortar_envelope}/${tc.total_keyframes} in dome)`);
+}
+
+document.getElementById('syncMortarTimelineBtn').addEventListener('click', syncMortarAndTimeline);
+
+async function runShuffleModAction() {
+  const payload = {
+    ruleset_id: document.getElementById('shuffleRulesetSelect').value || 'RULESET_PARITY_ALTERNATE',
+    seed: document.getElementById('shuffleSeedInput').value || 'krystal-seed-42',
+    draw_count: parseInt(document.getElementById('shuffleCountInput').value || '6', 10),
+    loop_id: state.loopId,
+    uma_utilization: parseFloat(document.getElementById('umaInput').value || '0.44'),
+    ambient_temp_c: parseFloat(document.getElementById('tempInput').value || '64.0'),
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/shuffle_mod', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `SHUFFLE VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  resetCanvas();
+  const mapped = data.shuffled_nodes.map((n, i) => ({
+    ...n,
+    context_ring: 1 + Math.floor(i / 4),
+    geometry: { ...n.geometry, svg_primitive: 'shuffle_object', min_plane_separation_m: 0.014 },
+  }));
+  state.cursor = mapped.length;
+  document.getElementById('shortcutSeqInput').value = data.generated_shortcut_sequence;
+  drawNodesOnCanvas(mapped, {
+    ruleset: data.ruleset.ruleset_id,
+    seed: data.seed,
+    rule_audit: data.rule_audit,
+    generated_shortcut_sequence: data.generated_shortcut_sequence,
+  });
+  setStatusVeto(false, `SHUFFLED ${data.draw_count} objects (${data.ruleset.ruleset_id}) · Seq: ${data.generated_shortcut_sequence}`);
+}
+
+document.getElementById('runShuffleModBtn').addEventListener('click', runShuffleModAction);
+document.getElementById('randomizeSeedBtn').addEventListener('click', () => {
+  document.getElementById('shuffleSeedInput').value = `krystal-seed-${Math.floor(100 + Math.random() * 899)}`;
+  runShuffleModAction();
+});
+
+document.getElementById('runLinuxTuneBtn').addEventListener('click', async () => {
+  const payload = {
+    profile_id: document.getElementById('linuxProfileSelect').value || 'LINUX_LOW_LATENCY_60HZ',
+    uma_utilization: parseFloat(document.getElementById('umaInput').value || '0.44'),
+    ambient_temp_c: parseFloat(document.getElementById('tempInput').value || '64.0'),
+    benchmark_iterations: 4,
+    apply_runtime_gc: true,
+    run_live_wsl_probe: true,
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/linux_runtime_tune', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `LINUX TUNE VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  const bm = data.whole_app_benchmark;
+  document.getElementById('linuxTunePreview').textContent =
+    `Profile: ${data.profile.profile_id}\n` +
+    `GC: ${JSON.stringify(data.python_gc_tuning.applied_thresholds)} | Script: ${data.linux_environment.script_path}\n` +
+    `WSL Probe: ${data.linux_environment.wsl_probe_output || 'native'}\n` +
+    `Baseline: ${bm.baseline.median_ms}ms (p95 ${bm.baseline.p95_ms}ms) -> Tuned: ${bm.finetuned.median_ms}ms (${bm.median_delta_pct}%)\n` +
+    `Launch: ${data.pure_linux_artifacts.launch_command}`;
+  document.getElementById('auditPreview').textContent = JSON.stringify({
+    linux_profile: data.profile.profile_id,
+    gc_tuning: data.python_gc_tuning,
+    benchmark: bm,
+    linux_environment: data.linux_environment,
+  }, null, 2);
+  setStatusVeto(false, `LINUX FINETUNED (${data.profile.profile_id}): ${bm.baseline.median_ms}ms -> ${bm.finetuned.median_ms}ms`);
+});
+
+document.getElementById('sortExtensionsBtn').addEventListener('click', async () => {
+  const payload = {
+    sort_policy: document.getElementById('extSortPolicySelect').value || 'balanced_readiness',
+    uma_utilization: parseFloat(document.getElementById('umaInput').value || '0.44'),
+    ambient_temp_c: parseFloat(document.getElementById('tempInput').value || '64.0'),
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/qualified_extensions', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `EXT VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  const lines = data.qualified_extensions.map(
+    e => `#${e.load_rank} [L${e.topo_level}] ${e.extension_id} (${e.trust_tier}, UMA +${e.uma_cost}, score ${e.qualification_score})`
+  );
+  if (data.disqualified_extensions.length > 0) {
+    lines.push('--- DISQUALIFIED ---');
+    for (const d of data.disqualified_extensions) {
+      lines.push(`X ${d.extension_id}: ${d.reason_code}`);
+    }
+  }
+  document.getElementById('extAssemblyPreview').textContent = lines.join('\n');
+  document.getElementById('auditPreview').textContent = JSON.stringify({
+    assembly_id: data.assembly_id,
+    qualified_count: data.qualified_count,
+    disqualified_count: data.disqualified_count,
+    ordered_load_sequence: data.ordered_load_sequence,
+  }, null, 2);
+  setStatusVeto(false, `EXT ASSEMBLED ${data.assembly_id}: ${data.qualified_count} qualified, ${data.disqualified_count} disqualified`);
+});
+
+function renderRubikNetSvg(faces, palette) {
+  const svg = document.getElementById('rubikNetSvg');
+  const posMap = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
+  const faceSize = 42;
+  const gap = 4;
+  const cell = 12;
+  let rects = '';
+  for (const [face, [gx, gy]] of Object.entries(posMap)) {
+    const ox = 42 + gx * (faceSize + gap);
+    const oy = 6 + gy * (faceSize + gap);
+    const grid = faces[face] || [];
+    for (let i = 0; i < 9; i++) {
+      const r = Math.floor(i / 3);
+      const c = i % 3;
+      const color = palette[grid[i]] || '#64748b';
+      rects += `<rect x="${ox + c * 14}" y="${oy + r * 14}" width="${cell}" height="${cell}" rx="2" fill="${color}" stroke="#0f172a" stroke-width="0.8" />`;
+    }
+  }
+  svg.innerHTML = rects;
+}
+
+document.getElementById('runRubikSimBtn').addEventListener('click', async () => {
+  const payload = {
+    template_id: document.getElementById('rubikTemplateSelect').value || 'RUBIK_SUPERFLIP',
+    orientation_index: parseInt(document.getElementById('rubikOriInput').value || '0', 10),
+    custom_moves: document.getElementById('rubikMovesInput').value || '',
+    variation_count: 4,
+    uma_utilization: parseFloat(document.getElementById('umaInput').value || '0.44'),
+    ambient_temp_c: parseFloat(document.getElementById('tempInput').value || '64.0'),
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/rubik_patterns', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `RUBIK VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  renderRubikNetSvg(data.cube_faces, data.face_hex_palette);
+  const lsp = data.linked_shuffle_preview;
+  if (lsp && lsp.ruleset_id) {
+    const shufSel = document.getElementById('shuffleRulesetSelect');
+    if ([...shufSel.options].some(o => o.value === lsp.ruleset_id)) {
+      shufSel.value = lsp.ruleset_id;
+    }
+    document.getElementById('shortcutSeqInput').value = lsp.generated_shortcut_sequence;
+  }
+  resetCanvas();
+  const mapped = data.variations.map((v, i) => ({
+    ...v,
+    index: i,
+    context_ring: 1,
+    geometry: { ...v.geometry, svg_primitive: 'rubik_variation', min_plane_separation_m: 0.014 },
+  }));
+  state.cursor = mapped.length;
+  drawNodesOnCanvas(mapped, {
+    template: data.template.template_id,
+    cube_invariants: data.cube_invariants,
+    cube_metrics: data.cube_metrics,
+    algorithmic_analysis: data.algorithmic_analysis,
+    linked_ruleset: lsp,
+  });
+  setStatusVeto(false, `RUBIK ${data.template.template_id} (Ori #${data.orientation_index}) · Entropy ${data.cube_metrics.binary_transition_entropy_bits}b · Ruleset ${lsp.ruleset_id}`);
+});
+
+async function renderMainPerception(emitTelemetry = true) {
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const payload = {
+    world_name: 'LOST_HEAVEN_TATRY',
+    faction_name: 'KRYSTAL_VANGUARD',
+    system_id: 'TATRA_BASALT_RIFT',
+    mortar_origin_q: parseInt(document.getElementById('mortarOriginQ').value || '-2', 10),
+    mortar_origin_r: parseInt(document.getElementById('mortarOriginR').value || '1', 10),
+    mortar_target_q: parseInt(document.getElementById('mortarTargetQ').value || '2', 10),
+    mortar_target_r: parseInt(document.getElementById('mortarTargetR').value || '-1', 10),
+    muzzle_velocity_mps: parseFloat(document.getElementById('mortarVelocity').value || '36'),
+    rubik_template_id: document.getElementById('rubikTemplateSelect').value || 'RUBIK_SUPERFLIP',
+    rubik_orientation_index: parseInt(document.getElementById('rubikOriInput').value || '0', 10),
+    shuffle_ruleset_id: document.getElementById('shuffleRulesetSelect').value || 'RULESET_PARITY_ALTERNATE',
+    uma_utilization: uma,
+    ambient_temp_c: temp,
+    measured_fps: 58.0,
+    vital_hp: 6,
+    zero_bloat_mode: Boolean(state.zeroBloatMode),
+    emit_telemetry_log: Boolean(emitTelemetry),
+  };
+  const res = await fetch('/api/showcase/main_perception', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const mp = await res.json();
+  if (!res.ok || mp.status !== 'OK') {
+    setStatusVeto(true, `PERCEPTION VETO (${mp.violation_code || res.status}): ${mp.error || 'Rejected'} | Delta S = 0`);
+    document.getElementById('auditPreview').textContent = JSON.stringify(mp, null, 2);
+    return;
+  }
+
+  showPerceptionOverlay();
+  const t1 = mp.tier_1_spine;
+  const t2 = mp.tier_2_bot_input_tensors;
+  const t3 = mp.tier_3_hex_perception_grid;
+  const zeroBloat = Boolean(t1.zero_gpu_bloat);
+  document.documentElement.setAttribute('data-zero-bloat', zeroBloat ? '1' : '0');
+  document.documentElement.setAttribute('data-state', t1.css_token_state === 'B' ? 'B' : 'A');
+  document.getElementById('umaBadge').textContent = `UMA ${uma.toFixed(2)} < ${t2.uma_ceiling}`;
+  document.getElementById('nodeCountLabel').textContent = `${t3.hex_count} hex`;
+
+  document.getElementById('perceptTier1').innerHTML = `
+    <div>
+      <strong>T1 · SPINE:</strong> ${escHtml(t1.breadcrumb)} ·
+      <span style="color:#38bdf8;">${escHtml(mp.synthesis_id)}</span> ·
+      <span style="color:#34d399;">${escHtml(mp.projection_invariant)}</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <span class="pill ok">HP ${t1.vital_hp}/${t1.vital_max_hp}</span>
+      <span class="pill ${zeroBloat ? 'veto' : 'ok'}">WebGL=0 · State ${escHtml(t1.css_token_state)}</span>
+      <button class="btn" id="zeroBloatToggleBtn" type="button">${zeroBloat ? 'Disable Zero-Bloat' : 'Wireframe Zero-Bloat'}</button>
+      <button class="btn" id="closePerceptionBtn" type="button">Back to Cards</button>
+    </div>
+  `;
+
+  document.getElementById('zeroBloatToggleBtn').addEventListener('click', () => {
+    state.zeroBloatMode = !state.zeroBloatMode;
+    renderMainPerception(false);
+  });
+  document.getElementById('closePerceptionBtn').addEventListener('click', () => {
+    hidePerceptionOverlay();
+  });
+
+  document.getElementById('perceptTier2').innerHTML = `
+    <h3 style="margin:0 0 8px 0;color:#38bdf8;font-size:12px;">T2 · BOT INPUT TENSORS</h3>
+    <div style="display:grid;gap:4px;">
+      <div>UMA / Temp: <strong>${t2.uma_utilization}</strong> / <strong>${t2.ambient_temp_c}°C</strong></div>
+      <div>Usable Frames: <strong>${t2.usable_frames}</strong> @ ${t2.measured_fps} FPS</div>
+      <div>Mortar Dome: <strong>${t2.mortar_in_range ? 'IN_RANGE' : 'OUT_OF_RANGE'}</strong> (${t2.mortar_range_m}m / ${t2.mortar_max_range_m}m)</div>
+      <div>Rubik SO(3): <strong>#${t2.rubik_orientation_so3}</strong> (${t2.rubik_entropy_bits}b)</div>
+      <div>Qualified Ext: <strong>${t2.qualified_extensions}</strong> ok / ${t2.disqualified_extensions} blocked</div>
+      <div>Backpressure: <strong>${escHtml(t2.backpressure_state)}</strong></div>
+      <div>In-Dome Hexes: <strong>${t3.in_dome_hex_count}/${t3.hex_count}</strong></div>
+    </div>
+  `;
+
+  const hexSvg = document.getElementById('perceptionHexSvg');
+  let svgHtml = '';
+  for (const c of t3.cells) {
+    const stroke = c.role === 'MORTAR_TARGET' ? '#34d399' : (c.role === 'MORTAR_ORIGIN' ? '#38bdf8' : (c.within_mortar_dome ? '#94a3b8' : '#334155'));
+    const sw = (c.role === 'MORTAR_TARGET' || c.role === 'MORTAR_ORIGIN') ? '2.4' : '1.0';
+    const fill = (c.hsl_color && c.hsl_color.css_hsl) ? c.hsl_color.css_hsl : '#1e293b';
+    const opacity = c.within_mortar_dome ? '0.92' : '0.45';
+    svgHtml += `<g class="percept-hex-group" data-q="${c.q}" data-r="${c.r}">
+      <polygon class="percept-hex-poly" points="${escHtml(c.svg_points)}" fill="${escHtml(fill)}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${sw}" />
+      <text x="${c.svg_cx}" y="${c.svg_cy - 3}" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="700" style="pointer-events:none;">${c.q},${c.r}</text>
+      <text x="${c.svg_cx}" y="${c.svg_cy + 9}" text-anchor="middle" fill="#e2e8f0" font-size="7" style="pointer-events:none;">${escHtml(c.role === 'MORTAR_TARGET' ? 'TGT' : (c.role === 'MORTAR_ORIGIN' ? 'ORG' : c.bound_object_type.slice(0, 6)))}</text>
+    </g>`;
+  }
+  hexSvg.innerHTML = svgHtml;
+  hexSvg.querySelectorAll('.percept-hex-group').forEach((g) => {
+    g.addEventListener('click', () => {
+      document.getElementById('mortarTargetQ').value = g.getAttribute('data-q');
+      document.getElementById('mortarTargetR').value = g.getAttribute('data-r');
+      renderMainPerception(false);
+    });
+  });
+
+  document.getElementById('perceptTier4').innerHTML = `
+    <h3 style="margin:0 0 8px 0;color:#fb923c;font-size:12px;">T4 · SHADOW VERIFIER PLAN</h3>
+    <div style="display:grid;gap:6px;">
+      ${mp.tier_4_shadow_verifier_plan.map(p => `
+        <div style="border:1px solid var(--border);border-radius:6px;padding:6px;background:rgba(15,23,42,0.55);">
+          <div style="display:flex;justify-content:space-between;"><strong>${escHtml(p.priority)}</strong><span>${escHtml(p.status)}</span></div>
+          <div style="margin-top:3px;color:#e2e8f0;">${escHtml(p.proposal)}</div>
+          <div style="margin-top:2px;color:#94a3b8;font-size:10px;">${escHtml(p.guard)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const t5 = document.getElementById('perceptTier5');
+  t5.innerHTML = mp.tier_5_skill_slots.map(s => `
+    <button class="percept-slot slot-${escHtml(s.state)}" data-slot-key="${escHtml(s.key)}" data-slot-state="${escHtml(s.state)}" type="button">
+      <div style="display:flex;justify-content:space-between;width:100%;">
+        <strong>[${escHtml(s.key)}] ${escHtml(s.title)}</strong>
+        <span>${s.cost_frames}f</span>
+      </div>
+      <div style="font-weight:700;">${escHtml(s.state)}</div>
+      <div style="color:#94a3b8;font-size:10px;">${escHtml(s.reason)}</div>
+    </button>
+  `).join('');
+
+  t5.querySelectorAll('.percept-slot').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const slotState = btn.getAttribute('data-slot-state');
+      const key = btn.getAttribute('data-slot-key');
+      if (slotState !== 'READY') {
+        setStatusVeto(true, `SLOT [${key}] ${slotState} — action gated by invariant`);
+        return;
+      }
+      if (key === 'E') {
+        const oriEl = document.getElementById('rubikOriInput');
+        oriEl.value = String((parseInt(oriEl.value || '0', 10) + 1) % 24);
+        await renderMainPerception(true);
+      } else if (key === 'W') {
+        document.getElementById('syncMortarTimelineBtn').click();
+      } else if (key === 'R') {
+        document.getElementById('sortExtensionsBtn').click();
+      } else {
+        await runAutocompleteStep();
+      }
+    });
+  });
+
+  document.getElementById('auditPreview').textContent = JSON.stringify({
+    synthesis_id: mp.synthesis_id,
+    tier_1_spine: t1,
+    tier_2_bot_input_tensors: t2,
+    tier_5_skill_slots: mp.tier_5_skill_slots,
+  }, null, 2);
+  setStatusVeto(false, `PERCEPTION ${mp.synthesis_id} · ${t3.hex_count} Hexes (${t3.in_dome_hex_count} in dome) · State ${t1.css_token_state}`);
+}
+
+document.getElementById('synthPerceptionBtn').addEventListener('click', () => renderMainPerception(true));
+
+const uxDialogState = {
+  activeTab: 'layers',
+  lastPayload: null,
+  selectedIndices: [0, 1, 2, 3],
+};
+
+function switchUxDialogTab(tabName) {
+  uxDialogState.activeTab = tabName;
+  const map = {
+    layers: ['uxTabLayersBtn', 'uxPanelLayers'],
+    variations: ['uxTabVarsBtn', 'uxPanelVariations'],
+    timeline: ['uxTabTimelineBtn', 'uxPanelTimeline'],
+  };
+  for (const [k, [btnId, panelId]] of Object.entries(map)) {
+    const active = k === tabName;
+    document.getElementById(btnId).setAttribute('aria-selected', active ? 'true' : 'false');
+    document.getElementById(panelId).hidden = !active;
+  }
+}
+
+function closeUxInteractionDialog(restoreFocus = true) {
+  const backdrop = document.getElementById('uxInteractionDialogBackdrop');
+  if (backdrop.hidden) return;
+  backdrop.hidden = true;
+  if (restoreFocus) {
+    document.getElementById('openInteractionDialogBtn').focus();
+  }
+}
+
+async function fetchAndRenderUxDialog(commitAdoption = false) {
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const policy = document.getElementById('uxPolicySelect').value || 'balanced_all_layers';
+  const checked = Array.from(document.querySelectorAll('.ux-var-check:checked')).map(el => parseInt(el.value, 10));
+  const payload = {
+    adoption_policy: policy,
+    rubik_template_id: document.getElementById('rubikTemplateSelect').value || 'RUBIK_SUPERFLIP',
+    rubik_orientation_index: parseInt(document.getElementById('rubikOriInput').value || '0', 10),
+    selected_variation_indices: (policy === 'custom_selection' || checked.length > 0) && uxDialogState.lastPayload ? (checked.length ? checked : [0]) : null,
+    uma_utilization: uma,
+    ambient_temp_c: temp,
+    measured_fps: 58.0,
+    vital_hp: 6,
+    commit_adoption: Boolean(commitAdoption),
+    emit_telemetry_log: Boolean(commitAdoption),
+  };
+
+  const res = await fetch('/api/showcase/interaction_dialog', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `DIALOG VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'} | Delta S = 0`);
+    document.getElementById('auditPreview').textContent = JSON.stringify(data, null, 2);
+    return null;
+  }
+
+  uxDialogState.lastPayload = data;
+  uxDialogState.selectedIndices = data.timeline_adoption.selected_variation_indices.slice();
+
+  document.documentElement.setAttribute('data-zero-bloat', data.zero_gpu_bloat ? '1' : '0');
+  document.documentElement.setAttribute('data-state', data.css_token_state === 'B' ? 'B' : 'A');
+  document.getElementById('uxDialogModeBadge').textContent = `${data.mutation_mode} (${data.projection_invariant})`;
+  document.getElementById('uxDialogHpBadge').textContent = `HP ${data.vital_hp}/${data.vital_max_hp}`;
+  document.getElementById('uxDialogSubtitle').textContent =
+    `${data.dialog_id} · Modality ${data.display_adaptation_snapshot.selected_modality} · ${data.layer_summary.total_layers} Layers (${data.layer_summary.covered_variation_layers.length} adopted)`;
+
+  document.getElementById('uxBestPracticesStrip').innerHTML = data.best_practices.map(bp => `
+    <span class="pill ok" title="${escHtml(bp.rule)}">${escHtml(bp.practice_id.replace('BP_', 'BP'))}: ${escHtml(bp.title)}</span>
+  `).join('');
+
+  document.getElementById('uxPanelLayers').innerHTML = `<div class="ux-grid-3">${data.layer_summary.layers.map(l => `
+    <div class="ux-layer-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#38bdf8;">L${l.layer_index} · ${escHtml(l.layer_id.replace(/^L\d_/, ''))}</strong>
+        <span class="pill ${l.layer_status === 'NOMINAL_STATE_A' ? 'ok' : 'veto'}">[${escHtml(l.timeline_hotkey)}]</span>
+      </div>
+      <div style="font-weight:600;color:#f8fafc;">${escHtml(l.functional_domain)}</div>
+      <div style="color:#94a3b8;">Pattern: ${escHtml(l.pattern_id)}</div>
+      <div style="color:#cbd5e1;font-size:10px;">Modules: ${escHtml(l.bound_modules.join(', '))}</div>
+      <div style="color:#34d399;font-size:10px;">Guard: ${escHtml(l.pattern_invariant)}</div>
+    </div>
+  `).join('')}</div>`;
+
+  const selectedSet = new Set(data.timeline_adoption.selected_variation_indices);
+  document.getElementById('uxPanelVariations').innerHTML = `<div class="ux-grid-2">${data.inspected_variation_assets.map(v => `
+    <label class="ux-var-card" style="cursor:pointer;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span><input class="ux-var-check" type="checkbox" value="${v.variation_index}" ${selectedSet.has(v.variation_index) ? 'checked' : ''} /> <strong>#${v.variation_index} · ${escHtml(v.procedural_render_mode)}</strong></span>
+        <span class="pill ${v.inspection_verdict === 'PASS_PATTERNS_ECO' ? 'ok' : 'veto'}">${escHtml(v.inspection_verdict)}</span>
+      </div>
+      <div style="color:#f8fafc;font-weight:600;">${escHtml(v.title)}</div>
+      <div>Target Layer: <strong>${escHtml(v.target_layer)}</strong> · Timeline Key: <strong>[${escHtml(v.timeline_hotkey)}]</strong> (${escHtml(v.track_lane)})</div>
+      <div style="color:#94a3b8;">Entropy ${v.entropy_bits}b · ${v.f32_slab_bytes}B slab · Ruleset ${escHtml(v.linked_ruleset_id)}</div>
+      <div style="color:#fb923c;font-size:10px;">Inspected Patterns: ${escHtml(v.matched_patterns.join(' + '))}</div>
+    </label>
+  `).join('')}</div>`;
+
+  document.querySelectorAll('.ux-var-check').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      document.getElementById('uxPolicySelect').value = 'custom_selection';
+    });
+  });
+
+  const ta = data.timeline_adoption;
+  document.getElementById('uxPanelTimeline').innerHTML = `
+    <div class="ux-layer-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <strong>Timeline ${escHtml(ta.timeline_id)} · Policy ${escHtml(ta.adoption_policy)}</strong>
+        <span class="pill ok">Duration ${ta.total_duration_s}s · Zero-Overlap: ${ta.zero_lane_overlap}</span>
+      </div>
+      <div>Adopted DSL Sequence: <code style="color:#34d399;font-weight:700;">${escHtml(ta.adopted_shortcut_sequence)}</code></div>
+      <div style="color:#94a3b8;">Lanes: ${escHtml(Object.keys(ta.track_lanes).join(', '))}</div>
+      <div style="display:grid;gap:4px;margin-top:4px;">
+        ${ta.keyframes.map(kf => `
+          <div style="display:flex;justify-content:space-between;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:rgba(3,7,18,0.65);">
+            <span><strong>[${escHtml(kf.hotkey)}]</strong> ${escHtml(kf.macro_id)} (${escHtml(kf.track_lane)})</span>
+            <span>${kf.t_start_s}s &rarr; ${kf.t_end_s}s</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('uxDialogFootSummary').textContent =
+    `Ready to adopt ${ta.selected_variation_indices.length} variation assets -> "${ta.adopted_shortcut_sequence}" (${ta.total_duration_s}s). Cancel preserves Delta S = 0.`;
+
+  if (commitAdoption) {
+    document.getElementById('shortcutSeqInput').value = ta.adopted_shortcut_sequence;
+    document.getElementById('timelineEdlPreview').textContent = JSON.stringify({
+      timeline_id: ta.timeline_id,
+      adopted_shortcut_sequence: ta.adopted_shortcut_sequence,
+      total_duration_s: ta.total_duration_s,
+      keyframes: ta.keyframes,
+    }, null, 2);
+    document.getElementById('auditPreview').textContent = JSON.stringify({
+      dialog_id: data.dialog_id,
+      mutation_mode: data.mutation_mode,
+      covered_variation_layers: data.layer_summary.covered_variation_layers,
+      timeline_adoption: ta,
+    }, null, 2);
+    setStatusVeto(false, `ADOPTED ${data.dialog_id} -> Timeline "${ta.adopted_shortcut_sequence}" (${ta.total_duration_s}s)`);
+    closeUxInteractionDialog(true);
+  }
+  return data;
+}
+
+document.getElementById('openInteractionDialogBtn').addEventListener('click', async () => {
+  const backdrop = document.getElementById('uxInteractionDialogBackdrop');
+  backdrop.hidden = false;
+  switchUxDialogTab('layers');
+  await fetchAndRenderUxDialog(false);
+  document.getElementById('uxInteractionDialog').focus();
+});
+
+document.querySelectorAll('.ux-tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => switchUxDialogTab(btn.getAttribute('data-ux-tab')));
+});
+
+document.getElementById('refreshUxDialogBtn').addEventListener('click', () => fetchAndRenderUxDialog(false));
+document.getElementById('uxPolicySelect').addEventListener('change', () => fetchAndRenderUxDialog(false));
+document.getElementById('closeUxDialogBtn').addEventListener('click', () => {
+  closeUxInteractionDialog(true);
+  setStatusVeto(false, 'Interaction Dialog closed (Delta S = 0, timeline untouched)');
+});
+document.getElementById('cancelUxDialogBtn').addEventListener('click', () => {
+  closeUxInteractionDialog(true);
+  setStatusVeto(false, 'Interaction Dialog cancelled safely (Delta S = 0)');
+});
+document.getElementById('uxInteractionDialogBackdrop').addEventListener('click', (ev) => {
+  if (ev.target.id === 'uxInteractionDialogBackdrop') {
+    closeUxInteractionDialog(true);
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !document.getElementById('uxInteractionDialogBackdrop').hidden) {
+    closeUxInteractionDialog(true);
+    setStatusVeto(false, 'Interaction Dialog dismissed via Esc (Delta S = 0)');
+  }
+});
+document.getElementById('commitUxAdoptionBtn').addEventListener('click', () => fetchAndRenderUxDialog(true));
 
 initLibrary();
 </script>

@@ -1454,6 +1454,207 @@ def execute_graphql_preset_operation(
                 "sequenceNormalized": tl["sequence_normalized"],
                 "edlCutlist": tl["edl_cutlist"],
             }
+        if "skillsLibrary" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.skills_library import (
+                list_skills_library,
+            )
+            slib = list_skills_library()
+            data["skillsLibrary"] = {
+                "status": slib["status"],
+                "executableSkillCount": slib["executable_skill_count"],
+                "diskSkillCount": slib["workspace_disk_skills"]["skill_count"],
+                "skillIds": [item["skill_id"] for item in slib["executable_skills"]],
+            }
+        if "terminalScriptAssistant" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.terminal_script_llm_assistant import (
+                configure_terminal_script,
+            )
+            ares = configure_terminal_script(
+                prompt_or_command=str(vars_map.get("prompt", "Nakonfiguruj timeline 1 -> 2 -> P")),
+                skill_id=str(vars_map["skillId"]) if "skillId" in vars_map else None,
+            )
+            data["terminalScriptAssistant"] = {
+                "status": ares["status"],
+                "matchedSkillId": ares["matched_skill"]["skill_id"],
+                "powershellScript": ares["generated_scripts"]["powershell"],
+                "cliCommand": ares["generated_scripts"]["cli_command"],
+            }
+        if "timelinePossibilityAutoconfig" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.timeline_possibility_autoconfigurator import (
+                autoconfigure_possibilities_from_timeline,
+            )
+            auto_res = autoconfigure_possibilities_from_timeline(
+                shortcut_sequence=vars_map.get("shortcutSequence", "1 -> 2 -> 3 -> 5"),
+                target_goal=str(vars_map.get("targetGoal", "balanced_auto")),
+                uma_utilization=float(vars_map.get("umaUtilization", 0.44)),
+            )
+            sel = auto_res["selected_possibility"]
+            data["timelinePossibilityAutoconfig"] = {
+                "status": auto_res["status"],
+                "autoconfigPlanId": auto_res["autoconfig_plan_id"],
+                "targetGoal": auto_res["target_goal"],
+                "feasibleCount": auto_res["feasible_count"],
+                "prunedCount": auto_res["pruned_count"],
+                "selectedPossibility": {
+                    "possibilityId": sel["possibility_id"],
+                    "score": sel["score"],
+                    "loopId": sel["config"]["loop_id"],
+                    "modality": sel["config"]["modality"],
+                    "speedScale": sel["config"]["speed_scale"],
+                },
+            }
+        if "mortarTimelineSync" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.mortar_timeline_bridge import (
+                synchronize_mortar_range_with_timeline,
+            )
+            ms = synchronize_mortar_range_with_timeline(
+                origin_q=int(vars_map.get("originQ", -2)),
+                origin_r=int(vars_map.get("originR", 1)),
+                target_q=int(vars_map.get("targetQ", 2)),
+                target_r=int(vars_map.get("targetR", -1)),
+                muzzle_velocity_mps=float(vars_map.get("muzzleVelocityMps", 36.0)),
+                shortcut_sequence=vars_map.get("shortcutSequence", "1 -> 2 -> 3 -> 5"),
+            )
+            mb = ms["mortar_ballistics"]
+            tc = ms["timeline_coupling"]
+            data["mortarTimelineSync"] = {
+                "status": ms["status"],
+                "inRange": mb["in_range"],
+                "rangeM": mb["range_m"],
+                "maxTheoreticalRangeM": mb["max_theoretical_range_m"],
+                "flightTimeS": mb["flight_time_s"],
+                "elevationDeg": mb["elevation_deg"],
+                "derivedSpeedScale": tc["derived_speed_scale"],
+                "syncedTimelineDurationS": tc["synced_timeline_duration_s"],
+                "envelopeCoverageRatio": tc["envelope_coverage_ratio"],
+            }
+        if "shuffleModRulesets" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.shuffle_mod_ruleset_engine import (
+                list_shuffle_rulesets,
+                run_ruleset_shuffle_mod,
+            )
+            cat = list_shuffle_rulesets()
+            shuf = run_ruleset_shuffle_mod(
+                ruleset_id=str(vars_map.get("rulesetId", "RULESET_PARITY_ALTERNATE")),
+                seed=str(vars_map.get("seed", "krystal-seed-42")),
+                draw_count=int(vars_map.get("drawCount", 6)),
+            )
+            data["shuffleModRulesets"] = {
+                "status": shuf["status"],
+                "rulesetCount": cat["ruleset_count"],
+                "objectPoolCount": cat["object_pool_count"],
+                "selectedRulesetId": shuf["ruleset"]["ruleset_id"],
+                "generatedShortcutSequence": shuf["generated_shortcut_sequence"],
+                "rulesVerified": shuf["rule_audit"]["rules_verified"],
+                "shuffledItemCount": shuf["draw_count"],
+            }
+        if "linuxRuntimeTune" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.linux_runtime_tuner import (
+                run_pure_linux_app_finetune,
+            )
+            lt = run_pure_linux_app_finetune(
+                profile_id=str(vars_map.get("profileId", "LINUX_LOW_LATENCY_60HZ")),
+                benchmark_iterations=3,
+                apply_runtime_gc=bool(vars_map.get("applyGc", False)),
+                run_live_wsl_probe=False,
+            )
+            data["linuxRuntimeTune"] = {
+                "status": lt["status"],
+                "profileId": lt["profile"]["profile_id"],
+                "appliedGcThresholds": lt["python_gc_tuning"]["applied_thresholds"],
+                "baselineMedianMs": lt["whole_app_benchmark"]["baseline"]["median_ms"],
+                "finetunedMedianMs": lt["whole_app_benchmark"]["finetuned"]["median_ms"],
+                "medianDeltaPct": lt["whole_app_benchmark"]["median_delta_pct"],
+                "scriptPath": lt["linux_environment"]["script_path"],
+            }
+        if "qualifiedExtensionsAssembly" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.qualified_extension_sorter import (
+                qualify_and_sort_extensions,
+            )
+            qe = qualify_and_sort_extensions(
+                sort_policy=str(vars_map.get("sortPolicy", "balanced_readiness")),
+                uma_utilization=float(vars_map.get("umaUtilization", 0.44)),
+                ambient_temp_c=float(vars_map.get("ambientTempC", 64.0)),
+            )
+            data["qualifiedExtensionsAssembly"] = {
+                "status": qe["status"],
+                "assemblyId": qe["assembly_id"],
+                "sortPolicy": qe["sort_policy"],
+                "qualifiedCount": qe["qualified_count"],
+                "disqualifiedCount": qe["disqualified_count"],
+                "orderedLoadSequence": qe["ordered_load_sequence"],
+            }
+        if "rubikPatternSimulation" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.rubiks_cube_pattern_ruleset import (
+                analyze_rubik_procedural_variations,
+            )
+            rb = analyze_rubik_procedural_variations(
+                template_id=str(vars_map.get("templateId", "RUBIK_SUPERFLIP")),
+                orientation_index=int(vars_map.get("orientationIndex", 0)),
+                variation_count=int(vars_map.get("variationCount", 4)),
+            )
+            data["rubikPatternSimulation"] = {
+                "status": rb["status"],
+                "templateId": rb["template"]["template_id"],
+                "validCubeInvariants": rb["cube_invariants"]["valid_cube_invariants"],
+                "flippedEdges": rb["cube_invariants"]["total_flipped_edges"],
+                "entropyBits": rb["cube_metrics"]["binary_transition_entropy_bits"],
+                "variationCount": len(rb["variations"]),
+                "insertedRulesetIds": rb["inserted_ruleset_ids"],
+            }
+        if "mainPerceptionDisplay" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.main_perception_synthesizer import (
+                synthesize_main_perception_display,
+            )
+            mp = synthesize_main_perception_display(
+                system_id=str(vars_map.get("systemId", "TATRA_BASALT_RIFT")),
+                mortar_origin_q=int(vars_map.get("originQ", -2)),
+                mortar_origin_r=int(vars_map.get("originR", 1)),
+                mortar_target_q=int(vars_map.get("targetQ", 2)),
+                mortar_target_r=int(vars_map.get("targetR", -1)),
+                muzzle_velocity_mps=float(vars_map.get("muzzleVelocityMps", 36.0)),
+                rubik_template_id=str(vars_map.get("templateId", "RUBIK_SUPERFLIP")),
+                rubik_orientation_index=int(vars_map.get("orientationIndex", 0)),
+                uma_utilization=float(vars_map.get("umaUtilization", 0.44)),
+                ambient_temp_c=float(vars_map.get("ambientTempC", 64.0)),
+                zero_bloat_mode=bool(vars_map.get("zeroBloatMode", False)),
+            )
+            data["mainPerceptionDisplay"] = {
+                "status": mp["status"],
+                "synthesisId": mp["synthesis_id"],
+                "breadcrumb": mp["tier_1_spine"]["breadcrumb"],
+                "zeroGpuBloat": mp["tier_1_spine"]["zero_gpu_bloat"],
+                "hexCount": mp["tier_3_hex_perception_grid"]["hex_count"],
+                "inDomeHexCount": mp["tier_3_hex_perception_grid"]["in_dome_hex_count"],
+                "usableFrames": mp["tier_2_bot_input_tensors"]["usable_frames"],
+                "skillSlotStates": {
+                    s["key"]: s["state"] for s in mp["tier_5_skill_slots"]
+                },
+            }
+        if "interactionDialogSummary" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.user_interaction_dialog_system import (
+                synthesize_user_interaction_dialog,
+            )
+            dlg = synthesize_user_interaction_dialog(
+                adoption_policy=str(vars_map.get("adoptionPolicy", "balanced_all_layers")),
+                rubik_template_id=str(vars_map.get("templateId", "RUBIK_SUPERFLIP")),
+                rubik_orientation_index=int(vars_map.get("orientationIndex", 0)),
+                uma_utilization=float(vars_map.get("umaUtilization", 0.44)),
+                ambient_temp_c=float(vars_map.get("ambientTempC", 64.0)),
+                commit_adoption=bool(vars_map.get("commitAdoption", False)),
+            )
+            data["interactionDialogSummary"] = {
+                "status": dlg["status"],
+                "dialogId": dlg["dialog_id"],
+                "mutationMode": dlg["mutation_mode"],
+                "totalLayers": dlg["layer_summary"]["total_layers"],
+                "coveredLayers": dlg["layer_summary"]["covered_variation_layers"],
+                "inspectedVariationCount": len(dlg["inspected_variation_assets"]),
+                "adoptedSequence": dlg["timeline_adoption"]["adopted_shortcut_sequence"],
+                "totalDurationS": dlg["timeline_adoption"]["total_duration_s"],
+                "zeroLaneOverlap": dlg["timeline_adoption"]["zero_lane_overlap"],
+                "bestPracticeCount": len(dlg["best_practices"]),
+            }
         return {"data": data}
     except ContractViolation as cv:
         return {

@@ -43,6 +43,49 @@ from projects.last_tribe_vulkan_hybrid_showcase.asset_timeline_composer import (
     list_shortcut_macros,
     parse_shortcut_sequence,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.linux_runtime_tuner import (
+    LINUX_TUNE_PROFILES,
+    inspect_pure_linux_environment,
+    run_pure_linux_app_finetune,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.qualified_extension_sorter import (
+    ExtensionDescriptor,
+    discover_available_extensions,
+    qualify_and_sort_extensions,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.rubiks_cube_pattern_ruleset import (
+    INSERTED_RUBIK_RULESET_IDS,
+    RubiksCubeGroupSimulator,
+    analyze_rubik_procedural_variations,
+    list_rubik_pattern_templates,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.mortar_timeline_bridge import (
+    synchronize_mortar_range_with_timeline,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.shuffle_mod_ruleset_engine import (
+    ShuffleObjectItem,
+    SHUFFLE_RULESETS,
+    list_shuffle_rulesets,
+    run_ruleset_shuffle_mod,
+    verify_shuffle_ruleset_invariants,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.skills_library import (
+    list_skills_library,
+    render_skill_scripts,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.main_perception_synthesizer import (
+    synthesize_main_perception_display,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.user_interaction_dialog_system import (
+    synthesize_user_interaction_dialog,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.terminal_script_llm_assistant import (
+    configure_terminal_script,
+    run_cli,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.timeline_possibility_autoconfigurator import (
+    autoconfigure_possibilities_from_timeline,
+)
 from projects.last_tribe_vulkan_hybrid_showcase.purpose_root_synthesizer import (
     compose_feature_from_purpose_roots,
     infer_purpose_root_from_intent,
@@ -995,6 +1038,808 @@ def test_shortcut_timeline_asset_composer_and_routes() -> None:
     assert h_post.payload["total_duration_s"] == 4.75
 
     h_veto = _TlHandler("/api/showcase/asset_timeline", {"shortcut_sequence": "INVALID_SHORTCUT"})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_terminal_script_llm_assistant_cli_and_skills_library() -> None:
+    for fname in ("skills_library.py", "terminal_script_llm_assistant.py"):
+        fpath = MODULE_PATH.parent / fname
+        tree = ast.parse(fpath.read_text(encoding="utf-8"))
+        assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    slib = list_skills_library()
+    assert slib["executable_skill_count"] == 6
+    assert slib["workspace_disk_skills"]["skill_count"] >= 8
+    assert any(
+        s["skill_id"] == "krystal-terminal-script-llm-assistant"
+        for s in slib["workspace_disk_skills"]["skills"]
+    )
+
+    # Bilingual natural-language prompt configuration + safe execution + UI sync
+    tl_cfg = configure_terminal_script(
+        prompt_or_command="Nakonfiguruj timeline 1 -> 2 -> P speed=2.0",
+        execute_safe=True,
+    )
+    assert tl_cfg["matched_skill"]["skill_id"] == "SKILL_SHORTCUT_TIMELINE_COMPILER"
+    assert tl_cfg["resolved_parameters"]["shortcut_sequence"] == "1 -> 2 -> P"
+    assert tl_cfg["resolved_parameters"]["speed_scale"] == 2.0
+    assert tl_cfg["execution_result"]["total_keyframes"] == 3
+    assert tl_cfg["ui_sync_action"]["recommended_endpoint"] == "/api/showcase/asset_timeline"
+
+    # CLI direct runner returns 0 cleanly
+    cli_rc = run_cli(["--skill", "SKILL_DISPLAY_ADAPT_CALIBRATOR", "--param", "uma_utilization=0.72", "--format", "powershell"])
+    assert cli_rc == 0
+
+    # Security & Constitutional vetoes
+    with pytest.raises(ContractViolation):
+        configure_terminal_script(prompt_or_command="Spusti test && rm -rf /")
+
+    with pytest.raises(ContractViolation):
+        render_skill_scripts("SKILL_DISPLAY_ADAPT_CALIBRATOR", {"uma_utilization": 0.84})
+
+    gql = execute_graphql_preset_operation(
+        "query { skillsLibrary { executableSkillCount diskSkillCount } terminalScriptAssistant { matchedSkillId } }"
+    )
+    assert gql["data"]["skillsLibrary"]["executableSkillCount"] == 6
+    assert gql["data"]["terminalScriptAssistant"]["matchedSkillId"] == "SKILL_SHORTCUT_TIMELINE_COMPILER"
+
+    class _LlmHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_lib = _LlmHandler("/api/showcase/skills_library")
+    handle_showcase_request(h_lib, "GET")
+    assert h_lib.status == 200
+    assert h_lib.payload["executable_skill_count"] == 6
+
+    h_llm = _LlmHandler(
+        "/api/showcase/terminal_llm_assistant",
+        {"prompt_or_command": "Adaptuj vrstvy pre uma=0.72 temp=66.0 fps=26.0", "execute_safe": True},
+    )
+    handle_showcase_request(h_llm, "POST")
+    assert h_llm.status == 200
+    assert h_llm.payload["matched_skill"]["skill_id"] == "SKILL_DISPLAY_ADAPT_CALIBRATOR"
+    assert h_llm.payload["execution_result"]["selected_modality"] == "WIREFRAME_SVG_ZERO_WEBGL"
+
+    h_veto = _LlmHandler(
+        "/api/showcase/terminal_llm_assistant",
+        {"prompt_or_command": "echo ok; rm -rf /"},
+    )
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_timeline_possibility_autoconfigurator_and_routes() -> None:
+    auto_path = MODULE_PATH.parent / "timeline_possibility_autoconfigurator.py"
+    tree = ast.parse(auto_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    mon = autoconfigure_possibilities_from_timeline(
+        shortcut_sequence="1 -> 5 -> 1",
+        target_goal="monetization_focus",
+        uma_utilization=0.40,
+    )
+    assert mon["status"] == "OK"
+    assert mon["vital_max_hp"] == 6
+    assert mon["feasible_count"] == 6
+    assert mon["pruned_count"] == 0
+    assert mon["selected_possibility"]["possibility_id"] == "POSS_FUNNEL_CONVERSION_BURST"
+    assert "powershell" in mon["configured_terminal_scripts"]
+
+    # High UMA pressure prunes WebGL2 & moderate-overhead modalities and selects WIREFRAME_SVG_ZERO_WEBGL!
+    hot = autoconfigure_possibilities_from_timeline(
+        shortcut_sequence="2 -> 3 -> P",
+        target_goal="balanced_auto",
+        uma_utilization=0.73,
+        ambient_temp_c=71.0,
+        measured_fps=25.0,
+    )
+    assert hot["pruned_count"] >= 2
+    assert any(p["prune_reason_code"] == "ERR_MODALITY_UMA_CEILING" for p in hot["pruned_possibilities"])
+    assert hot["selected_possibility"]["config"]["modality"] == "WIREFRAME_SVG_ZERO_WEBGL"
+    assert hot["selected_possibility"]["config"]["css_token_state"] == "B"
+
+    with pytest.raises(ContractViolation):
+        autoconfigure_possibilities_from_timeline(target_goal="INVALID_GOAL")
+
+    with pytest.raises(ContractViolation):
+        autoconfigure_possibilities_from_timeline(uma_utilization=0.82)
+
+    gql = execute_graphql_preset_operation(
+        "query { timelinePossibilityAutoconfig { autoconfigPlanId feasibleCount prunedCount selectedPossibility { possibilityId modality } } }"
+    )
+    assert gql["data"]["timelinePossibilityAutoconfig"]["feasibleCount"] == 6
+
+    class _AutoHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _AutoHandler("/api/showcase/timeline_possibilities")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["feasible_count"] == 6
+
+    h_post = _AutoHandler(
+        "/api/showcase/timeline_possibilities",
+        {"shortcut_sequence": "2 -> 3", "target_goal": "thermal_safe", "uma_utilization": 0.72, "measured_fps": 26.0},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["selected_possibility"]["possibility_id"] == "POSS_THERMAL_SAFE_5ZONE_SVG"
+
+    h_veto = _AutoHandler("/api/showcase/timeline_possibilities", {"uma_utilization": 0.91})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_mortar_range_and_timeline_synchronized_bridge() -> None:
+    bridge_path = MODULE_PATH.parent / "mortar_timeline_bridge.py"
+    tree = ast.parse(bridge_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    synced = synchronize_mortar_range_with_timeline(
+        origin_q=-2,
+        origin_r=1,
+        target_q=2,
+        target_r=-1,
+        muzzle_velocity_mps=36.0,
+        shortcut_sequence="1 -> 2 -> 3 -> 5",
+        loop_id="LOOP_HEX_RADIAL_DOCK",
+        sync_duration_to_flight=True,
+    )
+    assert synced["status"] == "OK"
+    assert synced["vital_max_hp"] == 6
+    assert synced["mortar_ballistics"]["in_range"] is True
+    assert synced["mortar_ballistics"]["flight_time_s"] > 3.0
+    assert synced["timeline_coupling"]["derived_speed_scale"] > 1.0
+    assert synced["timeline_coupling"]["keyframes_within_mortar_envelope"] == 4
+    # Mid-flight keyframes must sit cleanly on non-zero parabolic altitude
+    assert synced["synchronized_keyframes"][1]["ballistic_sync"]["arc_altitude_m"] > 0.0
+
+    # Ballistic out-of-range veto (muzzle_velocity_mps=15.0 -> max_range ~22.9m < 78.1m)
+    with pytest.raises(ContractViolation):
+        synchronize_mortar_range_with_timeline(
+            origin_q=-2,
+            origin_r=1,
+            target_q=2,
+            target_r=-1,
+            muzzle_velocity_mps=15.0,
+            reject_out_of_range=True,
+        )
+
+    # Hex grid boundary veto (outside radius 3)
+    with pytest.raises(ContractViolation):
+        synchronize_mortar_range_with_timeline(origin_q=5, origin_r=0)
+
+    gql = execute_graphql_preset_operation(
+        "query { mortarTimelineSync { inRange rangeM maxTheoreticalRangeM flightTimeS derivedSpeedScale } }"
+    )
+    assert gql["data"]["mortarTimelineSync"]["inRange"] is True
+    assert gql["data"]["mortarTimelineSync"]["derivedSpeedScale"] > 1.0
+
+    class _MortarTlHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _MortarTlHandler("/api/showcase/mortar_timeline_sync")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["mortar_ballistics"]["in_range"] is True
+
+    h_post = _MortarTlHandler(
+        "/api/showcase/mortar_timeline_sync",
+        {"origin_q": -1, "origin_r": 0, "target_q": 2, "target_r": -1, "muzzle_velocity_mps": 40.0},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["timeline_coupling"]["envelope_coverage_ratio"] == 1.0
+
+    h_veto = _MortarTlHandler(
+        "/api/showcase/mortar_timeline_sync",
+        {"origin_q": -2, "origin_r": 1, "target_q": 2, "target_r": -1, "muzzle_velocity_mps": 12.0},
+    )
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_shuffle_mod_ruleset_of_types_and_objects() -> None:
+    shuf_path = MODULE_PATH.parent / "shuffle_mod_ruleset_engine.py"
+    tree = ast.parse(shuf_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    cat = list_shuffle_rulesets()
+    assert cat["ruleset_count"] == 11  # 5 core rulesets + 6 inserted Rubik orientation rulesets
+    assert cat["object_pool_count"] >= 20
+    assert cat["vital_max_hp"] == 6
+
+    # Verify deterministic repeatability + rule invariants across all 5 rulesets
+    for ruleset_entry in cat["rulesets"]:
+        rid = ruleset_entry["ruleset_id"]
+        r1 = run_ruleset_shuffle_mod(ruleset_id=rid, seed="alpha-77", draw_count=6)
+        r2 = run_ruleset_shuffle_mod(ruleset_id=rid, seed="alpha-77", draw_count=6)
+        assert [n["object_id"] for n in r1["shuffled_nodes"]] == [n["object_id"] for n in r2["shuffled_nodes"]]
+        assert r1["rule_audit"]["rules_verified"] is True
+        assert r1["geometry_audit"]["verified_zero_overlap"] is True
+        # Exported shortcut sequence must compile cleanly inside asset_timeline_composer
+        tl = compose_asset_timeline(shortcut_sequence=r1["generated_shortcut_sequence"])
+        assert tl["total_keyframes"] == 6
+
+    # Manual invariant check catches duplicate consecutive type and unguarded heavy units
+    bad_dup = [
+        ShuffleObjectItem("A1", "TYPE_AFFILIATE_OFFER", "affiliate", "A1", "1", "a.png", 1.0, False),
+        ShuffleObjectItem("A2", "TYPE_AFFILIATE_OFFER", "affiliate", "A2", "1", "a.png", 1.0, False),
+    ]
+    with pytest.raises(ContractViolation):
+        verify_shuffle_ruleset_invariants(bad_dup, SHUFFLE_RULESETS["RULESET_PARITY_ALTERNATE"])
+
+    bad_heavy = [
+        ShuffleObjectItem("B1", "TYPE_BIOME_ARENA", "game", "Biome", "2", "b.obj", 1.0, True),
+        ShuffleObjectItem("A1", "TYPE_AFFILIATE_OFFER", "affiliate", "Offer", "1", "a.png", 1.0, False),
+    ]
+    with pytest.raises(ContractViolation):
+        verify_shuffle_ruleset_invariants(bad_heavy, SHUFFLE_RULESETS["RULESET_MORTAR_SYNERGY_CAP"])
+
+    with pytest.raises(ContractViolation):
+        run_ruleset_shuffle_mod(ruleset_id="RULESET_UNKNOWN")
+
+    gql = execute_graphql_preset_operation(
+        "query { shuffleModRulesets { rulesetCount objectPoolCount rulesVerified shuffledItemCount } }"
+    )
+    assert gql["data"]["shuffleModRulesets"]["rulesetCount"] == 11
+    assert gql["data"]["shuffleModRulesets"]["rulesVerified"] is True
+
+    class _ShufHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _ShufHandler("/api/showcase/shuffle_mod")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["ruleset_count"] == 11
+
+    h_post = _ShufHandler(
+        "/api/showcase/shuffle_mod",
+        {"ruleset_id": "RULESET_MORTAR_SYNERGY_CAP", "seed": "beta-99", "draw_count": 6},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["rule_audit"]["rules_verified"] is True
+
+    h_veto = _ShufHandler("/api/showcase/shuffle_mod", {"uma_utilization": 0.90})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_pure_linux_whole_app_tune_and_runtime_finetuner() -> None:
+    import gc
+
+    tuner_path = MODULE_PATH.parent / "linux_runtime_tuner.py"
+    tree = ast.parse(tuner_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    sh_path = tuner_path.parents[2] / "scripts" / "linux_tune_krystal.sh"
+    assert sh_path.is_file()
+    assert "\r\n" not in sh_path.read_text(encoding="utf-8")
+
+    env = inspect_pure_linux_environment(run_live_wsl_probe=False)
+    assert env["script_present"] is True
+
+    orig_gc = gc.get_threshold()
+    try:
+        res = run_pure_linux_app_finetune(
+            profile_id="LINUX_LOW_LATENCY_60HZ",
+            benchmark_iterations=3,
+            apply_runtime_gc=True,
+            run_live_wsl_probe=False,
+        )
+        assert res["status"] == "OK"
+        assert res["vital_max_hp"] == 6
+        assert res["python_gc_tuning"]["applied_thresholds"] == list(LINUX_TUNE_PROFILES["LINUX_LOW_LATENCY_60HZ"].gc_thresholds)
+        assert res["whole_app_benchmark"]["baseline"]["median_ms"] > 0.0
+        assert res["whole_app_benchmark"]["finetuned"]["median_ms"] > 0.0
+        assert "ExecStart=" in res["pure_linux_artifacts"]["systemd_unit"]
+    finally:
+        gc.set_threshold(*orig_gc)
+
+    with pytest.raises(ContractViolation):
+        run_pure_linux_app_finetune(profile_id="LINUX_INVALID")
+
+    with pytest.raises(ContractViolation):
+        run_pure_linux_app_finetune(uma_utilization=0.85)
+
+    gql = execute_graphql_preset_operation(
+        "query { linuxRuntimeTune { profileId baselineMedianMs finetunedMedianMs scriptPath } }"
+    )
+    assert gql["data"]["linuxRuntimeTune"]["profileId"] == "LINUX_LOW_LATENCY_60HZ"
+
+    class _LinuxHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _LinuxHandler("/api/showcase/linux_runtime_tune")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["linux_environment"]["script_present"] is True
+
+    h_post = _LinuxHandler(
+        "/api/showcase/linux_runtime_tune",
+        {"profile_id": "LINUX_BALANCED_UMA", "benchmark_iterations": 2, "apply_runtime_gc": True},
+    )
+    try:
+        handle_showcase_request(h_post, "POST")
+        assert h_post.status == 200
+        assert h_post.payload["profile"]["profile_id"] == "LINUX_BALANCED_UMA"
+    finally:
+        gc.set_threshold(*orig_gc)
+
+    h_veto = _LinuxHandler("/api/showcase/linux_runtime_tune", {"uma_utilization": 0.91})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_qualified_extension_discovery_and_topological_sorter() -> None:
+    ext_path = MODULE_PATH.parent / "qualified_extension_sorter.py"
+    tree = ast.parse(ext_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    disc = discover_available_extensions()
+    assert disc["total_discovered"] == 8
+    assert disc["present_on_disk_count"] == 8
+
+    # Verify topological ordering holds across all 4 sort policies
+    for policy in ("balanced_readiness", "low_uma_first", "linux_native_priority", "game_render_pipeline"):
+        asm = qualify_and_sort_extensions(sort_policy=policy, uma_utilization=0.40, ambient_temp_c=64.0)
+        assert asm["qualified_count"] == 8
+        assert asm["disqualified_count"] == 0
+        pos = {eid: idx for idx, eid in enumerate(asm["ordered_load_sequence"])}
+        for entry in asm["qualified_extensions"]:
+            for dep in entry["depends_on"]:
+                assert pos[dep] < pos[entry["extension_id"]]
+
+    # High thermal stress (73.0 C) disqualifies Blender (71 C) & Vulkan Power Nodes (72 C),
+    # and transitively disqualifies Godot CMS Bridge (which depends on Vulkan Power Nodes)
+    hot_asm = qualify_and_sort_extensions(uma_utilization=0.40, ambient_temp_c=73.0)
+    disq_codes = {d["extension_id"]: d["reason_code"] for d in hot_asm["disqualified_extensions"]}
+    assert disq_codes["EXT_BLENDER_CNC_LINK"] == "ERR_EXT_THERMAL_CAP"
+    assert disq_codes["EXT_GODOT_VULKAN_POWER_NODES"] == "ERR_EXT_THERMAL_CAP"
+    assert disq_codes["EXT_GODOT_CMS_BRIDGE"] == "ERR_EXT_DEPENDENCY_DISQUALIFIED"
+
+    # Strict trust gate disqualifies COMMUNITY_AUDIT_REQUIRED extensions
+    strict_asm = qualify_and_sort_extensions(allow_audit_required=False)
+    assert any(d["extension_id"] == "EXT_VSCODE_COPILOT_BRIDGE" and d["reason_code"] == "ERR_EXT_TRUST_GATE" for d in strict_asm["disqualified_extensions"])
+
+    # Cycle detection gate
+    cyc = [
+        ExtensionDescriptor("E1", "E1", "core_bridge", "x", ("linux",), ("E2",), 0.01, 75.0, "CORE_SIGNED", 50, ""),
+        ExtensionDescriptor("E2", "E2", "core_bridge", "y", ("linux",), ("E1",), 0.01, 75.0, "CORE_SIGNED", 50, ""),
+    ]
+    with pytest.raises(ContractViolation):
+        qualify_and_sort_extensions(custom_descriptors=cyc)
+
+    gql = execute_graphql_preset_operation(
+        "query { qualifiedExtensionsAssembly { assemblyId qualifiedCount disqualifiedCount orderedLoadSequence } }"
+    )
+    assert gql["data"]["qualifiedExtensionsAssembly"]["qualifiedCount"] == 8
+
+    class _ExtHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_disc = _ExtHandler("/api/showcase/qualified_extensions?discover=1")
+    handle_showcase_request(h_disc, "GET")
+    assert h_disc.status == 200
+    assert h_disc.payload["present_on_disk_count"] == 8
+
+    h_post = _ExtHandler(
+        "/api/showcase/qualified_extensions",
+        {"sort_policy": "low_uma_first", "uma_utilization": 0.42, "ambient_temp_c": 73.0},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["disqualified_count"] >= 3
+
+    h_veto = _ExtHandler("/api/showcase/qualified_extensions", {"uma_utilization": 0.90})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_rubik_cube_group_patterns_procedural_variations_and_ruleset_insertion() -> None:
+    rb_path = MODULE_PATH.parent / "rubiks_cube_pattern_ruleset.py"
+    tree = ast.parse(rb_path.read_text(encoding="utf-8"))
+    assert len([n for n in ast.walk(tree) if isinstance(n, ast.Assert)]) == 0
+
+    # Exact group order & parity mathematical verification
+    superflip_moves = list_rubik_pattern_templates()["templates"][1]["moves"]
+    cube = RubiksCubeGroupSimulator()
+    cube.apply_moves(superflip_moves)
+    inv_sf = cube.verify_group_invariants()
+    assert inv_sf["valid_cube_invariants"] is True
+    assert inv_sf["total_flipped_edges"] == 12
+    # Applying order-2 Superflip a second time returns strictly to solved identity
+    cube.apply_moves(superflip_moves)
+    assert all(all(tile == face for tile in cube.faces[face]) for face in cube.faces)
+
+    # Verify all 24 chiral SO(3) cube orientations yield 24 distinct face-center projections
+    from projects.last_tribe_vulkan_hybrid_showcase.rubiks_cube_pattern_ruleset import _SO3_24_PATHS
+    seen_centers = set()
+    for rot in _SO3_24_PATHS:
+        rc = RubiksCubeGroupSimulator()
+        if rot:
+            rc.apply_moves(rot)
+        assert rc.verify_group_invariants()["valid_cube_invariants"] is True
+        seen_centers.add(tuple(rc.faces[f][4] for f in ("U", "R", "F", "D", "L", "B")))
+    assert len(seen_centers) == 24
+
+    # Illegal single-corner twist must raise ContractViolation (ERR_RUBIK_PARITY_INVARIANT)
+    broken = RubiksCubeGroupSimulator()
+    broken.faces["U"][8], broken.faces["R"][0], broken.faces["F"][2] = (
+        broken.faces["R"][0],
+        broken.faces["F"][2],
+        broken.faces["U"][8],
+    )
+    with pytest.raises(ContractViolation):
+        broken.verify_group_invariants()
+
+    # Inserted Rubik rulesets must execute inside Shuffle Mod cleanly
+    assert len(INSERTED_RUBIK_RULESET_IDS) == 6
+    shuf_from_rubik = run_ruleset_shuffle_mod(
+        ruleset_id="RULESET_RUBIK_CHECKERBOARD_PARITY",
+        seed="rubik-chk-1",
+        draw_count=4,
+    )
+    assert shuf_from_rubik["rule_audit"]["rules_verified"] is True
+
+    # Procedural variations simulation & algorithmic analysis
+    sim = analyze_rubik_procedural_variations(template_id="RUBIK_CHECKERBOARD_P2", orientation_index=7, variation_count=4)
+    assert sim["cube_invariants"]["valid_cube_invariants"] is True
+    assert sim["geometry_audit"]["verified_zero_overlap"] is True
+    assert len(sim["variations"]) == 4
+    assert sim["linked_shuffle_preview"]["ruleset_id"] == "RULESET_RUBIK_CHECKERBOARD_PARITY"
+
+    with pytest.raises(ContractViolation):
+        analyze_rubik_procedural_variations(orientation_index=24)
+
+    with pytest.raises(ContractViolation):
+        analyze_rubik_procedural_variations(custom_moves="Q2 X_BAD")
+
+    gql = execute_graphql_preset_operation(
+        "query { rubikPatternSimulation { templateId validCubeInvariants flippedEdges variationCount } }"
+    )
+    assert gql["data"]["rubikPatternSimulation"]["validCubeInvariants"] is True
+    assert gql["data"]["rubikPatternSimulation"]["flippedEdges"] == 12
+
+    class _RubikHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _RubikHandler("/api/showcase/rubik_patterns")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["template_count"] == 6
+    assert h_get.payload["so3_orientation_count"] == 24
+
+    h_post = _RubikHandler(
+        "/api/showcase/rubik_patterns",
+        {"template_id": "RUBIK_CUBE_IN_A_CUBE", "orientation_index": 5, "variation_count": 4},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["linked_shuffle_preview"]["ruleset_id"] == "RULESET_RUBIK_CUBE_IN_CUBE_NEST"
+
+    h_veto = _RubikHandler("/api/showcase/rubik_patterns", {"custom_moves": "BAD_MOVE"})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_main_perception_synthesizer_5tier_display_and_routes() -> None:
+    """Verify Main Perception Synthesizer 5-tier HUD projection, zero bare asserts, GraphQL, and HTTP routes."""
+    mod_path = Path("projects/last_tribe_vulkan_hybrid_showcase/main_perception_synthesizer.py")
+    tree = ast.parse(mod_path.read_text(encoding="utf-8"))
+    bare_asserts = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+    assert bare_asserts == [], f"Found bare assert lines: {bare_asserts}"
+
+    # 1. Nominal 5-tier synthesis
+    res = synthesize_main_perception_display(
+        uma_utilization=0.44,
+        ambient_temp_c=64.0,
+        muzzle_velocity_mps=36.0,
+        zero_bloat_mode=False,
+    )
+    assert res["status"] == "OK"
+    assert res["vital_max_hp"] == 6
+    assert res["projection_invariant"] == "Render(S) != S"
+    assert res["tier_1_spine"]["css_token_state"] == "A"
+    assert res["tier_1_spine"]["zero_gpu_bloat"] is False
+    assert res["tier_3_hex_perception_grid"]["hex_count"] == 37
+    assert res["tier_3_hex_perception_grid"]["in_dome_hex_count"] >= 1
+    slots_by_key = {s["key"]: s["state"] for s in res["tier_5_skill_slots"]}
+    assert slots_by_key == {"Q": "READY", "W": "READY", "E": "READY", "R": "READY"}
+
+    # 2. Mortar precondition lock at low muzzle velocity
+    low_vel = synthesize_main_perception_display(
+        mortar_origin_q=-2,
+        mortar_origin_r=1,
+        mortar_target_q=2,
+        mortar_target_r=-1,
+        muzzle_velocity_mps=12.0,
+    )
+    low_vel_slots = {s["key"]: s["state"] for s in low_vel["tier_5_skill_slots"]}
+    assert low_vel["tier_2_bot_input_tensors"]["mortar_in_range"] is False
+    assert low_vel_slots["W"] == "PRECONDITION_LOCKED"
+
+    # 3. Hysteretic Zero-GPU-Bloat State B + hardware veto at UMA=0.73 (< 0.78 ceiling)
+    state_b = synthesize_main_perception_display(
+        uma_utilization=0.73,
+        ambient_temp_c=64.0,
+        zero_bloat_mode=False,
+    )
+    assert state_b["tier_1_spine"]["css_token_state"] == "B"
+    assert state_b["tier_1_spine"]["zero_gpu_bloat"] is True
+    assert state_b["tier_1_spine"]["render_flags"]["webgl_contexts"] == 0
+    assert state_b["tier_1_spine"]["render_flags"]["box_shadow"] is False
+    state_b_slots = {s["key"]: s["state"] for s in state_b["tier_5_skill_slots"]}
+    assert state_b_slots["W"] == "HARDWARE_VETOED"
+    assert state_b_slots["R"] == "HARDWARE_VETOED"
+
+    # 4. Constitutional ContractViolation vetoes (Delta S == 0)
+    with pytest.raises(ContractViolation):
+        synthesize_main_perception_display(uma_utilization=0.85)
+    with pytest.raises(ContractViolation):
+        synthesize_main_perception_display(vital_hp=9)
+
+    # 5. GraphQL resolver integration
+    from projects.last_tribe_vulkan_hybrid_showcase.openvino_telemetry_graphql_layer import (
+        execute_graphql_preset_operation,
+    )
+    gql = execute_graphql_preset_operation(
+        "query { mainPerceptionDisplay { status breadcrumb hexCount usableFrames zeroGpuBloat } }"
+    )
+    assert gql["data"]["mainPerceptionDisplay"]["status"] == "OK"
+    assert gql["data"]["mainPerceptionDisplay"]["hexCount"] == 37
+    assert "LOST_HEAVEN_TATRY" in gql["data"]["mainPerceptionDisplay"]["breadcrumb"]
+
+    # 6. HTTP GET, POST, and 400 ContractViolation route checks
+    class _PerceptionHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _PerceptionHandler("/api/showcase/main_perception?zero_bloat=1")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["tier_1_spine"]["zero_gpu_bloat"] is True
+    assert h_get.payload["tier_3_hex_perception_grid"]["hex_count"] == 37
+
+    h_post = _PerceptionHandler(
+        "/api/showcase/main_perception",
+        {"rubik_template_id": "RUBIK_CHECKERBOARD_P2", "rubik_orientation_index": 3, "uma_utilization": 0.44},
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["tier_2_bot_input_tensors"]["rubik_orientation_so3"] == 3
+
+    h_veto = _PerceptionHandler("/api/showcase/main_perception", {"uma_utilization": 0.85})
+    handle_showcase_request(h_veto, "POST")
+    assert h_veto.status == 400
+    assert h_veto.payload["delta_s"] == 0
+
+
+def test_user_interaction_dialog_system_layers_variations_and_routes() -> None:
+    """Verify UX Best-Practices Interaction Dialog summarizing L0-L8 layers, inspected variation assets, and timeline adoption."""
+    mod_path = Path("projects/last_tribe_vulkan_hybrid_showcase/user_interaction_dialog_system.py")
+    tree = ast.parse(mod_path.read_text(encoding="utf-8"))
+    bare_asserts = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+    assert bare_asserts == [], f"Found bare assert lines: {bare_asserts}"
+
+    # 1. Nominal preview inspection
+    res = synthesize_user_interaction_dialog(
+        adoption_policy="balanced_all_layers",
+        rubik_template_id="RUBIK_SUPERFLIP",
+        uma_utilization=0.44,
+        commit_adoption=False,
+    )
+    assert res["status"] == "OK"
+    assert res["projection_invariant"] == "Render(S) != S"
+    assert res["mutation_mode"] == "PREVIEW_ONLY"
+    assert res["delta_s_on_cancel"] == 0
+    assert res["vital_max_hp"] == 6
+    assert len(res["best_practices"]) == 5
+    assert res["layer_summary"]["total_layers"] == 9
+    assert len(res["layer_summary"]["layers"]) == 9
+    assert len(res["inspected_variation_assets"]) == 4
+    assert res["timeline_adoption"]["zero_lane_overlap"] is True
+    assert res["timeline_adoption"]["total_duration_s"] > 0
+
+    # 2. State B Zero-Bloat eco timeline adoption at UMA 0.72
+    eco = synthesize_user_interaction_dialog(
+        adoption_policy="zero_bloat_low_uma",
+        uma_utilization=0.72,
+        commit_adoption=False,
+    )
+    assert eco["css_token_state"] == "B"
+    assert eco["zero_gpu_bloat"] is True
+    assert eco["inspected_variation_assets"][0]["inspection_verdict"] == "DEFER_TO_WIREFRAME_STATE_B"
+    assert eco["timeline_adoption"]["adopted_shortcut_sequence"].endswith("-> H")
+
+    # 3. Custom variation selection & ContractViolation vetoes (Delta S == 0)
+    custom = synthesize_user_interaction_dialog(
+        adoption_policy="custom_selection",
+        selected_variation_indices=[1, 3],
+        commit_adoption=True,
+    )
+    assert custom["mutation_mode"] == "COMMITTED"
+    assert custom["timeline_adoption"]["selected_variation_indices"] == [1, 3]
+
+    with pytest.raises(ContractViolation):
+        synthesize_user_interaction_dialog(adoption_policy="custom_selection", selected_variation_indices=[])
+    with pytest.raises(ContractViolation):
+        synthesize_user_interaction_dialog(uma_utilization=0.85)
+    with pytest.raises(ContractViolation):
+        synthesize_user_interaction_dialog(vital_hp=9)
+
+    # 4. GraphQL summary
+    from projects.last_tribe_vulkan_hybrid_showcase.openvino_telemetry_graphql_layer import (
+        execute_graphql_preset_operation,
+    )
+    gql = execute_graphql_preset_operation(
+        "query { interactionDialogSummary { status totalLayers inspectedVariationCount zeroLaneOverlap bestPracticeCount } }"
+    )
+    assert gql["data"]["interactionDialogSummary"]["status"] == "OK"
+    assert gql["data"]["interactionDialogSummary"]["totalLayers"] == 9
+    assert gql["data"]["interactionDialogSummary"]["inspectedVariationCount"] == 4
+    assert gql["data"]["interactionDialogSummary"]["zeroLaneOverlap"] is True
+    assert gql["data"]["interactionDialogSummary"]["bestPracticeCount"] == 5
+
+    # 5. HTTP GET, POST commit, and 400 ContractViolation route checks
+    class _DialogHandler:
+        def __init__(self, path: str, body: dict | None = None) -> None:
+            self.path = path
+            raw = json.dumps(body or {}).encode("utf-8")
+            self.headers = {"Content-Length": str(len(raw))}
+            self.rfile = io.BytesIO(raw)
+            self.status = None
+            self.payload = None
+
+        def send_json(self, obj: dict, status: int = 200) -> None:
+            self.status = status
+            self.payload = obj
+
+        def send_text(self, text: str, content_type: str = "text/plain", status: int = 200) -> None:
+            self.status = status
+            self.payload = text
+
+    h_get = _DialogHandler("/api/showcase/interaction_dialog?policy=max_entropy_showcase")
+    handle_showcase_request(h_get, "GET")
+    assert h_get.status == 200
+    assert h_get.payload["mutation_mode"] == "PREVIEW_ONLY"
+    assert h_get.payload["timeline_adoption"]["adoption_policy"] == "max_entropy_showcase"
+
+    h_post = _DialogHandler(
+        "/api/showcase/interaction_dialog",
+        {
+            "adoption_policy": "custom_selection",
+            "selected_variation_indices": [0, 2],
+            "commit_adoption": True,
+        },
+    )
+    handle_showcase_request(h_post, "POST")
+    assert h_post.status == 200
+    assert h_post.payload["mutation_mode"] == "COMMITTED"
+    assert len(h_post.payload["timeline_adoption"]["keyframes"]) == 3
+
+    h_veto = _DialogHandler("/api/showcase/interaction_dialog", {"adoption_policy": "custom_selection"})
     handle_showcase_request(h_veto, "POST")
     assert h_veto.status == 400
     assert h_veto.payload["delta_s"] == 0
