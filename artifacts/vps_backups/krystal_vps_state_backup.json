@@ -1,0 +1,17 @@
+{
+  "schema": "krystal.vps_config_backup.v1",
+  "vital_max_hp": 6,
+  "sha256": "44cb4f450e9befc54bb11ca4ce1df4d29d19f36da032cabbeffd909b473081f2",
+  "payload": {
+    "vital_max_hp": 6,
+    "os_platform": "Windows-AMD64",
+    "logical_cores": 8,
+    "openvino_detected_devices": [
+      "CPU",
+      "GPU"
+    ],
+    "selected_hardware_preset": "HW_PRESET_HETERO_INTEL_XE_OR_ARC_GPU",
+    "recommended_modular_build": "BUILD_03_IRIS_XE_ARC_GAMING_PACK",
+    "timestamp": 1796466863.343
+  }
+}

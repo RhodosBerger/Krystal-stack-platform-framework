@@ -1,6 +1,8 @@
 # Python & Virtual Environments
 venv/
 .venv/
+.venv-keras/
+artifacts/*.sqlite3*
 env/
 ENV/
 *.pyc
@@ -39,7 +41,12 @@ scratch/
 tmp/
 temp/
 *.log
+backend_run_log*.txt
 artifacts/cache/
+exports/krystal_hybrid_community_edition/
+projects/last_tribe_vulkan_hybrid_showcase/storage/*.sqlite3*
+projects/last_tribe_vulkan_hybrid_showcase/storage/*.json
+projects/last_tribe_vulkan_hybrid_showcase/storage/*.jsonl
 
 # OS & Editor Artifacts
 .DS_Store

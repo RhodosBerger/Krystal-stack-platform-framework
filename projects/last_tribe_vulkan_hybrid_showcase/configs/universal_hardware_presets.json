@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.1.0",
+  "project_brand": "Krystal-Stack Path Game",
+  "constitutional_invariants": {
+    "vital_max_hp": 6,
+    "uma_saturation_threshold": 0.78,
+    "delta_s_on_veto": 0
+  },
+  "presets": {
+    "PRESET_ULTRA_LOW_WEB_SVG": {
+      "label": "Ultra-Low (4 GB RAM / iGPU / Zero-WebGL)",
+      "target_fps": 30,
+      "render_mode": "wireframe",
+      "star_count": 0,
+      "stalactite_detail": "low",
+      "bullet_time_enabled": true,
+      "run_live_llm_probe": false,
+      "uma_budget_cap": 0.30,
+      "openvino_profile": "CPU_MINIMAL"
+    },
+    "PRESET_LAPTOP_8GB_WEBGL2": {
+      "label": "Entry Laptop (8 GB RAM / 4-Core / 60 Hz)",
+      "target_fps": 60,
+      "render_mode": "painted",
+      "star_count": 110,
+      "stalactite_detail": "medium",
+      "bullet_time_enabled": true,
+      "run_live_llm_probe": true,
+      "uma_budget_cap": 0.45,
+      "openvino_profile": "OPENVINO_CPU_AVX2_VNNI_ZERO_COPY"
+    },
+    "PRESET_INTEL_UMA_24GB_120HZ": {
+      "label": "Mainstream Intel UMA (24 GB / Iris Xe + NPU / 120 Hz)",
+      "target_fps": 120,
+      "render_mode": "hybrid",
+      "star_count": 220,
+      "stalactite_detail": "high",
+      "bullet_time_enabled": true,
+      "run_live_llm_probe": true,
+      "uma_budget_cap": 0.60,
+      "openvino_profile": "OPENVINO_HETERO_NPU_SHADOW_INT8"
+    },
+    "PRESET_WORKSTATION_DGPU_ARC": {
+      "label": "Workstation / dGPU Arc (32+ GB RAM / 144 Hz)",
+      "target_fps": 144,
+      "render_mode": "hybrid",
+      "star_count": 320,
+      "stalactite_detail": "ultra",
+      "bullet_time_enabled": true,
+      "run_live_llm_probe": true,
+      "uma_budget_cap": 0.72,
+      "openvino_profile": "OPENVINO_IRIS_XE_GPU_USM_FP16"
+    }
+  },
+  "it_stack_profiles": {
+    "redis_cache_queue": {
+      "label": "Redis Telemetry & SPSC Session Cache",
+      "image": "redis:7-alpine",
+      "default_port": 6379,
+      "python_packages": ["redis>=5.0.0"],
+      "health_probe": "redis-cli ping",
+      "purpose": "Rýchle ukladanie telemetrických stôp, stavových snapshotov S_t a zdieľaných event front."
+    },
+    "nextcloud_sovereign_it": {
+      "label": "Nextcloud Sovereign Workspace & Artifact Sync",
+      "image": "nextcloud:29-apache",
+      "default_port": 8088,
+      "python_packages": ["httpx>=0.27.0"],
+      "health_probe": "GET /status.php",
+      "purpose": "Automatizovaná synchronizácia experimentálnych logov, scén Godotu a partnerských datasetov cez WebDAV/OCS."
+    }
+  },
+  "visual_render_styles": {
+    "PAINTED_REALM": {
+      "label": "Painted Realm (Krystal Default)",
+      "space_bg": "#08090e",
+      "accent": "#2dd3f1",
+      "shading": "hybrid"
+    },
+    "NOIR_ARCHITECT": {
+      "label": "Noir Architectural Blueprint",
+      "space_bg": "#07090d",
+      "accent": "#e2e8f0",
+      "shading": "ink_contour"
+    },
+    "THERMAL_IR_PULSE": {
+      "label": "Thermal IR Telemetry",
+      "space_bg": "#0b0514",
+      "accent": "#fb923c",
+      "shading": "thermal_heatmap"
+    },
+    "SOLAR_AMBER_CITADEL": {
+      "label": "Solar Amber & Gilded Stone",
+      "space_bg": "#120c08",
+      "accent": "#fbbf24",
+      "shading": "gilded_painted"
+    },
+    "CYBER_WIREFRAME_0GPU": {
+      "label": "Cyber Wireframe (0 GPU Fill)",
+      "space_bg": "#040810",
+      "accent": "#38bdf8",
+      "shading": "wireframe"
+    }
+  },
+  "material_node_presets": {
+    "carved_basalt": {
+      "label": "Matný Tesaný Čadič (Matte Carved Basalt)",
+      "roughness": 0.85,
+      "specular": 0.16,
+      "fresnel": 0.12,
+      "subsurface_emission": 0.08,
+      "bevel_contrast": 0.45
+    },
+    "cryo_obsidian": {
+      "label": "Ľadovcový Kryo-Obsidián (Glacial Cryo-Obsidian)",
+      "roughness": 0.18,
+      "specular": 0.92,
+      "fresnel": 0.78,
+      "subsurface_emission": 0.55,
+      "bevel_contrast": 0.85
+    },
+    "bioluminescent_bark": {
+      "label": "Bioluminiscentná Machová Kôra (Bioluminescent Bark)",
+      "roughness": 0.62,
+      "specular": 0.34,
+      "fresnel": 0.30,
+      "subsurface_emission": 0.72,
+      "bevel_contrast": 0.40
+    },
+    "vitreous_acid_ceramic": {
+      "label": "Sklovitá Kyselinová Keramika (Vitreous Acid Ceramic)",
+      "roughness": 0.28,
+      "specular": 0.80,
+      "fresnel": 0.60,
+      "subsurface_emission": 0.44,
+      "bevel_contrast": 0.70
+    },
+    "gilded_sandstone": {
+      "label": "Pozlátená Pieskovcová Zliatina (Gilded Sandstone Alloy)",
+      "roughness": 0.42,
+      "specular": 0.76,
+      "fresnel": 0.52,
+      "subsurface_emission": 0.22,
+      "bevel_contrast": 0.90
+    },
+    "anodized_titanium": {
+      "label": "Eloxovaný Telemetrický Titán (Anodized Telemetry Titanium)",
+      "roughness": 0.22,
+      "specular": 0.95,
+      "fresnel": 0.66,
+      "subsurface_emission": 0.18,
+      "bevel_contrast": 0.95
+    }
+  },
+  "webgl_vulkan_shader_presets": {
+    "KRYSTAL_SOVEREIGN_BASALT": {
+      "label": "Krystal Basalt & Tyrkysová Žiara",
+      "clear_rgb": [0.031, 0.035, 0.055],
+      "rim_rgb": [0.176, 0.827, 0.945],
+      "style_index": 0
+    },
+    "VULKAN_THERMAL_TELEMETRY": {
+      "label": "Vulkan Termálna Telemetria",
+      "clear_rgb": [0.045, 0.020, 0.075],
+      "rim_rgb": [0.984, 0.573, 0.235],
+      "style_index": 1
+    },
+    "OBSIDIAN_GOLD_CITADEL": {
+      "label": "Obsidiánová & Zlatá Citadela",
+      "clear_rgb": [0.065, 0.045, 0.028],
+      "rim_rgb": [0.984, 0.749, 0.141],
+      "style_index": 2
+    },
+    "CRYO_AETHER_BLUEPRINT": {
+      "label": "Kryo-Éterický Technický Nákres",
+      "clear_rgb": [0.022, 0.038, 0.070],
+      "rim_rgb": [0.490, 0.827, 0.988],
+      "style_index": 3
+    },
+    "BIOLUM_DEEP_REEF": {
+      "label": "Bioluminiscentný Hlboký Útes",
+      "clear_rgb": [0.020, 0.055, 0.058],
+      "rim_rgb": [0.675, 0.949, 0.153],
+      "style_index": 4
+    }
+  }
+}

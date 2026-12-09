@@ -2,7 +2,7 @@
   "schema_version": "COMPUTATION_LOG_SUMMARY_V1",
   "vital_max_hp": 6,
   "total_entries": 56,
-  "head_sha256": "446b827feb6205934442da901881efbb6e08c8689ce4e5f56d442e2fe7e14f5d",
+  "head_sha256": "31fc4e5917af69e0f39a57a65d8d5234765d462d9c1662fffde62faf3ad616ba",
   "ledger_path": "C:\\Users\\dusan\\Documents\\GitHub\\Krystal-stack-platform-framework\\artifacts\\logs\\sovereign_openvino_companion\\computation_ledger.jsonl",
   "channel_counts": {
     "system": 0,
@@ -34,8 +34,8 @@
     "COWORKER_QUORUM_MAINTENANCE_ISSUED": "Independent Proposer/Verifier co-worker microservice quorum authorizes coordinate maintenance"
   },
   "duration_stats_ms": {
-    "total_ms": 12.0819,
-    "median_ms": 0.1008,
-    "p95_ms": 0.8222
+    "total_ms": 17.1563,
+    "median_ms": 0.1029,
+    "p95_ms": 1.15
   }
 }

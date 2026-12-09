@@ -235,9 +235,9 @@
   "multi_stream_execution_benchmark": {
     "executed_on_device": "GPU",
     "batches_per_trial": 8,
-    "single_stream_sync_median_ms": 2.718,
-    "dual_xe_stream_async_median_ms": 2.267,
-    "async_pipeline_speedup_x": 1.2,
+    "single_stream_sync_median_ms": 4.322,
+    "dual_xe_stream_async_median_ms": 6.862,
+    "async_pipeline_speedup_x": 0.63,
     "epistemic_status": "LOCAL_MEASURED"
   },
   "causal_mechanisms_behind_parameters": [
@@ -443,21 +443,17 @@
       "ZERO_COPY_REMOTE_TENSOR": "ov.Tensor(aligned_64b_array, shared_memory=True)"
     },
     "os_process_management_bridge": {
-      "pid": 104804,
+      "pid": 27368,
       "process_name": "python.exe",
-      "active_os_threads": 69,
-      "rss_memory_mb": 726.36,
-      "voluntary_ctx_switches": 12410,
+      "active_os_threads": 68,
+      "rss_memory_mb": 785.83,
+      "voluntary_ctx_switches": 169272,
       "involuntary_ctx_switches": 0,
       "current_cpu_affinity": [
         0,
         1,
         2,
-        3,
-        4,
-        5,
-        6,
-        7
+        3
       ],
       "recommended_physical_core_affinity": [
         0,
@@ -465,7 +461,7 @@
         2,
         3
       ],
-      "host_ram_available_gb": 4.26,
+      "host_ram_available_gb": 8.23,
       "driver_assist_actions_active": [
         "Persistent shader/blob cache active at openvino_blobs (prevents driver JIT stalls)",
         "64B/4KB/64KB aligned zero-copy buffers (eliminates WDDM/DRM bounce-buffer copies)",
@@ -478,9 +474,9 @@
   "high_frequency_telemetry_overhead_audit": {
     "audited_device": "GPU",
     "audited_property": "GPU_MEMORY_STATISTICS",
-    "direct_openvino_driver_query_ns": 15540.62,
-    "cached_mmap_bar0_hotpath_read_ns": 79.1,
-    "hotpath_overhead_reduction_x": 196.46,
+    "direct_openvino_driver_query_ns": 42709.38,
+    "cached_mmap_bar0_hotpath_read_ns": 246.29,
+    "hotpath_overhead_reduction_x": 173.41,
     "tier_classification": {
       "HOT_LOOP_120HZ_10KHZ": "BAR0 `mmap` u32/u64 registre (`0x0018` UMA, `0x001C` Teplota, `0x0048` Fence) — 0 syscallov",
       "SHADOW_PHASE_1HZ_10HZ": "`ov.Core.get_property(GPU_MEMORY_STATISTICS)` + `psutil` procesné prepnutia — iba vo VBlank tieni (P3)",
@@ -496,7 +492,7 @@
     "rmse_error_reduction_x": 3.62,
     "pixel_sample_density_gain_x": 16,
     "active_render_layers_gain": "5/10 vrstiev (0x1f) -> 10/10 plných Fresnel/tieňových vrstiev (0x3ff)",
-    "krystal_frame_compute_ms": 0.674,
+    "krystal_frame_compute_ms": 1.616,
     "fits_within_120hz_budget": true,
     "epistemic_status": "LOCAL_MEASURED"
   },
@@ -525,9 +521,9 @@
     ]
   },
   "cpu_lookahead_whisperer_benchmark": {
-    "unhinted_random_branchy_us": 763.5,
-    "whispered_contiguous_branchless_us": 99.8,
-    "cpu_whisperer_speedup_x": 7.65,
+    "unhinted_random_branchy_us": 1277.8,
+    "whispered_contiguous_branchless_us": 125.4,
+    "cpu_whisperer_speedup_x": 10.19,
     "channels": [
       "C11/Rust `__builtin_prefetch` (`PREFETCHT0` pre horúce 64B sloty do 55.10 GB/s L2 a `PREFETCHNTA` pre jednorazové prúdy)",
       "Bez-vetvová bitová autorita (`kr_reduce_authority` a `TZCNT` bitmapa — 0 penalizácií za chybný skok v pipeline CPU)",
