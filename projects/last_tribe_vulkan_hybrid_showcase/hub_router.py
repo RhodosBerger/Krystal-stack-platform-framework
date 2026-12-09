@@ -71,6 +71,37 @@ from projects.last_tribe_vulkan_hybrid_showcase.adaptive_threshold_sweep import 
     run_two_stage_threshold_calibration,
     simulate_positive_threshold_sweep,
 )
+from projects.last_tribe_vulkan_hybrid_showcase.biome_environment_interpreter import (
+    interpret_all_biome_environments,
+    interpret_biome_environment,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.pattern_algorithm_abstractions import (
+    extract_patterns_and_verify_abstractions,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.unified_game_theory_poc import (
+    calculate_oss_and_community_integration_plan,
+    run_unified_game_mechanics_poc_step,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.content_libs import (
+    list_content_libraries,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.display_adaptation_and_skill_learning import (
+    GLOBAL_SKILL_LEARNING_ENGINE,
+    adapt_display_capabilities,
+    inspect_display_layers_repository,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.asset_timeline_composer import (
+    compose_asset_timeline,
+    list_shortcut_macros,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.purpose_root_synthesizer import (
+    compose_feature_from_purpose_roots,
+    synthesize_purpose_roots_overview,
+)
+from projects.last_tribe_vulkan_hybrid_showcase.ui_layout_loop_engine import (
+    autocomplete_ui_stream,
+    list_layout_loop_library,
+)
 from src.python.krystal_sdk import Phase as LegacySdkPhase, State as LegacySdkState
 from projects.last_tribe_vulkan_hybrid_showcase.dual_game_modes import (
     DUAL_GAME_MODES_SPEC,
@@ -1470,6 +1501,167 @@ def handle_showcase_request(handler: Any, method: str) -> None:
                 handler.send_json(run_two_stage_threshold_calibration(iterations=iters, probe_wmi_thermal=False))
             else:
                 handler.send_json(simulate_positive_threshold_sweep())
+            return
+
+        if route == "/api/showcase/biome_environments":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                biome_id = str(body.get("biome_id", "TECHNO_MYTHIC_CITADEL"))
+                handler.send_json(
+                    interpret_biome_environment(
+                        biome_id=biome_id,
+                        q=int(body.get("q", 0)),
+                        r=int(body.get("r", 0)),
+                        elevation=float(body.get("elevation", 0.25)),
+                        uma_utilization=float(body.get("uma_utilization", 0.42)),
+                        ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                        vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
+                        wave_psi=float(body.get("wave_psi", 0.18)),
+                    )
+                )
+                return
+            uma_q = float(qs.get("uma", ["0.42"])[0])
+            temp_q = float(qs.get("temp_c", ["64.0"])[0])
+            handler.send_json(interpret_all_biome_environments(uma_utilization=uma_q, ambient_temp_c=temp_q))
+            return
+
+        if route == "/api/showcase/pattern_abstractions":
+            handler.send_json(extract_patterns_and_verify_abstractions())
+            return
+
+        if route == "/api/showcase/unified_game_poc":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                step_res = run_unified_game_mechanics_poc_step(
+                    biome_id=str(body.get("biome_id", "TATRA_BASALT_RIFT")),
+                    system_id=str(body.get("system_id", "OHM_CONDUIT_SURGE")),
+                    vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
+                    uma_utilization=float(body.get("uma_utilization", 0.45)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 65.0)),
+                    delta_q=int(body.get("delta_q", 1)),
+                    delta_r=int(body.get("delta_r", 0)),
+                    incoming_dmg=int(body.get("incoming_dmg", 1)),
+                )
+                handler.send_json(step_res)
+                return
+            handler.send_json(
+                {
+                    "status": "OK",
+                    "vital_max_hp": VITAL_MAX_HP,
+                    "poc_step": run_unified_game_mechanics_poc_step(),
+                    "oss_and_community_plan": calculate_oss_and_community_integration_plan(),
+                }
+            )
+            return
+
+        if route == "/api/showcase/content_libs":
+            handler.send_json(list_content_libraries())
+            return
+
+        if route == "/api/showcase/display_layers_repository":
+            handler.send_json(inspect_display_layers_repository())
+            return
+
+        if route == "/api/showcase/skill_learning":
+            handler.send_json(GLOBAL_SKILL_LEARNING_ENGINE.get_state())
+            return
+
+        if route == "/api/showcase/display_adaptation":
+            body = _read_capped_json_body(handler) if method == "POST" else {}
+            if method == "POST" and body.get("record_skill_episode", True):
+                res = GLOBAL_SKILL_LEARNING_ENGINE.record_episode(
+                    skill_id=str(body.get("skill_id", "krystal-display-adaptation-and-skill-learning")),
+                    predicted_fps=float(body.get("predicted_fps", 60.0)),
+                    observed_fps=float(body.get("measured_fps", body.get("observed_fps", 58.0))),
+                    uma_utilization=float(body.get("uma_utilization", 0.42)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    dwell_frames=int(body.get("dwell_frames", 12)),
+                    preferred_modality=str(body.get("preferred_modality", "INFINITE_GEOMETRY_DOM")),
+                    emit_log=bool(body.get("emit_log", False)),
+                )
+            else:
+                res = adapt_display_capabilities(
+                    workload_intensity=float(body.get("workload_intensity", qs.get("workload", ["0.45"])[0])),
+                    measured_fps=float(body.get("measured_fps", qs.get("fps", ["58.0"])[0])),
+                    uma_utilization=float(body.get("uma_utilization", qs.get("uma", ["0.42"])[0])),
+                    ambient_temp_c=float(body.get("ambient_temp_c", qs.get("temp_c", ["64.0"])[0])),
+                    dwell_frames=int(body.get("dwell_frames", 12)),
+                    viewport_width_px=int(body.get("viewport_width_px", 1280)),
+                    preferred_modality=str(body.get("preferred_modality", "INFINITE_GEOMETRY_DOM")),
+                )
+            handler.send_json(res)
+            return
+
+        if route == "/api/showcase/asset_timeline":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                tl = compose_asset_timeline(
+                    shortcut_sequence=body.get("shortcut_sequence", "1 -> 2 -> 3 -> 5"),
+                    loop_id=str(body.get("loop_id", "LOOP_GOLDEN_BENTO_GRID")),
+                    context_topic=str(body.get("context_topic", "Krystal Stack Shortcut Timeline Mix")),
+                    speed_scale=float(body.get("speed_scale", 1.0)),
+                    canvas_width=float(body.get("canvas_width", 960.0)),
+                    uma_utilization=float(body.get("uma_utilization", 0.44)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    measured_fps=float(body.get("measured_fps", 58.0)),
+                    emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+                )
+                handler.send_json(tl)
+                return
+            handler.send_json(list_shortcut_macros())
+            return
+
+        if route == "/api/showcase/purpose_roots":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                composed = compose_feature_from_purpose_roots(
+                    purpose_root_id=str(body.get("purpose_root_id", "AUTO_FROM_INTENT")),
+                    intent_prompt=str(
+                        body.get(
+                            "intent_prompt",
+                            "Hybrid autonomous showcase pairing affiliate conversion funnels with biome telemetry",
+                        )
+                    ),
+                    uma_utilization=float(body.get("uma_utilization", 0.44)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    measured_fps=float(body.get("measured_fps", 58.0)),
+                    viewport_width_px=int(body.get("viewport_width_px", 1280)),
+                    batch_size=int(body.get("batch_size", 4)),
+                    emit_telemetry_log=bool(body.get("emit_telemetry_log", True)),
+                )
+                handler.send_json(composed)
+                return
+            handler.send_json(synthesize_purpose_roots_overview())
+            return
+
+        if route == "/api/showcase/infinite_ui_loops":
+            handler.send_json(list_layout_loop_library())
+            return
+
+        if route == "/api/showcase/infinite_ui_architect":
+            if method == "POST":
+                body = _read_capped_json_body(handler)
+                stream = autocomplete_ui_stream(
+                    loop_id=str(body.get("loop_id", "LOOP_GOLDEN_BENTO_GRID")),
+                    content_mode=str(body.get("content_mode", "hybrid")),
+                    cursor_index=int(body.get("cursor_index", 0)),
+                    batch_size=int(body.get("batch_size", 6)),
+                    context_topic=str(body.get("context_topic", "Krystal Stack Vulkan + Affiliate Ecosystem")),
+                    canvas_width=float(body.get("canvas_width", 960.0)),
+                    min_gap_px=float(body["min_gap_px"]) if body.get("min_gap_px") is not None else None,
+                    uma_utilization=float(body.get("uma_utilization", 0.44)),
+                    ambient_temp_c=float(body.get("ambient_temp_c", 64.0)),
+                    vital_hp=int(body.get("vital_hp", VITAL_MAX_HP)),
+                    emit_telemetry_log=bool(body.get("emit_telemetry_log", False)),
+                    content_library_id=str(body.get("content_library_id", "auto")),
+                )
+                handler.send_json(stream)
+                return
+            studio_path = Path(__file__).resolve().parent / "web" / "infinite_layout_autocomplete_studio.html"
+            if not studio_path.is_file():
+                handler.send_json({"status": "NOT_FOUND", "error": f"Missing {studio_path.name}"}, status=404)
+                return
+            handler.send_text(studio_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8", status=200)
             return
 
         handler.send_json({"status": "NOT_FOUND", "error": f"Unknown showcase route: {route}"}, status=404)

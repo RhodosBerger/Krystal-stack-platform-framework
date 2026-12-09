@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" data-state="A">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRYSTAL STACK // Automated Infinite UI Geometry & Loop Autocomplete Studio</title>
+<style>
+  :root {
+    --bg: #060a10;
+    --panel: rgba(13, 20, 31, 0.90);
+    --panel-alt: rgba(18, 28, 43, 0.95);
+    --border: rgba(56, 189, 248, 0.25);
+    --accent: #38bdf8;
+    --accent-alt: #34d399;
+    --affiliate-accent: #fbbf24;
+    --game-accent: #22d3ee;
+    --danger: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --grid-line: rgba(56, 189, 248, 0.08);
+  }
+  html[data-state="B"] {
+    --bg: #12090d;
+    --panel: rgba(29, 15, 22, 0.92);
+    --border: rgba(248, 113, 113, 0.42);
+    --accent: #fb923c;
+    --accent-alt: #f87171;
+    --grid-line: rgba(248, 113, 113, 0.11);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 14% 10%, #0d2137 0%, var(--bg) 58%);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    padding: 12px;
+    transition: background 0.25s ease;
+  }
+  /* Z1 TOP SPINE */
+  .z1-spine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.04em; color: var(--accent); }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .hud-vitals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .hp-pips { display: inline-flex; gap: 4px; align-items: center; }
+  .pip {
+    width: 14px; height: 14px; border-radius: 3px;
+    background: var(--accent-alt);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+  }
+  .pip.off { background: rgba(148, 163, 184, 0.2); box-shadow: none; }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.10);
+    color: var(--accent);
+  }
+  .pill.veto { color: var(--danger); border-color: rgba(248, 113, 113, 0.5); background: rgba(248, 113, 113, 0.15); }
+  .pill.ok { color: var(--accent-alt); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.10); }
+
+  /* Z2 + Z3 + Z4 MAIN STAGE */
+  .workspace {
+    display: grid;
+    grid-template-columns: 280px 1fr 340px;
+    gap: 12px;
+    min-height: 620px;
+  }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .loop-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.72);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.12s ease;
+  }
+  .loop-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .loop-btn.active {
+    border-color: var(--accent-alt);
+    background: rgba(52, 211, 153, 0.12);
+  }
+  .loop-btn small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #0b1320;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: rgba(56, 189, 248, 0.28); }
+  .btn.primary { background: rgba(52, 211, 153, 0.22); border-color: var(--accent-alt); color: #ecfdf5; }
+  .btn.warn { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #fee2e2; }
+
+  /* Z3 PRECISE GEOMETRY STAGE */
+  .stage-wrap {
+    position: relative;
+    overflow: auto;
+    height: 640px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: #05090f;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  #geometrySvg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  #cardsLayer {
+    position: relative;
+    width: 960px;
+    min-height: 600px;
+  }
+  .geo-card {
+    position: absolute;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  }
+  .geo-card.affiliate { border-left: 3px solid var(--affiliate-accent); }
+  .geo-card.game { border-left: 3px solid var(--game-accent); }
+  .geo-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .tag-kind {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  .tag-kind.affiliate { background: rgba(251, 191, 36, 0.16); color: var(--affiliate-accent); }
+  .tag-kind.game { background: rgba(34, 211, 238, 0.16); color: var(--game-accent); }
+  .geo-card h3 { margin: 6px 0 3px; font-size: 14px; color: #f8fafc; }
+  .geo-sub { font-size: 11px; color: var(--accent-alt); font-weight: 600; margin-bottom: 5px; }
+  .geo-body { font-size: 12px; color: #cbd5e1; line-height: 1.38; margin: 0 0 8px; }
+  .geo-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.2);
+    padding-top: 7px;
+    font-size: 11px;
+  }
+  .geo-cta {
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid var(--border);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  /* Z4 CODE / CONTEXT PANEL */
+  pre {
+    margin: 0;
+    padding: 10px;
+    border-radius: 8px;
+    background: #030712;
+    border: 1px solid var(--border);
+    color: #bae6fd;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow: auto;
+    max-height: 220px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Z5 BOTTOM DOCK */
+  .z5-dock {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="z1-spine">
+  <div class="brand">
+    <h1>KRYSTAL STACK // INFINITE UI GEOMETRY &amp; LOOP AUTOCOMPLETE STUDIO</h1>
+    <p>Z1–Z5 Spatial HUD · Exact Golden-Ratio &amp; Axial Hex Layout Solver · Endless Affiliate + Game Stream</p>
+  </div>
+  <div class="hud-vitals">
+    <span class="pill" id="projectionPill">Render(S) != S</span>
+    <span class="pill ok" id="overlapPill">Zero-Overlap: Verified</span>
+    <div class="hp-pips" title="VITAL_MAX_HP == 6">
+      <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+      <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+      <span class="pill" id="hpText">HP 6/6</span>
+    </div>
+    <span class="pill" id="umaBadge">UMA 0.44 &lt; 0.78</span>
+    <button class="btn" id="toggleThemeBtn" type="button">State A / B</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Z2 LEFT ANCHOR: Loop Library & Parameters -->
+  <section class="panel">
+    <h2>Z2 · Loop Library</h2>
+    <div id="loopList" style="display:grid;gap:8px;"></div>
+
+    <h2>Autocomplete Engine</h2>
+    <div>
+      <label for="contentLibrary">Content Library Pack</label>
+      <select id="contentLibrary">
+        <option value="auto">All 5 Libraries (Auto Round-Robin)</option>
+      </select>
+    </div>
+    <div>
+      <label for="contentMode">Generation Track</label>
+      <select id="contentMode">
+        <option value="hybrid">Hybrid (Affiliate + Game Paired)</option>
+        <option value="affiliate">Affiliate Conversion Funnels</option>
+        <option value="game">Game Biomes &amp; CC0 Encounters</option>
+      </select>
+    </div>
+    <div>
+      <label for="contextTopic">Context Seed Topic</label>
+      <input id="contextTopic" type="text" value="Krystal Stack Vulkan + Affiliate Ecosystem" />
+    </div>
+    <div class="row-2">
+      <div>
+        <label for="batchSize">Batch Size</label>
+        <input id="batchSize" type="number" min="1" max="24" value="6" />
+      </div>
+      <div>
+        <label for="minGap">Gap (px)</label>
+        <input id="minGap" type="number" min="4" max="48" value="12" />
+      </div>
+    </div>
+    <div class="row-2">
+      <div>
+        <label for="umaInput">UMA Ratio</label>
+        <input id="umaInput" type="number" step="0.02" min="0.1" max="0.95" value="0.44" />
+      </div>
+      <div>
+        <label for="tempInput">Temp (°C)</label>
+        <input id="tempInput" type="number" step="0.5" min="30" max="90" value="64.0" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Z3 CENTER STAGE: Infinite Precise Geometry Viewport -->
+  <section class="panel" style="padding:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2 style="border:none;padding:0;">Z3 · Precise Geometry Viewport (<span id="nodeCountLabel">0</span> nodes)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary" id="drawBatchBtn" type="button">Autocomplete +Batch</button>
+        <button class="btn" id="autoLoopBtn" type="button">Start Endless Loop</button>
+        <button class="btn" id="adaptLayersBtn" type="button">Adapt Layers + Skill</button>
+        <button class="btn primary" id="synthPurposeBtn" type="button">Synthesize Purpose Root</button>
+        <button class="btn warn" id="testVetoBtn" type="button">Test UMA 0.85 Veto</button>
+        <button class="btn" id="resetCanvasBtn" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="stage-wrap" id="stageWrap">
+      <svg id="geometrySvg" width="960" height="640"></svg>
+      <div id="cardsLayer"></div>
+    </div>
+  </section>
+
+  <!-- Z4 RIGHT TELEMETRY: Context Expansion + Automation Scripts -->
+  <section class="panel">
+    <h2>Z4 · Context Expansion</h2>
+    <div id="contextSummary" style="font-size:12px;line-height:1.45;color:#cbd5e1;">
+      Initializing deterministic context ring...
+    </div>
+
+    <h2>Automation Script Export</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="btn" data-script-tab="python_automation_loop" type="button">Python Loop</button>
+      <button class="btn" data-script-tab="js_dom_autocomplete_loop" type="button">JS Autocomplete</button>
+      <button class="btn" data-script-tab="graphql_query_preset" type="button">GraphQL</button>
+      <button class="btn primary" id="copyScriptBtn" type="button">Copy</button>
+    </div>
+    <pre id="scriptPreview"></pre>
+
+    <h2>Last Kernel / Geometry Audit</h2>
+    <pre id="auditPreview"></pre>
+
+    <h2>Shortcut Timeline Composer (Hotkeys 1–5, P, H)</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;" id="shortcutPad">
+      <button class="btn" data-hotkey="1" type="button">[1/Q] Affiliate</button>
+      <button class="btn" data-hotkey="2" type="button">[2/W] Biome</button>
+      <button class="btn" data-hotkey="3" type="button">[3/E] Guard</button>
+      <button class="btn" data-hotkey="4" type="button">[4/R] Robotics</button>
+      <button class="btn" data-hotkey="5" type="button">[5/T] Editorial</button>
+      <button class="btn" data-hotkey="P" type="button">[P] Video</button>
+      <button class="btn" data-hotkey="H" type="button">[H] State-B</button>
+    </div>
+    <div class="row-2">
+      <input id="shortcutSeqInput" type="text" value="1 -> 2 -> 3 -> 5" />
+      <button class="btn primary" id="compileTimelineBtn" type="button">Compile Timeline</button>
+    </div>
+    <pre id="timelineEdlPreview"></pre>
+  </section>
+</main>
+
+<footer class="z5-dock">
+  <div><strong>Z5 · Stream Cursor:</strong> <span id="cursorStatus">0</span> · <strong>Next Expansion:</strong> <span id="nextDirective">-</span></div>
+  <div id="vetoBanner" class="pill ok">Gate Ready (Delta S intact)</div>
+</footer>
+
+<script>
+const state = {
+  loopId: 'LOOP_GOLDEN_BENTO_GRID',
+  cursor: 0,
+  nodes: [],
+  autoTimer: null,
+  activeScriptTab: 'python_automation_loop',
+  scripts: {},
+};
+
+const loopListEl = document.getElementById('loopList');
+const cardsLayerEl = document.getElementById('cardsLayer');
+const geometrySvgEl = document.getElementById('geometrySvg');
+const stageWrapEl = document.getElementById('stageWrap');
+
+function escHtml(raw) {
+  return String(raw ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function setStatusVeto(isVeto, message) {
+  const banner = document.getElementById('vetoBanner');
+  banner.textContent = message;
+  banner.className = isVeto ? 'pill veto' : 'pill ok';
+}
+
+function updateThemeFromUma(uma) {
+  const html = document.documentElement;
+  html.setAttribute('data-state', uma >= 0.70 ? 'B' : 'A');
+  document.getElementById('umaBadge').textContent = `UMA ${uma.toFixed(2)} < 0.78`;
+}
+
+function renderScriptTab() {
+  const pre = document.getElementById('scriptPreview');
+  pre.textContent = state.scripts[state.activeScriptTab] || '// Generate a batch to view automation script';
+}
+
+function drawNodesOnCanvas(newNodes, audit) {
+  let maxBottom = 600;
+  for (const node of newNodes) {
+    state.nodes.push(node);
+    const g = node.geometry;
+    maxBottom = Math.max(maxBottom, g.y + g.h + 40);
+
+    // SVG precision bounding guide + golden diagonal
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const rectEl = document.createElementNS(svgNS, 'rect');
+    rectEl.setAttribute('x', g.x - 2);
+    rectEl.setAttribute('y', g.y - 2);
+    rectEl.setAttribute('width', g.w + 4);
+    rectEl.setAttribute('height', g.h + 4);
+    rectEl.setAttribute('rx', '12');
+    rectEl.setAttribute('fill', 'none');
+    rectEl.setAttribute('stroke', node.content_kind === 'affiliate' ? 'rgba(251,191,36,0.35)' : 'rgba(34,211,238,0.35)');
+    rectEl.setAttribute('stroke-dasharray', '4 3');
+    geometrySvgEl.appendChild(rectEl);
+
+    const card = document.createElement('article');
+    card.className = `geo-card ${node.content_kind}`;
+    card.style.left = `${g.x}px`;
+    card.style.top = `${g.y}px`;
+    card.style.width = `${g.w}px`;
+    card.style.height = `${g.h}px`;
+    card.style.zIndex = Math.round(g.z_layer * 10);
+
+    card.innerHTML = `
+      <div>
+        <div class="geo-card-head">
+          <span class="tag-kind ${escHtml(node.content_kind)}">${escHtml(node.content_kind)} #${escHtml(node.index)}</span>
+          <span>${escHtml(node.library_id || 'core')} · (${escHtml(g.hex_q)},${escHtml(g.hex_r)}) · phi=${escHtml(g.phi_ratio)}</span>
+        </div>
+        <h3>${escHtml(node.title)}</h3>
+        <div class="geo-sub">${escHtml(node.subtitle)}</div>
+        <p class="geo-body">${escHtml(node.body)}</p>
+      </div>
+      <div class="geo-foot">
+        <span style="color:#94a3b8;">${escHtml(node.evidence_status)} · ${escHtml(node.badge)}</span>
+        <button class="geo-cta" type="button">${escHtml(node.cta_label)}</button>
+      </div>
+    `;
+    card.querySelector('.geo-cta').addEventListener('click', () => {
+      document.getElementById('contextTopic').value = `${node.title} — ${node.context_expansion_hook}`;
+      runAutocompleteStep();
+    });
+    cardsLayerEl.appendChild(card);
+  }
+  cardsLayerEl.style.height = `${maxBottom}px`;
+  geometrySvgEl.setAttribute('height', String(maxBottom));
+  document.getElementById('nodeCountLabel').textContent = String(state.nodes.length);
+  document.getElementById('cursorStatus').textContent = String(state.cursor);
+  document.getElementById('auditPreview').textContent = JSON.stringify(audit, null, 2);
+  stageWrapEl.scrollTop = stageWrapEl.scrollHeight;
+}
+
+async function runAutocompleteStep(overrideUma = null) {
+  const uma = overrideUma !== null ? overrideUma : parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const payload = {
+    loop_id: state.loopId,
+    content_library_id: document.getElementById('contentLibrary').value,
+    content_mode: document.getElementById('contentMode').value,
+    cursor_index: state.cursor,
+    batch_size: parseInt(document.getElementById('batchSize').value || '6', 10),
+    context_topic: document.getElementById('contextTopic').value,
+    canvas_width: 960.0,
+    min_gap_px: parseFloat(document.getElementById('minGap').value || '12'),
+    uma_utilization: uma,
+    ambient_temp_c: temp,
+    vital_hp: 6,
+    emit_telemetry_log: true,
+  };
+  const res = await fetch('/api/showcase/infinite_ui_architect', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'} | Delta S = 0`);
+    document.getElementById('auditPreview').textContent = JSON.stringify(data, null, 2);
+    if (state.autoTimer) toggleEndlessLoop();
+    return;
+  }
+  updateThemeFromUma(uma);
+  state.cursor = data.next_cursor_index;
+  state.scripts = data.automation_scripts;
+  drawNodesOnCanvas(data.nodes, data.geometry_audit);
+  document.getElementById('contextSummary').innerHTML = `
+    <strong>Topic:</strong> ${escHtml(data.expanded_context.current_topic)}<br>
+    <strong>Ring Depth:</strong> ${escHtml(data.expanded_context.context_ring_depth)}<br>
+    <strong>Active Branch:</strong> ${escHtml(data.expanded_context.active_branch)}<br>
+    <strong>Next Topic:</strong> ${escHtml(data.expanded_context.next_topic)}
+  `;
+  document.getElementById('nextDirective').textContent = data.expanded_context.autocomplete_directive;
+  document.getElementById('contextTopic').value = data.expanded_context.next_topic;
+  renderScriptTab();
+  setStatusVeto(false, `COMMITTED +${data.total_generated} nodes · Zero-Overlap Verified`);
+}
+
+function resetCanvas() {
+  state.cursor = 0;
+  state.nodes = [];
+  cardsLayerEl.innerHTML = '';
+  geometrySvgEl.innerHTML = '';
+  cardsLayerEl.style.height = '600px';
+  geometrySvgEl.setAttribute('height', '640');
+  document.getElementById('nodeCountLabel').textContent = '0';
+  document.getElementById('cursorStatus').textContent = '0';
+}
+
+function toggleEndlessLoop() {
+  const btn = document.getElementById('autoLoopBtn');
+  if (state.autoTimer) {
+    clearInterval(state.autoTimer);
+    state.autoTimer = null;
+    btn.textContent = 'Start Endless Loop';
+    return;
+  }
+  btn.textContent = 'Stop Endless Loop';
+  runAutocompleteStep();
+  state.autoTimer = setInterval(() => runAutocompleteStep(), 1600);
+}
+
+async function initLibrary() {
+  const [resLoops, resLibs] = await Promise.all([
+    fetch('/api/showcase/infinite_ui_loops'),
+    fetch('/api/showcase/content_libs'),
+  ]);
+  const lib = await resLoops.json();
+  const contentLibData = await resLibs.json();
+  const libSelectEl = document.getElementById('contentLibrary');
+  for (const cl of (contentLibData.libraries || [])) {
+    const opt = document.createElement('option');
+    opt.value = cl.library_id;
+    opt.textContent = `${cl.title} (${cl.domain_focus})`;
+    libSelectEl.appendChild(opt);
+  }
+  loopListEl.innerHTML = '';
+  for (const loop of lib.loops) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `loop-btn ${loop.loop_id === state.loopId ? 'active' : ''}`;
+    btn.innerHTML = `<strong>${loop.title}</strong><small>${loop.complexity_o} · gap ${loop.min_gap_px}px</small>`;
+    btn.addEventListener('click', () => {
+      state.loopId = loop.loop_id;
+      document.querySelectorAll('.loop-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      resetCanvas();
+      runAutocompleteStep();
+    });
+    loopListEl.appendChild(btn);
+  }
+  await runAutocompleteStep();
+}
+
+document.getElementById('drawBatchBtn').addEventListener('click', () => runAutocompleteStep());
+document.getElementById('autoLoopBtn').addEventListener('click', toggleEndlessLoop);
+document.getElementById('adaptLayersBtn').addEventListener('click', async () => {
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const res = await fetch('/api/showcase/display_adaptation', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      skill_id: 'krystal-display-adaptation-and-skill-learning',
+      predicted_fps: 60.0,
+      measured_fps: uma >= 0.70 ? 25.0 : 58.0,
+      uma_utilization: uma,
+      ambient_temp_c: temp,
+      emit_log: true,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `ADAPT VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  const adapt = data.adaptation_decision || data;
+  document.documentElement.setAttribute('data-state', adapt.css_token_state === 'B' ? 'B' : 'A');
+  state.loopId = adapt.recommended_loop_id;
+  document.getElementById('contentLibrary').value = adapt.recommended_content_library_id;
+  document.getElementById('auditPreview').textContent = JSON.stringify(data, null, 2);
+  setStatusVeto(false, `ADAPTED -> ${adapt.selected_modality} (${adapt.backpressure_state}) · Skill=${data.learning_summary?.evidence_status || 'OK'}`);
+});
+document.getElementById('synthPurposeBtn').addEventListener('click', async () => {
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const intent = document.getElementById('contextTopic').value || 'Affiliate conversion with biome telemetry';
+  const res = await fetch('/api/showcase/purpose_roots', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      purpose_root_id: 'AUTO_FROM_INTENT',
+      intent_prompt: intent,
+      uma_utilization: uma,
+      ambient_temp_c: temp,
+      measured_fps: uma >= 0.70 ? 25.0 : 58.0,
+      batch_size: parseInt(document.getElementById('batchSize').value || '4', 10),
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `PURPOSE VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  resetCanvas();
+  const ep = data.effective_plan;
+  state.loopId = ep.loop_id;
+  document.getElementById('contentLibrary').value = ep.content_library_id;
+  document.getElementById('contentMode').value = ep.content_mode;
+  document.documentElement.setAttribute('data-state', ep.css_token_state === 'B' ? 'B' : 'A');
+  const stream = data.generated_ui_stream;
+  state.cursor = stream.next_cursor_index;
+  state.scripts = stream.automation_scripts;
+  drawNodesOnCanvas(stream.nodes, stream.geometry_audit);
+  renderScriptTab();
+  document.getElementById('auditPreview').textContent = JSON.stringify({
+    feature_blueprint_id: data.feature_blueprint_id,
+    root: data.synthesized_root.root_id,
+    effective_plan: ep,
+    preservation_override_applied: data.preservation_override_applied,
+    skill_calibration: data.skill_calibration,
+  }, null, 2);
+  setStatusVeto(false, `SYNTHESIZED ${data.feature_blueprint_id} (${data.synthesized_root.root_id}) · +${ep.node_count} nodes`);
+});
+document.getElementById('testVetoBtn').addEventListener('click', () => runAutocompleteStep(0.85));
+document.getElementById('resetCanvasBtn').addEventListener('click', () => { resetCanvas(); runAutocompleteStep(); });
+document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-state');
+  document.documentElement.setAttribute('data-state', cur === 'A' ? 'B' : 'A');
+});
+document.querySelectorAll('[data-script-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.activeScriptTab = btn.getAttribute('data-script-tab');
+    renderScriptTab();
+  });
+});
+document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+  const text = document.getElementById('scriptPreview').textContent;
+  if (navigator.clipboard) await navigator.clipboard.writeText(text);
+  setStatusVeto(false, 'Automation script copied to clipboard');
+});
+
+async function compileAssetTimeline() {
+  const uma = parseFloat(document.getElementById('umaInput').value || '0.44');
+  const temp = parseFloat(document.getElementById('tempInput').value || '64.0');
+  const seq = document.getElementById('shortcutSeqInput').value || '1 -> 2 -> 3 -> 5';
+  const res = await fetch('/api/showcase/asset_timeline', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      shortcut_sequence: seq,
+      loop_id: state.loopId,
+      context_topic: document.getElementById('contextTopic').value,
+      uma_utilization: uma,
+      ambient_temp_c: temp,
+      emit_telemetry_log: true,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.status !== 'OK') {
+    setStatusVeto(true, `TIMELINE VETO (${data.violation_code || res.status}): ${data.error || 'Rejected'}`);
+    return;
+  }
+  resetCanvas();
+  const mappedNodes = data.keyframes.map((kf, i) => ({
+    ...kf.content_node,
+    node_id: kf.keyframe_id,
+    index: i,
+    context_ring: 1 + Math.floor(i / 4),
+    subtitle: `${kf.timecode_range} · ${kf.asset_rel_path}`,
+    geometry: { ...kf.geometry, svg_primitive: 'timeline_keyframe', min_plane_separation_m: 0.014 },
+  }));
+  state.cursor = mappedNodes.length;
+  drawNodesOnCanvas(mappedNodes, { total_keyframes: data.total_keyframes, total_duration_s: data.total_duration_s, lanes: data.track_distribution });
+  document.getElementById('timelineEdlPreview').textContent = (data.edl_cutlist || []).join('\n');
+  setStatusVeto(false, `TIMELINE COMPILED: ${data.total_keyframes} assets · ${data.total_duration_s}s`);
+}
+
+document.getElementById('compileTimelineBtn').addEventListener('click', compileAssetTimeline);
+document.querySelectorAll('[data-hotkey]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const k = btn.getAttribute('data-hotkey');
+    const inp = document.getElementById('shortcutSeqInput');
+    inp.value = inp.value.trim() ? `${inp.value.trim()} -> ${k}` : k;
+  });
+});
+window.addEventListener('keydown', (ev) => {
+  const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const keyMap = { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', 'Q': '1', 'W': '2', 'E': '3', 'R': '4', 'T': '5', 'P': 'P', 'H': 'H' };
+  const mapped = keyMap[ev.key.toUpperCase()];
+  if (mapped) {
+    const inp = document.getElementById('shortcutSeqInput');
+    inp.value = inp.value.trim() ? `${inp.value.trim()} -> ${mapped}` : mapped;
+    setStatusVeto(false, `Shortcut [${mapped}] appended to Asset Timeline`);
+  }
+});
+
+initLibrary();
+</script>
+</body>
+</html>

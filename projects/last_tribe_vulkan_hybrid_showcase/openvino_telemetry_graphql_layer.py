@@ -1301,6 +1301,159 @@ def execute_graphql_preset_operation(
                 simulate_positive_threshold_sweep,
             )
             data["thresholdSweep"] = simulate_positive_threshold_sweep()
+        if "biomeEnvironments" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.biome_environment_interpreter import (
+                interpret_all_biome_environments,
+            )
+            raw_biomes = interpret_all_biome_environments()
+            data["biomeEnvironments"] = {
+                "status": raw_biomes["status"],
+                "vitalMaxHp": raw_biomes["vital_max_hp"],
+                "biomeCount": raw_biomes["biome_count"],
+                "architectureName": raw_biomes["architecture_name"],
+                "interpretations": raw_biomes["interpretations"],
+            }
+        if "patternAbstractions" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.pattern_algorithm_abstractions import (
+                extract_patterns_and_verify_abstractions,
+            )
+            raw_pat = extract_patterns_and_verify_abstractions()
+            data["patternAbstractions"] = {
+                "status": raw_pat["status"],
+                "vitalMaxHp": raw_pat["vital_max_hp"],
+                "patternCount": raw_pat["pattern_count"],
+                "extractedPatterns": raw_pat["extracted_patterns"],
+                "liveVerifications": raw_pat["live_abstraction_verifications"],
+            }
+        if "unifiedGamePoc" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.unified_game_theory_poc import (
+                calculate_oss_and_community_integration_plan,
+                run_unified_game_mechanics_poc_step,
+            )
+            poc = run_unified_game_mechanics_poc_step()
+            oss = calculate_oss_and_community_integration_plan()
+            data["unifiedGamePoc"] = {
+                "status": poc["status"],
+                "vitalMaxHp": poc["vital_max_hp"],
+                "boundCommunityMesh": poc["bound_community_mesh"],
+                "networkCalculusBounds": poc["network_calculus_bounds"],
+                "ossPlan": oss,
+            }
+        if "infiniteUiLayout" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.ui_layout_loop_engine import (
+                autocomplete_ui_stream,
+                list_layout_loop_library,
+            )
+            lib = list_layout_loop_library()
+            sample = autocomplete_ui_stream(
+                loop_id=str(vars_map.get("loopId", "LOOP_GOLDEN_BENTO_GRID")),
+                content_mode=str(vars_map.get("contentMode", "hybrid")),
+                cursor_index=int(vars_map.get("cursorIndex", 0)),
+                batch_size=int(vars_map.get("batchSize", 6)),
+            )
+            data["infiniteUiLayout"] = {
+                "status": lib["status"],
+                "vitalMaxHp": lib["vital_max_hp"],
+                "defaultLoopId": sample["loop_spec"]["loop_id"],
+                "loopCount": lib["loop_count"],
+                "sampleStream": {
+                    "totalGenerated": sample["total_generated"],
+                    "nextCursorIndex": sample["next_cursor_index"],
+                    "geometryAudit": {
+                        "verifiedZeroOverlap": sample["geometry_audit"]["verified_zero_overlap"],
+                        "rectCount": sample["geometry_audit"]["rect_count"],
+                        "boundingHeightPx": sample["geometry_audit"]["bounding_height_px"],
+                    },
+                },
+            }
+        if "contentLibraries" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.content_libs import (
+                list_content_libraries,
+            )
+            cl = list_content_libraries()
+            data["contentLibraries"] = {
+                "status": cl["status"],
+                "vitalMaxHp": cl["vital_max_hp"],
+                "libraryCount": cl["library_count"],
+                "libraries": [
+                    {
+                        "libraryId": item["library_id"],
+                        "title": item["title"],
+                        "domainFocus": item["domain_focus"],
+                        "modulePath": item["module_path"],
+                    }
+                    for item in cl["libraries"]
+                ],
+            }
+        if "displayLayersRepository" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.display_adaptation_and_skill_learning import (
+                inspect_display_layers_repository,
+            )
+            repo = inspect_display_layers_repository()
+            data["displayLayersRepository"] = {
+                "status": repo["status"],
+                "vitalMaxHp": repo["vital_max_hp"],
+                "layerCount": repo["layer_count"],
+                "totalKernelVariables": repo["total_kernel_governing_variables"],
+                "modalityCount": len(repo["display_modalities"]),
+                "layers": repo["layers"],
+                "displayModalities": repo["display_modalities"],
+            }
+        if "skillLearningState" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.display_adaptation_and_skill_learning import (
+                GLOBAL_SKILL_LEARNING_ENGINE,
+            )
+            sk = GLOBAL_SKILL_LEARNING_ENGINE.get_state()
+            data["skillLearningState"] = {
+                "status": sk["status"],
+                "vitalMaxHp": sk["vital_max_hp"],
+                "episodeCount": sk["learning_summary"]["episode_count"],
+                "meanBrierError": sk["learning_summary"]["mean_brier_error"],
+                "evidenceStatus": sk["learning_summary"]["evidence_status"],
+                "diskSkillCount": sk["workspace_skills_on_disk"]["skill_count"],
+            }
+        if "purposeRootFeature" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.purpose_root_synthesizer import (
+                compose_feature_from_purpose_roots,
+                synthesize_purpose_roots_overview,
+            )
+            ov = synthesize_purpose_roots_overview()
+            comp = compose_feature_from_purpose_roots(
+                purpose_root_id=str(vars_map.get("purposeRootId", "AUTO_FROM_INTENT")),
+                intent_prompt=str(vars_map.get("intentPrompt", "Affiliate conversion funnel with live biome telemetry")),
+                emit_telemetry_log=False,
+            )
+            ep = comp["effective_plan"]
+            data["purposeRootFeature"] = {
+                "status": comp["status"],
+                "rootCount": ov["root_count"],
+                "featureBlueprintId": comp["feature_blueprint_id"],
+                "preservationOverrideApplied": comp["preservation_override_applied"],
+                "effectivePlan": {
+                    "loopId": ep["loop_id"],
+                    "contentLibraryId": ep["content_library_id"],
+                    "selectedModality": ep["selected_modality"],
+                    "nodeCount": ep["node_count"],
+                },
+            }
+        if "assetTimelineComposer" in q_text:
+            from projects.last_tribe_vulkan_hybrid_showcase.asset_timeline_composer import (
+                compose_asset_timeline,
+                list_shortcut_macros,
+            )
+            macros = list_shortcut_macros()
+            tl = compose_asset_timeline(
+                shortcut_sequence=vars_map.get("shortcutSequence", "1 -> 2 -> 3 -> 5"),
+                emit_telemetry_log=False,
+            )
+            data["assetTimelineComposer"] = {
+                "status": tl["status"],
+                "macroCount": macros["macro_count"],
+                "totalKeyframes": tl["total_keyframes"],
+                "totalDurationS": tl["total_duration_s"],
+                "sequenceNormalized": tl["sequence_normalized"],
+                "edlCutlist": tl["edl_cutlist"],
+            }
         return {"data": data}
     except ContractViolation as cv:
         return {
