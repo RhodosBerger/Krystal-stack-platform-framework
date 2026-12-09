@@ -33,9 +33,9 @@
     ]
   },
   "inventory_totals": {
-    "modules_scanned": 39,
-    "public_functions": 143,
-    "public_classes": 40,
+    "modules_scanned": 67,
+    "public_functions": 243,
+    "public_classes": 97,
     "bound_nomenclature_terms": 63,
     "unresolved_nomenclature_terms": 0,
     "governed_transitions_count": 6,
@@ -294,7 +294,7 @@
     {
       "keyword": "VITAL_MAX_HP",
       "phase_id": "PHASE_R2_KERNEL_AND_AST_PARSER",
-      "source_occurrences": 257,
+      "source_occurrences": 644,
       "relevance": 6.0,
       "info_gain": 5.5,
       "falsifier_power": 6.0,
@@ -306,7 +306,7 @@
     {
       "keyword": "canonicalize_float32",
       "phase_id": "PHASE_R1_SILICON_FOUNDATION",
-      "source_occurrences": 35,
+      "source_occurrences": 42,
       "relevance": 6.0,
       "info_gain": 5.8,
       "falsifier_power": 6.0,
@@ -318,7 +318,7 @@
     {
       "keyword": "UMA_SATURATION_THRESHOLD",
       "phase_id": "PHASE_R1_SILICON_FOUNDATION",
-      "source_occurrences": 44,
+      "source_occurrences": 131,
       "relevance": 6.0,
       "info_gain": 5.6,
       "falsifier_power": 5.8,
@@ -342,7 +342,7 @@
     {
       "keyword": "CACHE_DIR",
       "phase_id": "PHASE_R1_SILICON_FOUNDATION",
-      "source_occurrences": 77,
+      "source_occurrences": 103,
       "relevance": 5.7,
       "info_gain": 5.6,
       "falsifier_power": 5.5,
@@ -366,7 +366,7 @@
     {
       "keyword": "freivalds_verify",
       "phase_id": "PHASE_R2_KERNEL_AND_AST_PARSER",
-      "source_occurrences": 14,
+      "source_occurrences": 18,
       "relevance": 5.6,
       "info_gain": 5.4,
       "falsifier_power": 5.9,
@@ -378,7 +378,7 @@
     {
       "keyword": "CPU_4T_PHYSICAL_AVX512",
       "phase_id": "PHASE_R1_SILICON_FOUNDATION",
-      "source_occurrences": 5,
+      "source_occurrences": 9,
       "relevance": 5.8,
       "info_gain": 5.3,
       "falsifier_power": 5.4,

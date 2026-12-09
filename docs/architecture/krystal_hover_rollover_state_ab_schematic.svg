@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760">
+  <defs>
+    <linearGradient id="bgAB" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="49%" stop-color="#0d1526"/>
+      <stop offset="51%" stop-color="#05070a"/>
+      <stop offset="100%" stop-color="#090c10"/>
+    </linearGradient>
+    <marker id="arrC" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#2dd3f1"/>
+    </marker>
+    <marker id="arrA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrL" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#acf227"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="760" fill="url(#bgAB)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="18" width="1232" height="66" rx="10" fill="#0f172a" stroke="#2dd3f1" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="44" y="46" fill="#2dd3f1" font-family="Consolas, monospace" font-size="19" font-weight="bold">
+    SCHÉMA ROLLOVEROV A HOVER STATE A / STATE B (krystal-ux-wireframe-hud-patterns)
+  </text>
+  <text x="44" y="70" fill="#94a3b8" font-family="Consolas, monospace" font-size="12.5">
+    Render(S) != S · State A (Taktický Glass HUD) vs State B (Zero-Bloat CSS Wireframe) · 4 Typy Hover Rolloverov + Regulácia Cestovania
+  </text>
+
+  <!-- Vertical Split Divider A | B -->
+  <line x1="640" y1="98" x2="640" y2="515" stroke="#475569" stroke-width="2" stroke-dasharray="6,4"/>
+
+  <!-- ==================== LEFT HALF: STATE A ==================== -->
+  <rect x="24" y="102" width="596" height="410" rx="10" fill="#0c1322" stroke="#2dd3f1" stroke-width="1.6"/>
+  <rect x="42" y="116" width="248" height="28" rx="6" fill="#083344" stroke="#2dd3f1"/>
+  <text x="54" y="135" fill="#67e8f9" font-family="Consolas, monospace" font-size="13" font-weight="bold">
+    STATE A · TAKTICKÝ GLASS HUD
+  </text>
+  <text x="310" y="135" fill="#94a3b8" font-family="Consolas, monospace" font-size="11">
+    --panel-bg: rgba(12,17,28,0.78) · backdrop-blur
+  </text>
+
+  <!-- Rollover 1A: Card Semantic Chain Hover -->
+  <rect x="42" y="158" width="560" height="104" rx="8" fill="#0b1120" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="56" y="180" fill="#2dd3f1" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">
+    [R1] CARD HOVER ROLLOVER (onmouseenter -&gt; Náhľad Reťazca bez kliknutia)
+  </text>
+  <rect x="58" y="192" width="135" height="54" rx="6" fill="#082f49" stroke="#2dd3f1" stroke-width="2"/>
+  <text x="70" y="213" fill="#fff" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">Kryo Kopija (Hover)</text>
+  <text x="70" y="232" fill="#67e8f9" font-family="Consolas, monospace" font-size="10">READY · translateY(-6px)</text>
+
+  <line x1="196" y1="218" x2="226" y2="218" stroke="#2dd3f1" stroke-width="2" marker-end="url(#arrC)"/>
+  <rect x="230" y="196" width="110" height="44" rx="5" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="240" y="222" fill="#e0f2fe" font-family="Consolas, monospace" font-size="10.5">1. Nabíjanie</text>
+
+  <line x1="342" y1="218" x2="366" y2="218" stroke="#acf227" stroke-width="2" marker-end="url(#arrL)"/>
+  <rect x="370" y="196" width="104" height="44" rx="5" fill="#0f172a" stroke="#acf227"/>
+  <text x="380" y="222" fill="#ecfccb" font-family="Consolas, monospace" font-size="10.5">2. Lúč Kopije</text>
+
+  <line x1="476" y1="218" x2="500" y2="218" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrA)"/>
+  <rect x="504" y="196" width="84" height="44" rx="5" fill="#0f172a" stroke="#fbbf24"/>
+  <text x="514" y="222" fill="#fef3c7" font-family="Consolas, monospace" font-size="10.5">3. Spomal.</text>
+
+  <!-- Rollover 2A: Hex Terrain & Travel Regulation Hover -->
+  <rect x="42" y="274" width="560" height="110" rx="8" fill="#0b1120" stroke="#acf227" stroke-width="1.3"/>
+  <text x="56" y="296" fill="#acf227" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">
+    [R2] HEX TERRAIN HOVER (hoveredHex + Odhadovaný Ťah + Regulátor Cestovania)
+  </text>
+  <polygon points="104,316 132,332 132,360 104,376 76,360 76,332" fill="#0c4a6e" stroke="#acf227" stroke-width="2.5"/>
+  <text x="88" y="350" fill="#fff" font-family="Consolas, monospace" font-size="11">m5_s0</text>
+  <rect x="156" y="312" width="430" height="58" rx="6" fill="#064e3b" fill-opacity="0.45" stroke="#34d399"/>
+  <text x="168" y="333" fill="#6ee7b7" font-family="Consolas, monospace" font-size="11">
+    Biom: DESERT · R=0.5 Ω · Kroky: 2/5 (V norme) · OP_OHM_SUPERCONDUCT
+  </text>
+  <text x="168" y="354" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10.5">
+    Pri hover nad ďalekým hexom (&gt;5 krokov): aktivuje ❄️ Warp Skratku
+  </text>
+
+  <!-- Rollover 3A: Protagonist Role Hover (PLAYER / ALLY / NPC AI) -->
+  <rect x="42" y="396" width="560" height="100" rx="8" fill="#0b1120" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="56" y="418" fill="#fbbf24" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">
+    [R3] PROTAGONIST ROLE ROLLOVER (PLAYER / ALLY / NPC AI Animácia &amp; 12-&gt;32 Syn)
+  </text>
+  <text x="56" y="444" fill="#67e8f9" font-family="Consolas, monospace" font-size="11">
+    • PLAYER (Vanguard / Arcane Hover) · QUINTIC_HERMITE_DAMPED_SPRING
+  </text>
+  <text x="56" y="463" fill="#86efac" font-family="Consolas, monospace" font-size="11">
+    • ALLY   (Allied Synapse Pulse)    · Zdieľaná aureola + Aliančné pole
+  </text>
+  <text x="56" y="482" fill="#fda4af" font-family="Consolas, monospace" font-size="11">
+    • NPC AI (Colossus Siege Anchor)   · Protiťah z 32 I/O kombinácií (HP&lt;=6)
+  </text>
+
+  <!-- ==================== RIGHT HALF: STATE B ==================== -->
+  <rect x="660" y="102" width="596" height="410" rx="4" fill="#05070a" stroke="#fbbf24" stroke-width="1.8"/>
+  <rect x="678" y="116" width="276" height="28" rx="3" fill="#1c1917" stroke="#fbbf24"/>
+  <text x="690" y="135" fill="#fbbf24" font-family="Consolas, monospace" font-size="13" font-weight="bold">
+    STATE B · ZERO-BLOAT WIREFRAME HUD
+  </text>
+  <text x="966" y="135" fill="#e2e8f0" font-family="Consolas, monospace" font-size="11">
+    body.state-b · 0 blur · 0 shadow
+  </text>
+
+  <!-- Skill Slot 4-State Matrix in State B -->
+  <rect x="678" y="158" width="560" height="176" rx="3" fill="#090c10" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="692" y="180" fill="#f8fafc" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">
+    [R4] SKILL / CARD 4-STAVOVÝ ROLLOVER AUTOMAT (State B Prepnutie)
+  </text>
+
+  <rect x="694" y="196" width="256" height="54" rx="2" fill="#05070a" stroke="#22d3ee" stroke-width="1.8"/>
+  <text x="706" y="217" fill="#22d3ee" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">1. READY (UMA &lt; 0.78)</text>
+  <text x="706" y="236" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10">Karta povolená, emitovať do jadra</text>
+
+  <rect x="966" y="196" width="256" height="54" rx="2" fill="#05070a" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="978" y="217" fill="#fbbf24" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">2. INSUFFICIENT_FRAMES</text>
+  <text x="978" y="236" fill="#cbd5e1" font-family="Consolas, monospace" font-size="10">Kroky / 💎 zdroj vyčerpaný (ΔS=0)</text>
+
+  <rect x="694" y="262" width="256" height="54" rx="2" fill="#05070a" stroke="#f43f5e" stroke-width="1.8"/>
+  <text x="706" y="283" fill="#fda4af" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">3. HARDWARE_VETOED</text>
+  <text x="706" y="302" fill="#fecdd3" font-family="Consolas, monospace" font-size="10">UMA &gt;= 0.78 blokuje expanziu/útok</text>
+
+  <rect x="966" y="262" width="256" height="54" rx="2" fill="#05070a" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="978" y="283" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5" font-weight="bold">4. PRECONDITION_LOCKED</text>
+  <text x="978" y="302" fill="#94a3b8" font-family="Consolas, monospace" font-size="10">Hex mimo dosahu / potrebná skratka</text>
+
+  <!-- CSS Custom-Property Token Delta Table -->
+  <rect x="678" y="346" width="560" height="150" rx="3" fill="#090c10" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="692" y="368" fill="#38bdf8" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">
+    PREPÍNATEĽNÉ CSS TOKENY STATE A &lt;-&gt; STATE B (Nulová Rekonštrukcia DOM)
+  </text>
+  <text x="692" y="392" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">--panel-bg      : rgba(12,17,28,0.78)   -&gt;  #07090d (Ostrý Wireframe)</text>
+  <text x="692" y="412" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">--panel-border  : rgba(56,189,248,0.28) -&gt;  #fbbf24 (Vysoký Kontrast)</text>
+  <text x="692" y="432" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">--accent-magic  : #2dd3f1               -&gt;  #38bdf8 (Telemetrický Wire)</text>
+  <text x="692" y="452" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">backdrop-filter : blur(12px)            -&gt;  none (0 GPU Post-Process)</text>
+  <text x="692" y="472" fill="#86efac" font-family="Consolas, monospace" font-size="11">Toggle Trigger  : Tlačidlo [🌓 Stav A/B] priamo v lište WebGL2 Arény</text>
+
+  <!-- ==================== BOTTOM BAR: INVARIANTS & LIVE CONNECTIONS ==================== -->
+  <rect x="24" y="534" width="1232" height="204" rx="10" fill="#0b1220" stroke="#34d399" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="44" y="564" fill="#34d399" font-family="Consolas, monospace" font-size="14" font-weight="bold">
+    ARCHITEKTÚRNE INVARIANTY &amp; PREPOJENIE HOVER/ROLLOVER S REGULÁCIOU MAPY
+  </text>
+
+  <rect x="44" y="584" width="376" height="106" rx="8" fill="#0f172a" stroke="#22d3ee"/>
+  <text x="60" y="608" fill="#22d3ee" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">Pure Projection (Render(S) != S)</text>
+  <text x="60" y="630" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">Hover ani rollover nemenia autoritatívny stav.</text>
+  <text x="60" y="649" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">Zobrazujú predikciu, vzdialenosť a 3-krokový náhľad;</text>
+  <text x="60" y="668" fill="#67e8f9" font-family="Consolas, monospace" font-size="11">mutáciu povoľuje až kliknutie &lt;=&gt; Veto (UMA&lt;0.78).</text>
+
+  <rect x="442" y="584" width="396" height="106" rx="8" fill="#0f172a" stroke="#fbbf24"/>
+  <text x="458" y="608" fill="#fbbf24" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">ExpansionTravelEncounterRegulator</text>
+  <text x="458" y="630" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">Strop hexov: MAX_ACTIVE_TILES_CAP = 98</text>
+  <text x="458" y="649" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">Max cestovanie: MAX_SAFE_TRAVEL_HOPS = 5 (+Warp ❄️)</text>
+  <text x="458" y="668" fill="#fde68a" font-family="Consolas, monospace" font-size="11">Max simultánnych stretov: 4 · /api/showcase/expansion_regulator</text>
+
+  <rect x="860" y="584" width="376" height="106" rx="8" fill="#0f172a" stroke="#c084fc"/>
+  <text x="876" y="608" fill="#e879f9" font-family="Consolas, monospace" font-size="12.5" font-weight="bold">Combinatorial 12 -&gt; 32 Synthesis</text>
+  <text x="876" y="630" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">12 vzorcov (4 Player + 4 AllyField + 4 NpcAI)</text>
+  <text x="876" y="649" fill="#cbd5e1" font-family="Consolas, monospace" font-size="11">syntetizuje 32 stavov I/O v bounds VITAL_MAX_HP==6.</text>
+  <text x="876" y="668" fill="#f3e8ff" font-family="Consolas, monospace" font-size="11">Endpoint: /api/showcase/tactical_32_synthesis</text>
+
+  <text x="44" y="718" fill="#94a3b8" font-family="Consolas, monospace" font-size="11.5">
+    Overené artefakty: krystal_stack_webgl2_arena.html (body.state-b) · procedural_scene_compositor.py · hub_router.py
+  </text>
+</svg>

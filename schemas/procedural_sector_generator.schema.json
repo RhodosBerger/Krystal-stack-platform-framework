@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Krystal-Stack Procedural Quest-Driven Sector Generator Schema v1.0",
+  "description": "Data contract for generating unique map sectors from distributed regional quests and cyclically reused pre-rendered layers with per-sector positions, margins, paddings, and story variants under Krystal Stack invariants.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sector_id",
+    "traversal_index",
+    "deterministic_seed",
+    "constitutional_invariants",
+    "layout_bounds",
+    "distributed_quests",
+    "layer_instances",
+    "hex_plates",
+    "travel_roads",
+    "atypical_quest_structures",
+    "resource_nodes",
+    "aesthetic_synthesis",
+    "unexpected_coordinate_protocols",
+    "witcher_contract_arc",
+    "autonomous_branching_questions",
+    "complex_map_frame_protocol"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "sector_id": { "type": "string", "pattern": "^SEC_[A-Z0-9_]+$" },
+    "traversal_index": { "type": "integer", "minimum": 0 },
+    "deterministic_seed": { "type": "string", "minLength": 16 },
+    "constitutional_invariants": {
+      "type": "object",
+      "required": ["vital_max_hp", "uma_saturation_threshold", "render_ne_state", "total_uma_utilization"],
+      "properties": {
+        "vital_max_hp": { "type": "integer", "const": 6 },
+        "uma_saturation_threshold": { "type": "number", "const": 0.78 },
+        "render_ne_state": { "type": "boolean", "const": true },
+        "total_uma_utilization": { "type": "number", "minimum": 0.0, "exclusiveMaximum": 0.78 }
+      }
+    },
+    "layout_bounds": {
+      "type": "object",
+      "required": ["base_margin", "base_padding", "global_grid_scale"],
+      "properties": {
+        "base_margin": { "type": "number", "minimum": 0.0, "maximum": 0.65 },
+        "base_padding": { "type": "number", "minimum": 0.0, "maximum": 0.35 },
+        "global_grid_scale": { "type": "number", "exclusiveMinimum": 0.0 }
+      }
+    },
+    "distributed_quests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["quest_id", "region_id", "story_id", "coord_qr", "epistemic_status"],
+        "properties": {
+          "quest_id": { "type": "string" },
+          "region_id": { "type": "string" },
+          "story_id": { "type": "string" },
+          "coord_qr": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "epistemic_status": { "type": "string", "enum": ["PROPOSED", "SHADOW_STAGED", "VERIFIED_WITH_SCOPE"] }
+        }
+      }
+    },
+    "layer_instances": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "instance_id",
+          "template_layer_id",
+          "asset_hash_sha256",
+          "cycle_slot",
+          "bound_quest_id",
+          "transform",
+          "uma_cost"
+        ],
+        "properties": {
+          "instance_id": { "type": "string" },
+          "template_layer_id": { "type": "string" },
+          "asset_hash_sha256": { "type": "string", "minLength": 16 },
+          "cycle_slot": { "type": "integer", "minimum": 0 },
+          "bound_quest_id": { "type": "string" },
+          "uma_cost": { "type": "number", "minimum": 0.0, "exclusiveMaximum": 0.78 },
+          "transform": {
+            "type": "object",
+            "required": ["offset_qr", "margin_m", "padding_ratio", "rotation_d6_step", "story_variant"],
+            "properties": {
+              "offset_qr": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "margin_m": { "type": "number", "minimum": 0.0, "maximum": 0.65 },
+              "padding_ratio": { "type": "number", "minimum": 0.0, "maximum": 0.35 },
+              "rotation_d6_step": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "story_variant": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "hex_plates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["plate_id", "coord_qr", "archetype", "plate_purpose", "elevation_m", "open_edge_mask"],
+        "properties": {
+          "plate_id": { "type": "string" },
+          "coord_qr": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "archetype": { "type": "string", "enum": ["BEVELED_HEX", "CLIFF_TERRACE", "MONOLITH_PLINTH", "NOIR_BRIDGE_PLATE"] },
+          "plate_purpose": { "type": "string", "enum": ["QUEST_HUB", "TRANSIT_SPINE", "BYPASS_FLANK", "RELAY_GATE"] },
+          "elevation_m": { "type": "number" },
+          "open_edge_mask": { "type": "integer", "minimum": 0, "maximum": 63 },
+          "bound_quest_id": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "travel_roads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["road_id", "from_quest_id", "to_quest_id", "road_purpose", "hex_waypoints", "travel_cost_profile", "connectivity_verified"],
+        "properties": {
+          "road_id": { "type": "string" },
+          "from_quest_id": { "type": "string" },
+          "to_quest_id": { "type": "string" },
+          "road_purpose": { "type": "string", "enum": ["MAIN_CARAVAN_ROUTE", "HIGH_GROUND_RECON", "SMUGGLER_BYPASS", "EMERGENCY_FALLBACK"] },
+          "hex_waypoints": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "travel_cost_profile": {
+            "type": "object",
+            "required": ["distance_hex", "elevation_delta_m", "uma_stream_cost", "hazard_level"],
+            "properties": {
+              "distance_hex": { "type": "integer", "minimum": 1 },
+              "elevation_delta_m": { "type": "number" },
+              "uma_stream_cost": { "type": "number", "minimum": 0.0 },
+              "hazard_level": { "type": "string", "enum": ["LOW", "MODERATE", "ELEVATED"] }
+            }
+          },
+          "connectivity_verified": { "type": "boolean", "const": true }
+        }
+      }
+    },
+    "atypical_quest_structures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "structure_id",
+          "archetype_topology",
+          "narrative_function",
+          "bound_quest_id",
+          "focal_hex_qr",
+          "elevation_profile_m",
+          "ml_latent_prior",
+          "epistemic_class",
+          "connectivity_verified"
+        ],
+        "properties": {
+          "structure_id": { "type": "string" },
+          "archetype_topology": {
+            "type": "string",
+            "enum": [
+              "INVERTED_CRATER_AMPHITHEATER",
+              "CANTILEVER_BRIDGE_SPAN",
+              "FRACTURED_BASALT_SPIRAL",
+              "SUSPENDED_NOIR_ROTUNDA"
+            ]
+          },
+          "narrative_function": {
+            "type": "string",
+            "enum": ["AMBUSH_CHOKEPOINT", "OBSERVATORY_RECON", "RITUAL_DECODING", "SMUGGLER_CACHE_VAULT"]
+          },
+          "bound_quest_id": { "type": "string" },
+          "focal_hex_qr": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "elevation_profile_m": {
+            "type": "array",
+            "items": { "type": "number" },
+            "minItems": 3
+          },
+          "ml_latent_prior": {
+            "type": "object",
+            "required": ["latent_zx", "latent_zy", "anomaly_score"],
+            "properties": {
+              "latent_zx": { "type": "number" },
+              "latent_zy": { "type": "number" },
+              "anomaly_score": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+            }
+          },
+          "epistemic_class": { "type": "string", "const": "MODEL_OUTPUT" },
+          "connectivity_verified": { "type": "boolean", "const": true }
+        }
+      }
+    },
+    "geodetic_biome_anchor": {
+      "type": ["object", "null"],
+      "properties": {
+        "source_city_key": { "type": "string" },
+        "biome_archetype": { "type": "string" },
+        "center_gps": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "hex_scale_m": { "type": "number", "exclusiveMinimum": 0.0 },
+        "dihedral_ar_hash": { "type": "string" },
+        "subliminal_street_echoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["echo_name", "azimuth_deg", "p1_qr", "p2_qr"],
+            "properties": {
+              "echo_name": { "type": "string" },
+              "azimuth_deg": { "type": "number" },
+              "p1_qr": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+              "p2_qr": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 }
+            }
+          }
+        }
+      }
+    },
+    "resource_nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["node_id", "coord_qr", "material_kind", "base_yield", "base_drop_chance", "harvested"],
+        "properties": {
+          "node_id": { "type": "string" },
+          "coord_qr": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+          "material_kind": { "type": "string", "enum": ["ore", "herb", "relic"] },
+          "base_yield": { "type": "integer", "minimum": 1, "maximum": 3 },
+          "base_drop_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "harvested": { "type": "boolean" }
+        }
+      }
+    },
+    "aesthetic_synthesis": {
+      "type": "object",
+      "required": [
+        "golden_ratio_target",
+        "margin_m",
+        "padding_ratio",
+        "elevation_smoothness",
+        "contrast_harmony_score",
+        "overall_aesthetic_score",
+        "palette_anchor",
+        "aesthetic_gate_passed"
+      ],
+      "properties": {
+        "golden_ratio_target": { "type": "number" },
+        "margin_m": { "type": "number", "minimum": 0.0, "maximum": 0.65 },
+        "padding_ratio": { "type": "number", "minimum": 0.0, "maximum": 0.35 },
+        "elevation_smoothness": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "contrast_harmony_score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "overall_aesthetic_score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "palette_anchor": { "type": "string" },
+        "aesthetic_gate_passed": { "type": "boolean" }
+      }
+    },
+    "unexpected_coordinate_protocols": {
+      "type": "object",
+      "required": [
+        "epistemic_status",
+        "proposer_role",
+        "evaluator_role",
+        "max_safe_axial_radius",
+        "protocol_actions",
+        "quarantined_count",
+        "resolved_collision_count",
+        "synthesized_bridge_count",
+        "gate_passed"
+      ],
+      "properties": {
+        "epistemic_status": { "type": "string", "enum": ["PATTERN_CANDIDATE", "QUARANTINED"] },
+        "proposer_role": { "type": "string" },
+        "evaluator_role": { "type": "string" },
+        "max_safe_axial_radius": { "type": "integer", "minimum": 1 },
+        "protocol_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["input_coord", "protocol_action", "resolved_coord_qr", "epistemic_label", "reason"],
+            "properties": {
+              "input_coord": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "protocol_action": {
+                "type": "string",
+                "enum": ["ACCEPTED_PATTERN", "RESOLVE_HEX_COLLISION", "SYNTHESIZE_BRIDGE_SPINE", "QUARANTINE_OUT_OF_BOUNDS"]
+              },
+              "resolved_coord_qr": {
+                "type": ["array", "null"],
+                "items": { "type": "integer" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "epistemic_label": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "quarantined_count": { "type": "integer", "minimum": 0 },
+        "resolved_collision_count": { "type": "integer", "minimum": 0 },
+        "synthesized_bridge_count": { "type": "integer", "minimum": 0 },
+        "gate_passed": { "type": "boolean" }
+      }
+    },
+    "witcher_contract_arc": {
+      "type": "object",
+      "required": ["contract_id", "title", "monster_name", "weakness_oil", "recommended_sign", "active_branch", "branching_options", "enemy_archetype", "fast_render_budget"],
+      "properties": {
+        "contract_id": { "type": "string" },
+        "title": { "type": "string" },
+        "monster_name": { "type": "string" },
+        "weakness_oil": { "type": "string" },
+        "recommended_sign": { "type": "string" },
+        "active_branch": { "type": "string" },
+        "branching_options": { "type": "array", "minItems": 3 },
+        "enemy_archetype": { "type": "string" },
+        "fast_render_budget": { "type": "integer", "minimum": 32 }
+      }
+    },
+    "autonomous_branching_questions": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["axis", "question", "candidate_branches", "falsifier", "fast_render_hook"],
+        "properties": {
+          "axis": { "type": "string", "enum": ["EVENT_BRANCH", "TECH_SPEC_BRANCH", "NARRATIVE_BRANCH"] },
+          "question": { "type": "string" },
+          "candidate_branches": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "falsifier": { "type": "string" },
+          "fast_render_hook": { "type": "string" }
+        }
+      }
+    },
+    "complex_map_frame_protocol": {
+      "type": "object",
+      "required": ["protocol_version", "fixed_frame_spec", "generative_variations", "render_ne_state", "audit_passed"],
+      "properties": {
+        "protocol_version": { "type": "string" },
+        "fixed_frame_spec": {
+          "type": "object",
+          "required": ["sector_id", "max_safe_axial_radius", "vital_max_hp", "uma_ceiling", "quest_anchor_count", "fast_render_draw_budget"],
+          "properties": {
+            "sector_id": { "type": "string" },
+            "max_safe_axial_radius": { "type": "integer", "minimum": 1 },
+            "vital_max_hp": { "type": "integer", "const": 6 },
+            "uma_ceiling": { "type": "number" },
+            "quest_anchor_count": { "type": "integer", "minimum": 1 },
+            "fast_render_draw_budget": { "type": "integer", "minimum": 32 }
+          }
+        },
+        "generative_variations": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["variation_axis", "fixed_guardrail", "generated_value", "epistemic_label"],
+            "properties": {
+              "variation_axis": { "type": "string" },
+              "fixed_guardrail": { "type": "string" },
+              "generated_value": { "type": "string" },
+              "epistemic_label": { "type": "string", "enum": ["PATTERN_CANDIDATE", "BOUNDED_VARIATION"] }
+            }
+          }
+        },
+        "render_ne_state": { "type": "boolean", "const": true },
+        "audit_passed": { "type": "boolean" }
+      }
+    }
+  }
+}

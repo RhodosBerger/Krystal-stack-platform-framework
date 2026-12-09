@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lost Heaven × Krystal Stack — Hybrid Web Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fira+Code:wght@400;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --card: rgba(15, 23, 42, 0.90);
+      --content: #0d1424;
+      --border: rgba(255, 255, 255, 0.11);
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --cyan: #2dd4bf;
+      --gold: #fbbf24;
+      --rose: #f43f5e;
+      --lime: #10b981;
+      --crimson: #ed1c24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--fg); font-family: 'Outfit', system-ui, sans-serif; padding: 16px; }
+    .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-top: 2px solid var(--crimson); border-radius: 12px; padding: 14px; }
+    h1 { font-family: 'Cinzel', serif; letter-spacing: 0.04em; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .pill { font-family: ui-monospace, monospace; font-size: 12px; padding: 4px 10px; border-radius: 8px; background: var(--content); border: 1px solid var(--border); }
+    .btn { cursor: pointer; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--fg); text-decoration: none; }
+    .btn:hover { border-color: var(--sky); }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn.danger { border-color: var(--rose); color: #fecdd3; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .main-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    select { width: 100%; margin-top: 6px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); color: var(--fg); font-size: 12px; }
+    canvas { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--border); background: var(--content); cursor: pointer; }
+    .box { background: var(--content); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; }
+    .mono { font-family: ui-monospace, monospace; }
+    #log-box { max-height: 150px; overflow-y: auto; font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card row">
+      <div>
+        <h1 style="font-size:18px;font-weight:700;">Lost Heaven × Krystal Stack Hybrid</h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:3px;">
+          Autoritatívny mestský uzol cez /api/showcase/lost_heaven_api · Render(S) ≠ S
+        </p>
+      </div>
+      <div class="row">
+        <span id="badge-hp" class="pill">VITAL_MAX_HP: 6/6</span>
+        <span id="badge-uma" class="pill">UMA: 0.36 &lt; 0.78</span>
+        <span id="badge-batch" class="pill">Batch #104 (ΔQ=0)</span>
+        <a href="/api/showcase/krystal_engine_v2" class="btn">← 3D Engine V2</a>
+        <a href="/api/showcase/best_practices_game" class="btn">🏛️ Kódex Hra</a>
+      </div>
+    </header>
+
+    <section class="card grid-3">
+      <div>
+        <label style="font-size:12px;color:var(--muted);">Render Profile (render_pipeline_algorithms.py)</label>
+        <select id="sel-profile">
+          <option value="RENDER_ULTRA_GLSL">RENDER_ULTRA_GLSL (1.0x · 120m LOD)</option>
+          <option value="RENDER_BALANCED_UMA" selected>RENDER_BALANCED_UMA (0.90x · 82m LOD)</option>
+          <option value="RENDER_ESPORTS_FAST">RENDER_ESPORTS_FAST (0.75x · 58m LOD)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);">MCP Kauzálna Diagnostika → T5 Topológia</label>
+        <select id="sel-mcp">
+          <option value="BALANCED_NOMINAL" selected>BALANCED_NOMINAL → G0 Nominal City Grid</option>
+          <option value="ROW_MISS">ROW_MISS → G1 Coalesced-SoA</option>
+          <option value="TURNAROUND">TURNAROUND → G2 Phase-Batch</option>
+          <option value="DRAM_REFRESH">DRAM_REFRESH → G3 Register-Resident</option>
+          <option value="LOW_HEADROOM">LOW_HEADROOM → G4 Compact-Draining</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;color:var(--muted);">T7 Fázové Okno</label>
+        <select id="sel-t7">
+          <option value="SHADOW_COMPUTE" selected>SHADOW_COMPUTE (Plná špekulácia)</option>
+          <option value="BLANKING">BLANKING (Bezpečné commit okno)</option>
+          <option value="SCANOUT">SCANOUT (KSPP-P3: READY_HOLD)</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <strong style="font-size:14px;">Mapa štvrtí Lost Heaven</strong>
+          <div class="row">
+            <button id="btn-step" class="btn primary">T5 → T12 Krok</button>
+            <button id="btn-convoy" class="btn">🚚 Konvoj Horizont</button>
+            <button id="btn-mismatch" class="btn">⚠️ T12 Mismatch</button>
+            <button id="btn-fault" class="btn danger">Test Veto (UMA 0.82)</button>
+          </div>
+        </div>
+        <canvas id="city-canvas" width="760" height="420"></canvas>
+      </div>
+
+      <aside class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <strong style="font-size:14px;">Three-Space Stav &amp; Receipt</strong>
+        <div class="box">
+          <div class="row"><span>Štvrť</span><strong id="ins-district" class="mono">central_island</strong></div>
+          <div class="row" style="margin-top:6px;"><span>T5 Topológia</span><strong id="ins-topo" class="mono">TOPOLOGY_G0</strong></div>
+          <div class="row" style="margin-top:6px;"><span>Feasibility</span><strong id="ins-feas" class="mono">ADMISSIBLE</strong></div>
+          <div class="row" style="margin-top:6px;"><span>Authority</span><strong id="ins-auth" class="mono">COMMIT_AUTHORITATIVE</strong></div>
+          <div class="row" style="margin-top:6px;"><span>SpecHorizon</span><strong id="ins-hor" class="mono">4 kroky</strong></div>
+          <div class="row" style="margin-top:6px;"><span>Permit Nonce / ρ_auth</span><strong id="ins-nonce" class="mono">#0 / 0.06</strong></div>
+          <div class="row" style="margin-top:6px;"><span>Welford e₁ / D_debt</span><strong id="ins-welford" class="mono">0.40 / 0.0</strong></div>
+          <div class="row" style="margin-top:6px;"><span>Karanténa (N_trip)</span><strong id="ins-quar" class="mono">0</strong></div>
+        </div>
+        <div class="box mono" id="ins-receipt" style="font-size:11.5px;word-break:break-all;">
+          PERMIT-104-central_island-OK
+        </div>
+        <div style="font-size:12px;font-weight:600;">Auditný log</div>
+        <div id="log-box" class="box mono"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const ROADS = [
+      ["little_italy", "central_island", "auth"],
+      ["central_island", "oakwood", "auth"],
+      ["works_quarter", "central_island", "spec"],
+      ["central_island", "harbor_docks", "spec"],
+      ["little_italy", "works_quarter", "spec"]
+    ];
+
+    let appState = null;
+    let districts = [];
+    let tick = 0;
+
+    const canvas = document.getElementById("city-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function logMsg(msg, isErr = false) {
+      const box = document.getElementById("log-box");
+      const line = document.createElement("div");
+      line.textContent = msg;
+      if (isErr) line.style.color = "#fb7185";
+      box.prepend(line);
+      while (box.children.length > 10) box.removeChild(box.lastChild);
+    }
+
+    async function callApi(payload = null) {
+      const opts = payload
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+        : { method: "GET" };
+      const resp = await fetch("/api/showcase/lost_heaven_api", opts);
+      const data = await resp.json();
+      if (!resp.ok || data.status === "VETO") {
+        logMsg(`VETO (${data.violation_code || resp.status}): ${data.error} | delta_s=${data.delta_s ?? 0}`, true);
+        return;
+      }
+      if (data.districts) districts = data.districts;
+      if (data.state) appState = data.state;
+      syncUI(data.session_telemetry || null);
+      draw();
+      return data;
+    }
+
+    function syncUI(telemetry) {
+      if (!appState) return;
+      document.getElementById("badge-hp").textContent = `VITAL_MAX_HP: ${appState.vital_hp}/6`;
+      document.getElementById("badge-uma").textContent = `UMA: ${appState.uma_utilization} < 0.78`;
+      document.getElementById("badge-batch").textContent = `Batch #${appState.batch_id} (ΔQ=${appState.active_delta_q})`;
+      document.getElementById("ins-district").textContent = appState.selected_district_id;
+      document.getElementById("ins-topo").textContent = appState.t5_topology;
+      document.getElementById("ins-feas").textContent = appState.feasibility_status;
+      document.getElementById("ins-auth").textContent = appState.authority_disposition;
+      document.getElementById("ins-hor").textContent = `${appState.speculation_horizon} kroky`;
+      document.getElementById("ins-nonce").textContent = `#${appState.permit_nonce ?? 0} / ${appState.t12_rho_auth ?? 0.06}`;
+      const debt = telemetry?.decision_debt?.BACKUP_FOUNDRY_BYPASS ?? 0;
+      document.getElementById("ins-welford").textContent = `${appState.welford_error_scale ?? 0.4} / ${debt}`;
+      const qList = appState.quarantined_topologies || [];
+      document.getElementById("ins-quar").textContent = `${qList.length}`;
+      document.getElementById("ins-receipt").textContent = appState.last_commit_receipt;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0d1424";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+      ctx.beginPath(); ctx.moveTo(295, 0); ctx.lineTo(340, 0); ctx.lineTo(315, 420); ctx.lineTo(270, 420); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(475, 0); ctx.lineTo(520, 0); ctx.lineTo(495, 420); ctx.lineTo(450, 420); ctx.fill();
+
+      ROADS.forEach(([aId, bId, kind]) => {
+        const a = districts.find(d => d.id === aId);
+        const b = districts.find(d => d.id === bId);
+        if (!a || !b) return;
+        ctx.save();
+        ctx.strokeStyle = kind === "auth" ? "#38bdf8" : (appState?.t7_phase === "SCANOUT" ? "#fb7185" : "#2dd4bf");
+        ctx.lineWidth = kind === "auth" ? 3 : 2;
+        if (kind === "spec") {
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = -tick * 1.5;
+        }
+        ctx.beginPath();
+        ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
+        ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      districts.forEach(d => {
+        const sel = appState && d.id === appState.selected_district_id;
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = sel ? "#38bdf8" : "rgba(148,163,184,0.3)";
+        ctx.lineWidth = sel ? 2.5 : 1.2;
+        ctx.beginPath();
+        ctx.roundRect(d.x, d.y, d.w, d.h, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "600 13px sans-serif";
+        ctx.fillText(d.name, d.x + 10, d.y + 24);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "12px monospace";
+        ctx.fillText(d.role, d.x + 10, d.y + 44);
+        ctx.fillText(`UMA ${d.base_uma} | U ${d.base_utility}`, d.x + 10, d.y + 66);
+        ctx.fillText(d.rollback_class, d.x + 10, d.y + 88);
+      });
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const hit = districts.find(d => sx >= d.x && sx <= d.x + d.w && sy >= d.y && sy <= d.y + d.h);
+      if (hit && appState) {
+        callApi({
+          action: "inspect",
+          state: appState,
+          district_id: hit.id,
+          profile_id: document.getElementById("sel-profile").value,
+          mcp_cause: document.getElementById("sel-mcp").value,
+          t7_phase: document.getElementById("sel-t7").value
+        });
+      }
+    });
+
+    ["sel-profile", "sel-mcp", "sel-t7"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        if (!appState) return;
+        callApi({
+          action: "inspect",
+          state: appState,
+          profile_id: document.getElementById("sel-profile").value,
+          mcp_cause: document.getElementById("sel-mcp").value,
+          t7_phase: document.getElementById("sel-t7").value
+        });
+      });
+    });
+
+    document.getElementById("btn-step").addEventListener("click", () => {
+      if (!appState) return;
+      callApi({
+        action: "step",
+        state: appState,
+        profile_id: document.getElementById("sel-profile").value,
+        mcp_cause: document.getElementById("sel-mcp").value,
+        t7_phase: document.getElementById("sel-t7").value
+      }).then((d) => {
+        if (d) logMsg(`T5→T12 krok pre ${appState?.selected_district_id} → ${appState?.authority_disposition}`);
+      });
+    });
+
+    document.getElementById("btn-convoy").addEventListener("click", () => {
+      callApi({
+        action: "dispatch_convoy",
+        mcp_cause: document.getElementById("sel-mcp").value,
+        t7_phase: document.getElementById("sel-t7").value,
+        uma_utilization: 0.34
+      }).then((d) => {
+        if (d) logMsg(`Konvoj ${d.chosen_route || "HOLD"} | H=${d.horizon_executed}/${d.horizon_allowed} → ${d.disposition}`);
+      });
+    });
+
+    document.getElementById("btn-mismatch").addEventListener("click", () => {
+      if (!appState) return;
+      callApi({
+        action: "step",
+        state: appState,
+        profile_id: document.getElementById("sel-profile").value,
+        mcp_cause: document.getElementById("sel-mcp").value,
+        t7_phase: document.getElementById("sel-t7").value,
+        residual_temp_c: 4.5,
+        tolerance_c: 2.0
+      }).then((d) => {
+        if (d) logMsg(`T12 Mismatch (R=4.5>2.0) → ${appState?.authority_disposition} (karanténa: ${(appState?.quarantined_topologies || []).length})`, true);
+      });
+    });
+
+    document.getElementById("btn-fault").addEventListener("click", () => {
+      if (!appState) return;
+      callApi({ action: "step", state: appState, uma_utilization: 0.82 });
+    });
+
+    callApi();
+    setInterval(() => { tick += 1; if (districts.length) draw(); }, 50);
+  </script>
+  <script src="/static/krystal_telemetry_tracker.js"></script>
+</body>
+</html>

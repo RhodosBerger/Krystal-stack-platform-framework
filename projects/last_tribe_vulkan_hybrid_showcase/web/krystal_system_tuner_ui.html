@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRYSTAL STACK // System Tuner, OpenVINO Thermal Clock & GraphQL Configurator</title>
+<style>
+  :root {
+    --bg: #070b11;
+    --panel: rgba(14, 21, 32, 0.88);
+    --border: rgba(88, 178, 255, 0.22);
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --crimson: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 18% 12%, #0f2035 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.10);
+  }
+  .badge.ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+  .badge.veto { color: var(--crimson); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.14); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 0.02em; }
+  h2 { margin: 0; font-size: 15px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.06em; }
+  label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  select, input[type="range"], input[type="number"], textarea {
+    width: 100%;
+    background: #0a1019;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  input[type="range"] { padding: 4px 0; cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  button:hover { background: rgba(56, 189, 248, 0.25); }
+  button.warn { border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.14); }
+  button.good { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); }
+  pre {
+    margin: 0;
+    background: #05080d;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    overflow-x: auto;
+    max-height: 220px;
+    color: #cbd5e1;
+  }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 8px; font-size: 12px; }
+  .bar-track { height: 10px; background: #0a1019; border-radius: 999px; overflow: hidden; border: 1px solid rgba(148,163,184,0.2); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.2s ease; }
+  .core-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .core-pill {
+    padding: 8px;
+    border-radius: 8px;
+    background: #0a1019;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    text-align: center;
+  }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topbar">
+    <div>
+      <h1>KRYSTAL STACK // Systémový Konfigurátor &amp; OpenVINO Thermal-Clock Controller</h1>
+      <div class="hint">Interaktívne riadenie pamäťových alokácií, Win32/Linux parametrov, GraphQL štrukturálnych presetov a epistemických invariantov.</div>
+    </div>
+    <div>
+      <span class="badge ok" id="invariant-badge">VITAL_MAX_HP == 6 | UMA &lt; 0.78 | TEMP &lt; 75.0 °C</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- Structural Config Form -->
+    <div class="card">
+      <h2>1. Štrukturálny Formulár Konfigurácie</h2>
+      <div class="btn-row">
+        <button onclick="applyNamedPreset('SHADOW_COMPUTE_PEAK')">Preset: Shadow Peak (GPU)</button>
+        <button onclick="applyNamedPreset('THERMAL_SAFE_CPU_VNNI')">Preset: Thermal Safe (CPU)</button>
+        <button onclick="applyNamedPreset('UBUNTU_VIRTOS_SHM_RING')">Preset: Ubuntu VirtOS</button>
+      </div>
+
+      <label><span>Cieľový OS &amp; Alokácia</span><span id="os-label">WINDOWS_11_WIN32_QOS</span></label>
+      <select id="os_target" onchange="syncForm()">
+        <option value="WINDOWS_11_WIN32_QOS">Windows 11 (Win32 EcoQoS Off + HighResTimer)</option>
+        <option value="LINUX_UBUNTU_VIRTOS">Ubuntu VirtOS (mmap THP + /dev/shm + io_uring)</option>
+        <option value="WEBGL2_BROWSER_CLIENT">WebGL2 Browser MultiMesh Client</option>
+      </select>
+
+      <label><span>Stratégia Alokátora Pamäte</span><span id="alloc-label">MIMALLOC_THREAD_LOCAL_ARENA</span></label>
+      <select id="allocator_mode" onchange="syncForm()">
+        <option value="MIMALLOC_THREAD_LOCAL_ARENA">mimalloc (Lock-Free Thread-Local Arena)</option>
+        <option value="ARENA_BUMP_ZERO_FREE">Functional Arena Bump (O(1) Region Reset)</option>
+        <option value="VIRTUALALLOC_LARGE_PAGES_2MB">VirtualAlloc MEM_LARGE_PAGES (2 MiB TLB)</option>
+        <option value="DEV_SHM_128B_SPSC_THP">/dev/shm 128B Zero-Copy SPSC + THP</option>
+        <option value="SYSTEM_DEFAULT_MALLOC">Systémový malloc (Baseline)</option>
+      </select>
+
+      <label><span>OpenVINO Zariadenie &amp; Hint</span><span id="ov-label">GPU / LATENCY</span></label>
+      <div class="btn-row">
+        <select id="openvino_device" onchange="syncForm()" style="flex:1">
+          <option value="GPU">Intel Iris Xe (GPU USM)</option>
+          <option value="CPU">Intel Core CPU (AVX2/WINOGRAD)</option>
+          <option value="AUTO">OpenVINO AUTO</option>
+        </select>
+        <select id="openvino_hint" onchange="syncForm()" style="flex:1">
+          <option value="LATENCY">LATENCY</option>
+          <option value="THROUGHPUT">THROUGHPUT</option>
+          <option value="CUMULATIVE_THROUGHPUT">CUMULATIVE_THROUGHPUT</option>
+        </select>
+        <select id="precision" onchange="syncForm()" style="width:90px">
+          <option value="f16">FP16</option>
+          <option value="i8">INT8</option>
+          <option value="f32">FP32</option>
+        </select>
+      </div>
+
+      <label><span>UMA Saturation Ceiling (&lt; 0.78)</span><span id="uma-val">0.70</span></label>
+      <input id="uma_ceiling" type="range" min="0.30" max="0.82" step="0.01" value="0.70" oninput="syncForm()">
+
+      <label><span>Arrhenius Thermal Limit (&le; 75.0 °C)</span><span id="temp-val">72.0 °C</span></label>
+      <input id="thermal_limit_c" type="range" min="55.0" max="80.0" step="0.5" value="72.0" oninput="syncForm()">
+
+      <div class="btn-row">
+        <label style="flex:1; display:block">128B IPC Batch
+          <input id="ipc_batch_frames" type="number" min="64" max="8192" step="64" value="1024" oninput="syncForm()">
+        </label>
+        <label style="flex:1; display:block">WebGL2 Slab Tiles
+          <input id="instanced_tile_batch" type="number" min="64" max="8192" step="64" value="1024" oninput="syncForm()">
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="good" onclick="validateWithBackend()">Overiť a Aplikovať cez Backend / GraphQL</button>
+        <button class="warn" onclick="triggerInvalidVetoTest()">Testovať Veto (UMA = 0.80 &rarr; &Delta;S=0)</button>
+        <button onclick="downloadConfigJson()">Stiahnuť .JSON</button>
+      </div>
+    </div>
+
+    <!-- Telemetry & Horowitz Energy Visualizer -->
+    <div class="card">
+      <h2>2. Per-Clock MHz, Teplota &amp; Namerané Peak Aktíva</h2>
+      <div class="core-grid" id="core-grid">
+        <div class="core-pill">Core 0<br><strong>2419 MHz</strong></div>
+        <div class="core-pill">Core 1<br><strong>2419 MHz</strong></div>
+        <div class="core-pill">Core 2<br><strong>2419 MHz</strong></div>
+        <div class="core-pill">Core 3<br><strong>2419 MHz</strong></div>
+      </div>
+
+      <div class="hint" id="thermal-readout">
+        Sondovaný hostiteľ (2026-12-08): <strong>11th Gen Intel i5-1135G7</strong> (8 vlákien, Timer 1.0 ms, LargePage 2 MiB) &bull; NPU prítomné: <code>false</code>
+      </div>
+
+      <h2>Namerané Zrýchlenia (n = 25, Peak vs Naive)</h2>
+      <div class="bar-row"><span>128B IPC</span><div class="bar-track"><div class="bar-fill" style="width: 36%"></div></div><span>11.27&times;</span></div>
+      <div class="bar-row"><span>BLAS Tensor</span><div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div><span>310.99&times;</span></div>
+      <div class="bar-row"><span>WebGL2 Slab</span><div class="bar-track"><div class="bar-fill" style="width: 64%"></div></div><span>82.44&times;</span></div>
+
+      <h2>Fyzikálny Energy-Cost Model (Horowitz, DERIVED)</h2>
+      <div class="bar-row"><span>L1 Cache Hit</span><div class="bar-track"><div class="bar-fill" style="width: 3%"></div></div><span>~25 pJ</span></div>
+      <div class="bar-row"><span>DRAM Miss</span><div class="bar-track"><div class="bar-fill" style="width: 100%; background: var(--crimson)"></div></div><span>~1500 pJ</span></div>
+      <div class="btn-row">
+        <button onclick="refreshLiveTelemetry()">Načítať živú MHz + OpenVINO sondu (/api/showcase/graphql)</button>
+      </div>
+    </div>
+
+    <!-- GraphQL & Export Card -->
+    <div class="card">
+      <h2>3. GraphQL Preset Query / Mutation &amp; ENV Export</h2>
+      <textarea id="graphql-box" rows="6">mutation {
+  applyPreset(id: "SHADOW_COMPUTE_PEAK", umaCeiling: 0.70, thermalLimitC: 72.0, openvinoDevice: "GPU") {
+    status
+    deltaS
+    preset { id allocatorMode openvinoDevice umaCeiling vitalMaxHp }
+  }
+}</textarea>
+      <div class="btn-row">
+        <button onclick="runGraphqlBox()">Spustiť GraphQL</button>
+        <button onclick="loadTelemetryQuery()">GraphQL: Query Telemetry + Methodics</button>
+      </div>
+      <h2>Výstup / Konfiguračný Export (.env &amp; GraphQL Response)</h2>
+      <pre id="output-console"></pre>
+    </div>
+
+    <!-- Windows Cooperation, Multi-Window Threading & WSL Compilation Card -->
+    <div class="card">
+      <h2>4. Windows Cooperation UI, Multi-Window Threading &amp; WSL2 Compilation</h2>
+      <label><span>Worker Thread Pool (Pinning na logické jadrá)</span><span id="threads-val">4 vlákna</span></label>
+      <input id="worker_threads" type="range" min="1" max="8" step="1" value="4" oninput="document.getElementById('threads-val').textContent=this.value+' vlákien'">
+      <div class="btn-row">
+        <button onclick="openCoopWindow('/api/showcase/webgl2_arena', 'krystal_webgl2')">Otvoriť Okno: WebGL2 Arena</button>
+        <button onclick="openCoopWindow('/api/showcase/mode_showcase', 'krystal_modes')">Otvoriť Okno: VirtOS / Modes</button>
+        <button class="good" onclick="probeWindowsCooperation(false)">Auditovať Všetky Zdroje</button>
+        <button class="good" onclick="probeWindowsCooperation(true)">Kompilovať C11 128B ABI vo WSL2 (gcc)</button>
+      </div>
+      <div class="hint" id="coop-summary">Zdrojový orchestrátor: CPU (8 jadier), Intel Iris Xe OpenVINO GPU_USM, RAM/UMA (&lt; 0.78), Win32 Multi-Window &amp; WSL2 Ubuntu GCC 15.2.</div>
+      <pre id="coop-console"></pre>
+    </div>
+
+    <!-- Skeuomorphic Logistics & OS Feature Language Pack Card -->
+    <div class="card">
+      <h2>5. Skeuomorfný Logistický Jazykový Balík (OS Language Pack)</h2>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <svg viewBox="0 0 140 85" width="150" height="90" style="background:radial-gradient(circle at 50% 75%, #2a2114, #100c07); border:2px solid #b48a3e; border-radius:12px;">
+          <path d="M 18 70 A 52 52 0 0 1 122 70" fill="none" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 98 30 A 52 52 0 0 1 122 70" fill="none" stroke="#f87171" stroke-width="8" stroke-linecap="round"/>
+          <line id="brass-needle" x1="70" y1="70" x2="96" y2="28" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="70" cy="70" r="6" fill="#d97706" stroke="#fde68a" stroke-width="1.5"/>
+          <text x="70" y="20" text-anchor="middle" fill="#fde68a" font-size="9" font-family="monospace">UMA BAR &lt;0.78</text>
+        </svg>
+        <div style="flex:1; min-width:180px;">
+          <div class="hint" id="skeuo-corridor">Koridor konvoja: <strong>PRIMARY_CENTRAL_CORRIDOR</strong> (little_italy &rarr; harbor_docks)</div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button onclick="loadLogisticsLanguagePack('sk')">Načítať Language Pack (SK)</button>
+            <button onclick="loadLogisticsLanguagePack('en')">Load Language Pack (EN)</button>
+          </div>
+        </div>
+      </div>
+      <pre id="skeuo-console">Kliknite pre preklad objavených vlastností OS (Win32, 2 MiB flatcar, 75°C poistka, WSL2 lis, OpenVINO žeriav) do logistických metafor.</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  SHADOW_COMPUTE_PEAK: { os_target: 'WINDOWS_11_WIN32_QOS', allocator_mode: 'MIMALLOC_THREAD_LOCAL_ARENA', openvino_device: 'GPU', openvino_hint: 'LATENCY', precision: 'f16', uma_ceiling: 0.70, thermal_limit_c: 72.0, ipc_batch_frames: 1024, instanced_tile_batch: 1024 },
+  THERMAL_SAFE_CPU_VNNI: { os_target: 'WINDOWS_11_WIN32_QOS', allocator_mode: 'ARENA_BUMP_ZERO_FREE', openvino_device: 'CPU', openvino_hint: 'LATENCY', precision: 'i8', uma_ceiling: 0.62, thermal_limit_c: 68.0, ipc_batch_frames: 512, instanced_tile_batch: 512 },
+  UBUNTU_VIRTOS_SHM_RING: { os_target: 'LINUX_UBUNTU_VIRTOS', allocator_mode: 'DEV_SHM_128B_SPSC_THP', openvino_device: 'CPU', openvino_hint: 'THROUGHPUT', precision: 'f16', uma_ceiling: 0.74, thermal_limit_c: 74.0, ipc_batch_frames: 2048, instanced_tile_batch: 1024 }
+};
+
+let activePresetId = 'SHADOW_COMPUTE_PEAK';
+
+function currentPayload() {
+  return {
+    id: activePresetId,
+    os_target: document.getElementById('os_target').value,
+    allocator_mode: document.getElementById('allocator_mode').value,
+    openvino_device: document.getElementById('openvino_device').value,
+    openvino_hint: document.getElementById('openvino_hint').value,
+    precision: document.getElementById('precision').value,
+    uma_ceiling: parseFloat(document.getElementById('uma_ceiling').value),
+    thermal_limit_c: parseFloat(document.getElementById('thermal_limit_c').value),
+    ipc_batch_frames: parseInt(document.getElementById('ipc_batch_frames').value, 10),
+    instanced_tile_batch: parseInt(document.getElementById('instanced_tile_batch').value, 10),
+    vital_max_hp: 6
+  };
+}
+
+function checkLocalInvariants(cfg) {
+  const badge = document.getElementById('invariant-badge');
+  if (cfg.uma_ceiling >= 0.78 || cfg.thermal_limit_c > 75.0) {
+    badge.className = 'badge veto';
+    badge.textContent = `VETO (ΔS = 0): UMA=${cfg.uma_ceiling} (<0.78) | TEMP=${cfg.thermal_limit_c} (<=75°C)`;
+    return false;
+  }
+  badge.className = 'badge ok';
+  badge.textContent = `VALIDATED | VITAL_MAX_HP == 6 | UMA ${cfg.uma_ceiling} < 0.78 | TEMP ${cfg.thermal_limit_c} °C`;
+  return true;
+}
+
+function syncForm() {
+  const cfg = currentPayload();
+  document.getElementById('os-label').textContent = cfg.os_target;
+  document.getElementById('alloc-label').textContent = cfg.allocator_mode;
+  document.getElementById('ov-label').textContent = `${cfg.openvino_device} / ${cfg.openvino_hint}`;
+  document.getElementById('uma-val').textContent = cfg.uma_ceiling.toFixed(2);
+  document.getElementById('temp-val').textContent = `${cfg.thermal_limit_c.toFixed(1)} °C`;
+
+  const ok = checkLocalInvariants(cfg);
+  document.getElementById('graphql-box').value = `mutation {\n  applyPreset(id: "${cfg.id}", allocatorMode: "${cfg.allocator_mode}", osTarget: "${cfg.os_target}", openvinoDevice: "${cfg.openvino_device}", openvinoHint: "${cfg.openvino_hint}", umaCeiling: ${cfg.uma_ceiling.toFixed(2)}, thermalLimitC: ${cfg.thermal_limit_c.toFixed(1)}, ipcBatchFrames: ${cfg.ipc_batch_frames}, instancedTileBatch: ${cfg.instanced_tile_batch}) {\n    status\n    deltaS\n    preset { id allocatorMode openvinoDevice umaCeiling thermalLimitC vitalMaxHp }\n  }\n}`;
+
+  const envExport = [
+    `# Exported Structural Config (${ok ? 'VALID' : 'VETOED_UNSAFE_DELTA_S_0'})`,
+    `KRYSTAL_VITAL_MAX_HP=6`,
+    `KRYSTAL_UMA_SATURATION_CEILING=${cfg.uma_ceiling.toFixed(2)}`,
+    `KRYSTAL_THERMAL_LIMIT_C=${cfg.thermal_limit_c.toFixed(1)}`,
+    `KRYSTAL_OPENVINO_DEVICE=${cfg.openvino_device}`,
+    `OV_PERFORMANCE_HINT=${cfg.openvino_hint}`,
+    `OV_INFERENCE_PRECISION_HINT=${cfg.precision}`,
+    `MIMALLOC_LARGE_OS_PAGES=${cfg.allocator_mode === 'VIRTUALALLOC_LARGE_PAGES_2MB' ? '1' : '0'}`
+  ].join('\n');
+  document.getElementById('output-console').textContent = envExport;
+}
+
+function applyNamedPreset(id) {
+  activePresetId = id;
+  const p = PRESETS[id];
+  for (const [k, v] of Object.entries(p)) {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  }
+  syncForm();
+}
+
+function triggerInvalidVetoTest() {
+  document.getElementById('uma_ceiling').value = 0.80;
+  syncForm();
+}
+
+async function postJson(url, body) {
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return await resp.json();
+}
+
+async function validateWithBackend() {
+  const payload = currentPayload();
+  try {
+    const res = await postJson('/api/showcase/system_tuner', payload);
+    document.getElementById('output-console').textContent = JSON.stringify(res, null, 2);
+  } catch (e) {
+    document.getElementById('output-console').textContent =
+      `Standalone UI Mode (Hub offline): Lokálna validácia pre ${payload.id} -> ${checkLocalInvariants(payload) ? 'VALID' : 'CONTRACT VETO ΔS=0'}.\n` +
+      document.getElementById('output-console').textContent;
+  }
+}
+
+async function runGraphqlBox() {
+  const query = document.getElementById('graphql-box').value;
+  try {
+    const res = await postJson('/api/showcase/graphql', { query, probe_wmi_thermal: true });
+    document.getElementById('output-console').textContent = JSON.stringify(res, null, 2);
+    if (res.data && res.data.telemetry && Array.isArray(res.data.telemetry.perClockCores)) {
+      renderCores(res.data.telemetry.perClockCores, res.data.telemetry.thermal);
+    }
+  } catch (e) {
+    document.getElementById('output-console').textContent = `GraphQL endpoint dostupný pri bežiacom serveri (/api/showcase/graphql). Query:\n${query}`;
+  }
+}
+
+function loadTelemetryQuery() {
+  document.getElementById('graphql-box').value = `query {\n  activePreset { id allocatorMode openvinoDevice umaCeiling thermalLimitC }\n  telemetry { avgCurrentMhz perClockCores { coreId currentMhz maxMhz idleState } thermal { available source zones { zone tempCelsius status } } }\n  methodics { claim invariant falsifier verdict }\n}`;
+  runGraphqlBox();
+}
+
+function refreshLiveTelemetry() {
+  loadTelemetryQuery();
+}
+
+function renderCores(cores, thermal) {
+  const grid = document.getElementById('core-grid');
+  grid.innerHTML = cores.slice(0, 8).map(c =>
+    `<div class="core-pill">Core ${c.coreId}<br><strong>${c.currentMhz} MHz</strong><br><span style="color:var(--muted)">Idle C${c.idleState}</span></div>`
+  ).join('');
+  if (thermal && thermal.zones && thermal.zones.length > 0) {
+    const z = thermal.zones[0];
+    document.getElementById('thermal-readout').innerHTML =
+      `Live Thermal [${z.zone}]: <strong>${z.tempCelsius} °C</strong> / ${z.maxTempC} °C (${z.status})`;
+  }
+}
+
+function downloadConfigJson() {
+  const blob = new Blob([JSON.stringify(currentPayload(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `krystal_config_${activePresetId.toLowerCase()}.json`;
+  a.click();
+}
+
+function openCoopWindow(route, name) {
+  window.open(route, name, 'width=1100,height=760,noopener');
+}
+
+async function probeWindowsCooperation(runWslCompile) {
+  const threads = parseInt(document.getElementById('worker_threads').value || '4', 10);
+  try {
+    const res = await postJson('/api/showcase/windows_cooperation', {
+      worker_threads: threads,
+      probe_wsl: true,
+      run_wsl_compile: Boolean(runWslCompile),
+      probe_wmi_thermal: true
+    });
+    document.getElementById('coop-console').textContent = JSON.stringify(res, null, 2);
+    if (res.resources && res.resources.wsl_compilation) {
+      const w = res.resources.wsl_compilation;
+      document.getElementById('coop-summary').innerHTML =
+        `RAM: <strong>${res.resources.memory_uma.used_pct}%</strong> | OpenVINO: <code>${res.resources.openvino_devices.join(', ')}</code> | WSL2 GCC ABI 128B Verified: <strong>${w.abi_verified}</strong>`;
+    }
+  } catch (e) {
+    document.getElementById('coop-console').textContent = `Windows Cooperation endpoint (/api/showcase/windows_cooperation) vyžaduje bežiaci krystal_web_hub.`;
+  }
+}
+
+async function loadLogisticsLanguagePack(locale) {
+  try {
+    const res = await postJson('/api/showcase/logistics_language_pack', {
+      worker_threads: parseInt(document.getElementById('worker_threads').value || '4', 10),
+      probe_wsl: true,
+      probe_wmi_thermal: true
+    });
+    const lp = res.language_pack;
+    document.getElementById('skeuo-corridor').innerHTML =
+      `Koridor konvoja: <strong>${res.convoy_session.active_corridor_key}</strong> (${res.convoy_session.active_corridor_stops.join(' &rarr; ')})`;
+    const gauge = (lp.lexemes.find(x => x.token_id === 'GAUGE.UMA.PRESSURE') || { skeuomorphic_metaphor: { dial_pct: 70 } });
+    const angleDeg = -90 + (Math.min(100, gauge.skeuomorphic_metaphor.dial_pct) / 100) * 180;
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    const needle = document.getElementById('brass-needle');
+    if (needle) {
+      needle.setAttribute('x2', (70 + Math.cos(rad) * 44).toFixed(1));
+      needle.setAttribute('y2', (70 + Math.sin(rad) * 44).toFixed(1));
+    }
+    const header = locale === 'en' ? lp.sentence_en : lp.sentence_sk;
+    document.getElementById('skeuo-console').textContent = header + '\n\n' + JSON.stringify(lp.lexemes, null, 2);
+  } catch (e) {
+    document.getElementById('skeuo-console').textContent = `Logistics Language Pack endpoint (/api/showcase/logistics_language_pack) vyžaduje bežiaci krystal_web_hub.`;
+  }
+}
+
+syncForm();
+</script>
+</body>
+</html>

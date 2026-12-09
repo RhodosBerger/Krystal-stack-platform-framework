@@ -1,7 +1,7 @@
 # Demonštratívny výstup: Medzivrstvové využitie patternov, telemetria a hypervízorové väzby
 
 - **Ústavný invariant:** `VITAL_MAX_HP == 6`
-- **Čas vykonania demonštrátora:** `670.652 ms` (`LOCAL_MEASURED`)
+- **Čas vykonania demonštrátora:** `28.873 ms` (`LOCAL_MEASURED`)
 - **Stav zbernice a spätná vetva:** `UMA = 0.82` -> `OP_01_BACKBRANCH_UMA_FALLBACK` (WSL2 RAM `10 GB -> 8 GB`, Godot vrstvy `5/20`)
 - **Goniometrický vektor (`canonicalize_float32`):** `theta = 64.0°` -> `(cos=0.4384, sin=0.8988)`, postoj `FLANK_INTERCEPT`
 

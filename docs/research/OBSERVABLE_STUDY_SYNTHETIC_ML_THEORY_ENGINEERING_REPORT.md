@@ -25,5 +25,5 @@ Táto štúdia spája doterajšie čiastkové merania pamäťovej hierarchie (`B
 
 | Rozlíšenie | Veľkosť snímku (FP32) | Stock Latencia (`FPS`) | Krystal Zero-Copy Latencia (`FPS`) | GLMark-Ekvivalent Skóre (`Stock -> Krystal`) | Zrýchlenie |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Full HD (`1920×1080`)** | `23.73 MB` | `30.869 ms` (`32.39 FPS`) | **`22.453 ms`** (**`44.54 FPS`**) | `324 -> 445` | **`1.37×` (`+37.48 %`)** |
-| **4K UHD (`3840×2160`)** | `94.92 MB` | `150.878 ms` (`6.63 FPS`) | **`105.794 ms`** (**`9.45 FPS`**) | `66 -> 95` | **`1.43×` (`+42.62 %`)** |
+| **Full HD (`1920×1080`)** | `23.73 MB` | `39.938 ms` (`25.04 FPS`) | **`28.83 ms`** (**`34.69 FPS`**) | `250 -> 347` | **`1.39×` (`+38.53 %`)** |
+| **4K UHD (`3840×2160`)** | `94.92 MB` | `152.871 ms` (`6.54 FPS`) | **`110.513 ms`** (**`9.05 FPS`**) | `65 -> 90` | **`1.38×` (`+38.33 %`)** |

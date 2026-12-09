@@ -1,212 +1,194 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sk">
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Krystal-Stack Heterogeneous Neural ASCII Mission Control & Active Optic Compositor">
-  <title>Krystal-Stack // Neural ASCII Mission Control</title>
+  <meta name="description" content="Krystal-Stack Epistemic Mission Control & Living Design System v2.0">
+  <title>Krystal-Stack // Mission Control & Design System v2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Outfit:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/krystal_ui_kit.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="theme-cyberpunk">
-  <div class="cyber-scanlines"></div>
-  <div class="glow-orb orb-1"></div>
-  <div class="glow-orb orb-2"></div>
+<body class="krystal-app theme-design-manual">
 
-  <!-- Navigation / Header -->
-  <header class="hub-header">
-    <div class="brand">
-      <div class="logo-gem"></div>
-      <div class="brand-text">
-        <h1 class="logo-title">KRYSTAL<span>STACK</span></h1>
-        <p class="logo-subtitle">NEURAL ASCII ENGINE // ACTIVE OPTIC MISSION CONTROL</p>
+  <!-- Sovereign Top Navigation Header (Design Manual v2.0 · Organized Dropdowns) -->
+  <header class="hub-header dm-header">
+    <div class="dm-top-row">
+      <div class="brand">
+        <div class="logo-gem"></div>
+        <div class="brand-text">
+          <h1 class="logo-title">KRYSTAL<span>STACK</span></h1>
+          <p class="logo-subtitle">SOVEREIGN MISSION CONTROL · DESIGN SYSTEM v2.0 · VITAL_MAX_HP == 6</p>
+        </div>
+      </div>
+
+      <div class="dm-telemetry-strip">
+        <div class="status-badge" id="connStatusBadge">
+          <span class="pulse-dot"></span>
+          <span id="connStatusText">CONNECTING...</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">GPU:</span>
+          <span class="val highlight" id="vkPillStatus">DETECTED · CPU</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">NPU:</span>
+          <span class="val highlight" id="npuStatus">ACTIVE</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">WAVE:</span>
+          <span class="val highlight" id="brainwaveStatus">BETA</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">H:</span>
+          <span class="val highlight" id="hamiltonianDisplay">--</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">FPS:</span>
+          <span class="val" id="fpsDisplay">--</span>
+        </div>
+        <div class="telemetry-pill dm-chip">
+          <span class="label">TRACKED:</span>
+          <span class="val highlight" id="trackedEventsCount">0</span>
+        </div>
       </div>
     </div>
 
-    <div class="header-status">
-      <div class="status-badge" id="connStatusBadge">
-        <span class="pulse-dot"></span>
-        <span id="connStatusText">CONNECTING...</span>
-      </div>
-      <div class="telemetry-pill">
-        <span class="label">VULKAN GPU:</span>
-        <span class="val highlight" id="vkPillStatus" style="color: #ffaa00;">DETECTED · CPU KERNEL</span>
-      </div>
-      <div class="telemetry-pill">
-        <span class="label">NPU ACCEL:</span>
-        <span class="val highlight" id="npuStatus">ACTIVE (DIRECTML)</span>
-      </div>
-      <div class="telemetry-pill">
-        <span class="label">COGNITIVE BRAINWAVE:</span>
-        <span class="val highlight" id="brainwaveStatus" style="color: var(--gold, #ffd700);">BETA (::)</span>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/desktop" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🖥️ [ KRYSTAL WEBOS DESKTOP & WINDOWS ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/arch_ui.html" target="_blank" style="color: var(--cyan); text-decoration: none; font-weight: bold;">[ ADMIN PORTAL ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/studio.html" target="_blank" style="color: var(--gold); text-decoration: none; font-weight: bold;">[ ERP STUDIO ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/vr_studio.html" target="_blank" style="color: #ffaa00; text-decoration: none; font-weight: bold;">[ VR HOLODECK ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/oxygen_client_dashboard.html" target="_blank" style="color: #ffffff; text-decoration: none; font-weight: bold; background: rgba(102, 252, 241, 0.2); padding: 0 5px; border-radius: 4px;">[ SAAS PROTOTYPE ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/play_game.html" target="_blank" style="color: #ff4081; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">[ PLAY GAME: THE LAST TRIBE ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/genie_interface.html" target="_blank" style="color: #4CAF50; text-decoration: none; font-weight: bold; font-family: monospace;">[ PROJECT GENIE ANALOG ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00ff88; background: linear-gradient(135deg, rgba(0, 255, 136, 0.3), rgba(0, 240, 255, 0.25)); box-shadow: 0 0 18px rgba(0, 255, 136, 0.85);">
-        <a href="/lab" target="_blank" style="color: #00ff88; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif; letter-spacing: 0.8px;">⚡ [ AI PERFORMANCE LAB // OPTIMIZATION & BENCHMARK STUDIO ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(168, 85, 247, 0.25)); box-shadow: 0 0 18px rgba(0, 240, 255, 0.85);">
-        <a href="/code-gene" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif; letter-spacing: 0.8px;">⚡ [ KRYSTAL ENTERPRISE: CODE GENE, 3D URBAN MAPS & SLM ECONOMIC CODEX ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #38bdf8; background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.3)); box-shadow: 0 0 20px rgba(56, 189, 248, 0.9);">
-        <a href="/ui-kit" target="_blank" style="color: #38bdf8; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif; letter-spacing: 0.8px;">💎 [ KRYSTAL EPISTEMIC UI KIT & LIVING DESIGN SYSTEM v2.0 ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #fbbf24; background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(244, 63, 94, 0.25)); box-shadow: 0 0 20px rgba(251, 191, 36, 0.85);">
-        <a href="/static/epistemic_paradox_registry_studio.html" target="_blank" style="color: #fbbf24; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif; letter-spacing: 0.8px;">🌌 [ 10 CANONICAL EPISTEMIC PARADOXES & AUTONOMOUS HEALER STUDIO ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #66fcf1; background: rgba(102, 252, 241, 0.15); box-shadow: 0 0 10px rgba(102, 252, 241, 0.3);">
-        <a href="/game" target="_blank" style="color: #66fcf1; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif; letter-spacing: 0.5px;">⚡ [ NATIVE GODOT 3D BUILDER ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #ffd700; background: rgba(255, 215, 0, 0.15); box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);">
-        <a href="/manual" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif; letter-spacing: 0.5px;">📖 [ DESIGN MANUÁL ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/procedural_3d_arena.html" target="_blank" style="color: #00ffff; text-decoration: none; font-weight: bold; font-family: monospace;">[ PROCEDURAL 3D ARENA ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <a href="/static/innogames_kmen.html" target="_blank" style="color: #ffaa00; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">[ INNOGAMES STRATEGY UI ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #9d4edd; background: rgba(157, 78, 221, 0.18); box-shadow: 0 0 10px rgba(157, 78, 221, 0.4);">
-        <a href="/static/archetype_helper_matrix.html" target="_blank" style="color: #e0aaff; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">🧙 [ 40 ARCHETYPOV & 120 POMOCNÍKOV ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #66fcf1; background: rgba(102, 252, 241, 0.18); box-shadow: 0 0 10px rgba(102, 252, 241, 0.4);">
-        <a href="/static/zodiac_optics_and_grids.html" target="_blank" style="color: #66fcf1; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">🌌 [ ZODIAC & VERDY (3x3 - 21:19) ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #ffd700; background: rgba(255, 215, 0, 0.18); box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);">
-        <a href="/static/art_ordinals_and_ml_studio.html" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">🎨 [ AUKCIE, ORDINALS & EVOLUČNÉ ML ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #9d4edd; background: rgba(157, 78, 221, 0.18); box-shadow: 0 0 10px rgba(157, 78, 221, 0.4);">
-        <a href="/static/metaverse_market_studio.html" target="_blank" style="color: #e0aaff; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">🏛 [ METAVERZOVÝ TRH & GRANITE LLM ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #00ff88; background: rgba(0, 255, 136, 0.18); box-shadow: 0 0 10px rgba(0, 255, 136, 0.4);">
-        <a href="/static/totem_anomalies_studio.html" target="_blank" style="color: #00ff88; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">⚡ [ TOTEMY, KÚZLA & ANOMÁLIE ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 1px solid #06b6d4; background: rgba(6, 182, 212, 0.18); box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);">
-        <a href="/static/mulligan_cards_studio.html" target="_blank" style="color: #06b6d4; text-decoration: none; font-weight: bold; font-family: 'Cinzel', serif;">🃏 [ MULLIGAN & 256k ŤAHOV ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #09090b; background: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);">
-        <a href="/static/ncon_vorpx_marketing_studio.html" target="_blank" style="color: #09090b; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">💥 [ NCON VORPX VR & KINETIC JUST CAUSE ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #09090b; background: #facc15; box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);">
-        <a href="/static/aerial_balloons_mortar_studio.html" target="_blank" style="color: #dc2626; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🎈 [ BALÓNOVÉ OSTROVY, MÍNOMET & ROGALA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #09090b; background: #facc15; box-shadow: 0 0 16px rgba(168, 85, 247, 0.9);">
-        <a href="/static/epic_campaign_theater_studio.html" target="_blank" style="color: #7e22ce; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚔️ [ HLAVNÁ KAMPAŇ & BOJOVÉ DIVADLO ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #f472b6; background: rgba(236, 72, 153, 0.25); box-shadow: 0 0 16px rgba(236, 72, 153, 0.9);">
-        <a href="/city" target="_blank" style="color: #f472b6; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏙️ [ MESTO AKO KOMPOZÍCIA ASSETOV & METROPOLA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #d97706; background: rgba(217, 119, 6, 0.28); box-shadow: 0 0 16px rgba(217, 119, 6, 0.9);">
-        <a href="/skeuomorphic" target="_blank" style="color: #fef3c7; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏺 [ SKEUOMORFNÁ SYNTÉZA REÁLNEHO SVETA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #f472b6; background: rgba(236, 72, 153, 0.25); box-shadow: 0 0 16px rgba(236, 72, 153, 0.9);">
-        <a href="/static/mrp_pink_panther_street_studio.html" target="_blank" style="color: #f472b6; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🐆 [ MRP ENGINE & PINK PANTHER STREETS ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #f59e0b; background: rgba(245, 158, 11, 0.25); box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);">
-        <a href="/static/wordpress_docker_security_and_islands_studio.html" target="_blank" style="color: #f59e0b; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🛡️ [ WP DOCKER, BBQ FIREWALL & OSTROVY ]</a>
+    <nav class="dm-nav-bar" aria-label="Hlavná navigácia Krystal Stack">
+      <div class="nav-dropdown" data-menu="games">
+        <button class="nav-drop-btn primary-drop" type="button" aria-expanded="false">⚔️ Hry &amp; 3D Arény ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Hlavné Herné Zážitky (Witcher × Tatry)</div>
+          <a href="/api/showcase/krystal_engine_v2" target="_blank">⚔️ Krystal Engine v2 (3D Súboj &amp; Kontrakty)</a>
+          <a href="/api/showcase/lost_heaven_hybrid" target="_blank">🌆 Lost Heaven × Krystal Hybrid</a>
+          <a href="/api/showcase/webgl2_arena" target="_blank">🏟️ WebGL2 Taktická Aréna</a>
+          <a href="/api/showcase/best_practices_game" target="_blank">🏛️ Kódex Lepších Praktík (Hra)</a>
+          <a href="/static/play_game.html" target="_blank">🎮 Play Game: Poslední Kmen</a>
+          <a href="/game" target="_blank">⚡ Native Godot 3D Builder</a>
+          <a href="/godot-canvas-3d" target="_blank">🎲 Godot Canvas &amp; 3D Taktická Aréna</a>
+          <a href="/static/epic_campaign_theater_studio.html" target="_blank">🎭 Hlavná Kampaň &amp; Bojové Divadlo</a>
+          <a href="/static/procedural_3d_arena.html" target="_blank">🔷 Procedural 3D Arena</a>
+          <a href="/static/innogames_kmen.html" target="_blank">🛡️ Innogames Strategy UI</a>
+        </div>
       </div>
 
-      <div class="telemetry-pill" style="border: 2px solid #06b6d4; background: rgba(6, 182, 212, 0.25); box-shadow: 0 0 16px rgba(6, 182, 212, 0.9);">
-        <a href="/static/vulkan_iris_xe_custom_engine_studio.html" target="_blank" style="color: #06b6d4; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚡ [ MODIFIKOVANÝ VULKAN & IRIS XE LAB ]</a>
+      <div class="nav-dropdown" data-menu="maps">
+        <button class="nav-drop-btn" type="button" aria-expanded="false">🗺️ Mapy, Sektor &amp; Biómy ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Procedurálna Topológia &amp; Svety</div>
+          <a href="/api/showcase/procedural_sector?city=bratislava_castle_danube" target="_blank">🗺️ Sektor JSON: Bratislava (Dunaj)</a>
+          <a href="/api/showcase/procedural_sector?city=praha_old_town" target="_blank">🏰 Sektor JSON: Praha (Staré Mesto)</a>
+          <a href="/api/showcase/witcher_contract" target="_blank">🐺 Zaklínačský Kontrakt API</a>
+          <a href="/city" target="_blank">🏙️ Mesto ako Kompozícia Assetov</a>
+          <a href="/skeuomorphic" target="_blank">🏺 Skeuomorfná Syntéza Sveta</a>
+          <a href="/static/mrp_pink_panther_street_studio.html" target="_blank">🐆 MRP Engine &amp; Streets</a>
+          <a href="/chinese-zodiac-sectors" target="_blank">☯️ Čínsky Zverokruh &amp; Sektory</a>
+          <a href="/surface-nodes" target="_blank">🌐 Node Editor Povrchov &amp; Pamäť</a>
+          <a href="/interior-surface-node-editor" target="_blank">🔮 Godot Interiér &amp; Procedurálne Svety</a>
+          <a href="/high-fidelity-3d-studio" target="_blank">🎨 High-Fidelity 3D &amp; WSL DNF</a>
+        </div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #ffd700; background: rgba(255, 215, 0, 0.25); box-shadow: 0 0 16px rgba(255, 215, 0, 0.9);">
-        <a href="/static/greek_bohemia_pantheon_studio.html" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏛️ [ GRÉCKY PANTEÓN & BOHEMIA PAMÄŤ ]</a>
+
+      <div class="nav-dropdown" data-menu="compute">
+        <button class="nav-drop-btn" type="button" aria-expanded="false">⚡ Výkon, GPU &amp; Kernel Lab ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Hardvérová Telemetria &amp; Benchmarky</div>
+          <a href="/lab" target="_blank">⚡ AI Performance Lab &amp; Benchmark</a>
+          <a href="/static/vulkan_iris_xe_custom_engine_studio.html" target="_blank">💎 Vulkan &amp; Iris Xe Custom Lab</a>
+          <a href="/central-unit-amplifier" target="_blank">🧠 Amplifier: Centrálna Jednotka &amp; RISC-NPU</a>
+          <a href="/divergent-sphere" target="_blank">🌐 Divergent Sphere &amp; RAM/VRM Unifier</a>
+          <a href="/voltage-governor" target="_blank">🔋 Voltáž &amp; Tenzorový Guvernér</a>
+          <a href="/terrain-synthesis" target="_blank">🏔️ Terén &amp; NPU Syntéza</a>
+          <a href="/procedural-benchmark" target="_blank">📊 Procedural Land Benchmark &amp; CI/CD</a>
+          <a href="/quadratic" target="_blank">📐 Kvadratický Prevodník cez x</a>
+          <a href="/polymorphic_telemetry_benchmark_studio.html" target="_blank">📈 Polymorfný Telemetry Benchmark</a>
+        </div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #f59e0b; background: rgba(245, 158, 11, 0.25); box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);">
-        <a href="/quadratic" target="_blank" style="color: #f59e0b; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">📊 [ KVADRATICKÝ PREVODNÍK CEZ x ]</a>
+
+      <div class="nav-dropdown" data-menu="epistemic">
+        <button class="nav-drop-btn" type="button" aria-expanded="false">🧠 AI, Design &amp; Epistemika ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Design Manuál &amp; Epistemické Nástroje</div>
+          <a href="/ui-kit" target="_blank">💎 Epistemic UI Kit &amp; Design System v2.0</a>
+          <a href="/manual" target="_blank">📖 Oficiálny Design Manuál</a>
+          <a href="/static/epistemic_paradox_registry_studio.html" target="_blank">🌌 10 Epistemických Paradoxov &amp; Healer</a>
+          <a href="/static/archetype_helper_matrix.html" target="_blank">🧙 40 Archetypov &amp; 120 Pomocníkov</a>
+          <a href="/static/zodiac_optics_and_grids.html" target="_blank">🧭 Zodiac &amp; Verdy Optické Mriežky</a>
+          <a href="/llm-studio" target="_blank">🤖 OpenAI LLM Gateway &amp; Štúdio</a>
+          <a href="/factographic-learning" target="_blank">🧬 Factographic Network Learning</a>
+          <a href="/knowledge-copilot" target="_blank">📚 Knowledge Copilot (RAG)</a>
+        </div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #00ff88; background: rgba(0, 255, 136, 0.25); box-shadow: 0 0 16px rgba(0, 255, 136, 0.9);">
-        <a href="/surface-nodes" target="_blank" style="color: #00ff88; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🌐 [ NODE EDITOR POVRCHOV & PAMÄŤ ]</a>
+
+      <div class="nav-dropdown" data-menu="platform">
+        <button class="nav-drop-btn" type="button" aria-expanded="false">🛡️ WebOS, ERP &amp; Bezpečnosť ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Platforma, Web &amp; Bezpečnostné Brány</div>
+          <a href="/desktop" target="_blank">🖥️ Krystal WebOS Desktop &amp; Windows</a>
+          <a href="/code-gene" target="_blank">🧬 Enterprise Code Gene &amp; Urban Maps</a>
+          <a href="/static/arch_ui.html" target="_blank">🏛️ Admin Portal</a>
+          <a href="/static/studio.html" target="_blank">💼 ERP Štúdio</a>
+          <a href="/static/oxygen_client_dashboard.html" target="_blank">🌐 SaaS Prototype (Oxygen)</a>
+          <a href="/wordpress-subdomain-security" target="_blank">🔐 WordPress Subdoména &amp; Proxy</a>
+          <a href="/static/wordpress_docker_security_and_islands_studio.html" target="_blank">🔥 WP Docker, BBQ Firewall &amp; Ostrovy</a>
+          <a href="/sovereign-citadel" target="_blank">🏰 Citadela Suverénneho Štítu</a>
+          <a href="/wsl-emulator" target="_blank">🐧 WSL Emulátor &amp; DNF Linux</a>
+        </div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #ec4899; background: rgba(236, 72, 153, 0.25); box-shadow: 0 0 16px rgba(236, 72, 153, 0.9);">
-        <a href="/interior-surface-node-editor" target="_blank" style="color: #ec4899; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🔮 [ GODOT INTERIÉR & PROCEDURÁLNE SVETY ]</a>
+
+      <div class="nav-dropdown" data-menu="studios">
+        <button class="nav-drop-btn" type="button" aria-expanded="false">🎨 Štúdiá, XR &amp; Karty ▾</button>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-title">Kreatívne, Kartové &amp; Experimentálne Nástroje</div>
+          <a href="/static/vr_studio.html" target="_blank">🥽 VR Holodeck</a>
+          <a href="/static/ncon_vorpx_marketing_studio.html" target="_blank">💥 NCON VorpX VR &amp; Kinetic</a>
+          <a href="/static/aerial_balloons_mortar_studio.html" target="_blank">🎈 Balónové Ostrovy &amp; Mínomet</a>
+          <a href="/static/mulligan_cards_studio.html" target="_blank">🃏 Mulligan &amp; 256k Ťahov</a>
+          <a href="/static/art_ordinals_and_ml_studio.html" target="_blank">🎨 Aukcie, Ordinals &amp; Evolučné ML</a>
+          <a href="/static/metaverse_market_studio.html" target="_blank">🏛️ Metaverzový Trh &amp; Granite LLM</a>
+          <a href="/static/totem_anomalies_studio.html" target="_blank">⚡ Totemy, Kúzla &amp; Anomálie</a>
+          <a href="/static/greek_bohemia_pantheon_studio.html" target="_blank">🏛️ Grécky Panteón &amp; Bohemia Pamäť</a>
+          <a href="/static/genie_interface.html" target="_blank">🧚 Project Genie Analog</a>
+          <a href="/shape-studio" target="_blank">🔶 Polymorphic Shape &amp; Blender</a>
+          <a href="/evolved-svg-studio" target="_blank">✒️ Vyvinutý SVG Blueprint</a>
+          <a href="/hybrid-portal-arena" target="_blank">⛩️ Hybridný Portál &amp; Aréna</a>
+          <a href="/cnc-simulator" target="_blank">⚙️ CNC Drawing &amp; G-Code Simulator</a>
+          <a href="/static/game_language_control_studio.html" target="_blank">🗣️ Game Language API Fetcher</a>
+        </div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #ffd700; background: rgba(255, 215, 0, 0.25); box-shadow: 0 0 16px rgba(255, 215, 0, 0.9);">
-        <a href="/chinese-zodiac-sectors" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">☯️ [ ČÍNSKY ZVEROKRUH & SEKTORY ]</a>
+
+      <div class="dm-nav-search">
+        <input id="hubMenuSearch" type="search" placeholder="🔍 Hľadať modul / štúdio..." aria-label="Filtrovať moduly">
+        <div id="hubSearchResults" class="nav-drop-panel search-results-panel"></div>
       </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/high-fidelity-3d-studio" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🎨 [ HIGH-FIDELITY 3D & WSL DNF ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00ff88; background: rgba(0, 255, 136, 0.25); box-shadow: 0 0 16px rgba(0, 255, 136, 0.9);">
-        <a href="/wsl-emulator" target="_blank" style="color: #00ff88; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🐧 [ WSL EMULÁTOR & DNF LINUX ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #38bdf8; background: rgba(56, 189, 248, 0.25); box-shadow: 0 0 16px rgba(56, 189, 248, 0.9);">
-        <a href="/procedural-benchmark" target="_blank" style="color: #38bdf8; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏔️ [ PROCEDURAL LAND BENCHMARK &amp; CI/CD ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #f59e0b; background: rgba(245, 158, 11, 0.25); box-shadow: 0 0 16px rgba(245, 158, 11, 0.9);">
-        <a href="/shape-studio" target="_blank" style="color: #fbbf24; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🔶 [ POLYMORPHIC SHAPE &amp; BLENDER PLATFORM ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/divergent-sphere" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🌐 [ DIVERGENT SPHERE &amp; RAM/VRM UNIFIER ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #10a37f; background: rgba(16, 163, 127, 0.25); box-shadow: 0 0 16px rgba(16, 163, 127, 0.9);">
-        <a href="/llm-studio" target="_blank" style="color: #10a37f; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🤖 [ OPENAI LLM GATEWAY & STUDIO ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #ffd700; background: rgba(255, 215, 0, 0.25); box-shadow: 0 0 16px rgba(255, 215, 0, 0.9);">
-        <a href="/voltage-governor" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚡ [ VOLTÁŽ & TENZOROVÝ GUVERNÉR EFEKTIVITY ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/central-unit-amplifier" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚡ [ AMPLIFIER: CENTRÁLNA JEDNOTKA & RISC-NPU ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/terrain-synthesis" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏔️ [ TERÉN & NPU SYNTÉZA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #bf5af2; background: rgba(191, 90, 242, 0.25); box-shadow: 0 0 16px rgba(191, 90, 242, 0.9);">
-        <a href="/evolved-svg-studio" target="_blank" style="color: #bf5af2; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🎨 [ VYVINUTÝ SVG BLUEPRINT ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #D8AE4B; background: rgba(216, 174, 75, 0.25); box-shadow: 0 0 16px rgba(216, 174, 75, 0.9);">
-        <a href="/hybrid-portal-arena" target="_blank" style="color: #D8AE4B; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏛️ [ HYBRIDNÝ PORTÁL & ARÉNA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/wordpress-subdomain-security" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🛡️ [ WORDPRESS SUBDOMÉNA & PROXY ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #ffd700; background: rgba(255, 215, 0, 0.25); box-shadow: 0 0 16px rgba(255, 215, 0, 0.9);">
-        <a href="/sovereign-citadel" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏰 [ CITADELA SUVERÉNNEHO ŠTÍTU ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/static/greek_bohemia_pantheon_studio.html" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🏛️ [ GRÉCKY PANTEÓN & BOHEMIA PAMÄŤ ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #ffd700; background: rgba(255, 215, 0, 0.25); box-shadow: 0 0 16px rgba(255, 215, 0, 0.9);">
-        <a href="/godot-canvas-3d" target="_blank" style="color: #ffd700; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">🎮 [ GODOT CANVAS & 3D TAKTICKÁ ARÉNA ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00ffaa; background: rgba(0, 255, 170, 0.25); box-shadow: 0 0 16px rgba(0, 255, 170, 0.9);">
-        <a href="/cnc-simulator" target="_blank" style="color: #00ffaa; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚙️ [ CNC DRAWING & G-CODE SIMULATOR ]</a>
-      </div>
-      <div class="telemetry-pill" style="border: 2px solid #00f0ff; background: rgba(0, 240, 255, 0.25); box-shadow: 0 0 16px rgba(0, 240, 255, 0.9);">
-        <a href="/static/game_language_control_studio.html" target="_blank" style="color: #00f0ff; text-decoration: none; font-weight: 900; font-family: 'Cinzel', serif;">⚡ [ GAME LANGUAGE API FETCHER & CONTROLLER ]</a>
-      </div>
-      <div class="telemetry-pill">
-        <span class="label">HAMILTONIAN H:</span>
-        <span class="val highlight" id="hamiltonianDisplay" style="color: var(--cyan);">--</span>
-      </div>
-      <div class="telemetry-pill">
-        <span class="label">ENGINE FPS:</span>
-        <span class="val" id="fpsDisplay">--</span>
-      </div>
-    </div>
+    </nav>
   </header>
+
+  <section class="dm-quick-launch" aria-label="Rýchly štart">
+    <a class="dm-launch-card accent-gold" href="/api/showcase/krystal_engine_v2" target="_blank">
+      <div class="dm-card-tag">3D BATTLE · WITCHER × TATRY</div>
+      <strong>⚔️ Krystal Engine v2</strong>
+      <span>Reálne súboje, zaklínačské kontrakty a medailón</span>
+    </a>
+    <a class="dm-launch-card accent-cyan" href="/api/showcase/lost_heaven_hybrid" target="_blank">
+      <div class="dm-card-tag">THREE-SPACE HYBRID</div>
+      <strong>🌆 Lost Heaven Hybrid</strong>
+      <span>Kauzálny konvoj, dvojjazyčný režim &amp; senzor</span>
+    </a>
+    <a class="dm-launch-card accent-emerald" href="/ui-kit" target="_blank">
+      <div class="dm-card-tag">DESIGN MANUAL v2.0</div>
+      <strong>💎 Epistemic UI Kit</strong>
+      <span>Obsidian Bento, tokeny a komponenty</span>
+    </a>
+    <a class="dm-launch-card accent-crimson" href="/lab" target="_blank">
+      <div class="dm-card-tag">TELEMETRY &amp; GPU</div>
+      <strong>⚡ AI Performance Lab</strong>
+      <span>Iris Xe / Vulkan profilovanie &amp; benchmarky</span>
+    </a>
+  </section>
 
   <!-- Main Grid Layout -->
   <main class="hub-dashboard">
@@ -715,5 +697,56 @@ pipeline KernelToOut { from: ProcessKernel, to: OutRaster, action: PASS }</texta
   </footer>
 
   <script src="/static/app.js"></script>
+  <script>
+    (function () {
+      const dropdowns = Array.from(document.querySelectorAll(".nav-dropdown"));
+      function closeAllMenus(except = null) {
+        dropdowns.forEach((d) => {
+          if (d !== except) {
+            d.classList.remove("open");
+            const b = d.querySelector(".nav-drop-btn");
+            if (b) b.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+      dropdowns.forEach((d) => {
+        const btn = d.querySelector(".nav-drop-btn");
+        if (!btn) return;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = !d.classList.contains("open");
+          closeAllMenus(willOpen ? d : null);
+          d.classList.toggle("open", willOpen);
+          btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      });
+      const searchIn = document.getElementById("hubMenuSearch");
+      const resBox = document.getElementById("hubSearchResults");
+      const allLinks = Array.from(document.querySelectorAll(".dm-nav-bar .nav-drop-panel a")).map((a) => ({
+        text: a.textContent.trim(),
+        href: a.getAttribute("href"),
+      }));
+      if (searchIn && resBox) {
+        searchIn.addEventListener("input", () => {
+          const q = searchIn.value.trim().toLowerCase();
+          if (!q) { resBox.classList.remove("open"); resBox.innerHTML = ""; return; }
+          const hits = allLinks.filter((l) => l.text.toLowerCase().includes(q)).slice(0, 10);
+          resBox.innerHTML = hits.length
+            ? `<div class="nav-drop-title">Nájdené moduly (${hits.length})</div>` + hits.map((h) => `<a href="${h.href}" target="_blank">${h.text}</a>`).join("")
+            : `<div class="nav-drop-title">Žiadna zhoda pre "${q}"</div>`;
+          resBox.classList.add("open");
+        });
+        searchIn.addEventListener("click", (e) => e.stopPropagation());
+      }
+      document.addEventListener("click", () => {
+        closeAllMenus();
+        if (resBox) resBox.classList.remove("open");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { closeAllMenus(); if (resBox) resBox.classList.remove("open"); }
+      });
+    })();
+  </script>
+  <script src="/static/krystal_telemetry_tracker.js"></script>
 </body>
 </html>
