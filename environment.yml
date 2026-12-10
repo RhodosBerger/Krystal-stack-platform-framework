@@ -1,0 +1,133 @@
+# ==============================================================================
+# KRYSTAL STACK - CONDA ENVIRONMENT SPECIFICATION
+# ==============================================================================
+# Unified environment for all Python components
+# Supports: CPU, GPU (CUDA/ROCm), Intel GPU (OpenVINO/oneAPI)
+# ==============================================================================
+
+name: krystal-stack
+channels:
+  - conda-forge
+  - nvidia  # For CUDA toolkit if GPU available
+  - intel   # For oneAPI/OpenVINO (requires Intel channel access)
+  - pytorch # For PyTorch
+  - defaults
+dependencies:
+  # Python
+  - python=3.12
+
+  # Core Scientific Stack
+  - numpy=1.26
+  - scipy=1.13
+  - pandas=2.2
+  - matplotlib=3.8
+  - pillow=10.4
+
+  # Machine Learning
+  - pytorch=2.3
+  - torchvision=0.18
+  - torchaudio=2.3
+  - cpuonly  # Use cuda-toolkit instead for GPU
+
+  # Intel OpenVINO / oneAPI (requires Intel channel)
+  # - openvino=2024.0  # Install via pip from Intel index
+  # - intel-openmp=2024.0
+  # - mkl=2024.0
+  # - tbb=2021.12
+
+  # Web Framework
+  - fastapi=0.110
+  - uvicorn=0.29
+  - pydantic=2.7
+  - pydantic-settings=2.3
+  - python-multipart=0.0.9
+  - python-jose=3.3
+  - passlib=1.7
+  - bcrypt=4.1
+
+  # Database & Async
+  - sqlalchemy=2.0
+  - psycopg2=2.9
+  - redis=5.0
+  - celery=5.3
+  - alembic=1.13
+
+  # Utilities
+  - psutil=5.9
+  - requests=2.31
+  - python-dotenv=1.0
+  - websockets=12.0
+  - pyyaml=6.0
+  - tqdm=4.66
+  - rich=13.7
+  - click=8.1
+
+  # Testing & Quality
+  - pytest=8.2
+  - pytest-asyncio=0.23
+  - pytest-cov=4.1
+  - pytest-mock=3.14
+  - hypothesis=6.92
+  - black=24.3
+  - ruff=0.4
+  - mypy=1.10
+  - bandit=1.7
+  - safety=2.3
+
+  # Monitoring
+  - prometheus-client=0.19
+  - opentelemetry-api=1.24
+  - opentelemetry-sdk=1.24
+  - opentelemetry-exporter-otlp=1.24
+
+  # Benchmarking
+  - sysbench=1.1  # Via conda-forge
+
+  # Development
+  - ipython=8.24
+  - jupyter=1.0
+  - jupyterlab=4.2
+
+  # Pip packages (not available on conda or need specific versions)
+  - pip=24.0
+  - pip:
+      # OpenVINO (Intel's official PyPI)
+      - openvino==2024.0.0
+      - openvino-dev==2024.0.0
+
+      # Neural ASCII Engine deps
+      - noise==1.2.2
+      - perlin-noise==1.0
+
+      # Godot/Blender integration
+      - godot-python==0.1.0  # If available
+      - bpy==4.0.0  # Blender Python API (mock for CI)
+
+      # Vulkan
+      - vulkan==0.1.0  # PyVulkan bindings
+
+      # Specialized
+      - janet==1.0.0  # Janet language bindings
+      - z3-solver==4.12.2  # For formal verification
+
+      # Development tools
+      - pre-commit==3.6
+      - commitizen==3.13
+
+variables:
+  # OpenVINO Configuration
+  OPENVINO_HOME: "/opt/intel/openvino_2024"
+  INTEL_OPENVINO_DIR: "/opt/intel/openvino_2024"
+
+  # oneAPI
+  ONEAPI_ROOT: "/opt/intel/oneapi"
+
+  # Vulkan
+  VK_ICD_FILENAMES: "/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json"
+  LIBVA_DRIVERS_PATH: "/usr/lib/x86_64-linux-gnu/dri"
+  LIBVA_DRIVER_NAME: "iHD"
+
+  # Krystal Stack
+  VITAL_MAX_HP: "6"
+  UMA_UTILIZATION_MAX: "0.78"
+  KRYSTAL_ENV: "development"

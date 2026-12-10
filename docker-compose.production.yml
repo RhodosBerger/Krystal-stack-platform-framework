@@ -1,0 +1,496 @@
+# ==============================================================================
+# KRYSTAL-STACK: PRODUCTION DOCKER COMPOSE WITH TRAEFIK TLS TERMINATION
+# ==============================================================================
+# Features:
+# - Traefik v3 reverse proxy with automatic ACME (Let's Encrypt)
+# - TLS 1.3 enforcement, HSTS, security headers
+# - Service mesh with mTLS between services
+# - Resource limits, health checks, secrets management
+# - Multi-network isolation (public, internal, management)
+# ==============================================================================
+
+version: '3.8'
+
+# ==============================================================================
+# NETWORKS
+# ==============================================================================
+networks:
+  krystal-public:
+    name: krystal-public
+    driver: bridge
+    enable_ipv6: false
+    internal: false
+  krystal-internal:
+    name: krystal-internal
+    driver: bridge
+    enable_ipv6: false
+    internal: true
+  krystal-management:
+    name: krystal-management
+    driver: bridge
+    enable_ipv6: false
+    internal: true
+
+# ==============================================================================
+# VOLUMES
+# ==============================================================================
+volumes:
+  traefik-certs:
+    name: krystal-traefik-certs
+  traefik-logs:
+    name: krystal-traefik-logs
+  krystal-logs:
+    name: krystal-logs
+  krystal-data:
+    name: krystal-data
+  postgres-data:
+    name: krystal-postgres-data
+  redis-data:
+    name: krystal-redis-data
+
+# ==============================================================================
+# SECRETS (Managed externally - Docker Swarm / Kubernetes / Vault)
+# ==============================================================================
+secrets:
+  traefik_acme_email:
+    file: ./secrets/traefik_acme_email.txt
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  redis_password:
+    file: ./secrets/redis_password.txt
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  openai_api_key:
+    file: ./secrets/openai_api_key.txt
+
+# ==============================================================================
+# CONFIGURATIONS
+# ==============================================================================
+configs:
+  traefik_config:
+    file: ./config/traefik/traefik.yml
+  traefik_dynamic:
+    file: ./config/traefik/dynamic.yml
+  nginx_config:
+    file: ./config/nginx/nginx.conf
+  krystal_config:
+    file: ./config/krystal/production.yaml
+
+# ==============================================================================
+# SERVICES
+# ==============================================================================
+services:
+  # ------------------------------------------------------------------------------
+  # TRAEFIK REVERSE PROXY - TLS Termination & ACME
+  # ------------------------------------------------------------------------------
+  traefik:
+    image: traefik:v3.0
+    container_name: krystal_traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "80:80"      # HTTP -> HTTPS redirect
+      - "443:443"    # HTTPS
+      - "8080:8080"  # Dashboard (internal only)
+    networks:
+      - krystal-public
+      - krystal-internal
+    volumes:
+      - traefik-certs:/letsencrypt
+      - traefik-logs:/var/log/traefik
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    configs:
+      - source: traefik_config
+        target: /etc/traefik/traefik.yml
+      - source: traefik_dynamic
+        target: /etc/traefik/dynamic.yml
+    secrets:
+      - traefik_acme_email
+    environment:
+      - CF_API_EMAIL_FILE=/run/secrets/traefik_acme_email
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik.${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard.middlewares=traefik-auth"
+      - "traefik.http.middlewares.traefik-auth.basicauth.users=${TRAEFIK_DASHBOARD_AUTH:-admin:\$\$apr1\$\$...}"
+      - "traefik.http.routers.traefik-dashboard.tls=true"
+      - "traefik.http.routers.traefik-dashboard.tls.certresolver=letsencrypt"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+
+  # ------------------------------------------------------------------------------
+  # KRYSTAL WEB HUB - Main Application (Port 8080 internal)
+  # ------------------------------------------------------------------------------
+  krystal-web-hub:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      target: runtime-base
+    image: krystal-stack/web-hub:production
+    container_name: krystal_web_hub
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/logs
+    networks:
+      - krystal-internal
+    volumes:
+      - krystal-logs:/app/logs
+      - krystal-data:/app/data
+    configs:
+      - source: krystal_config
+        target: /app/config/production.yaml
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENGINE_CORE_URL=http://krystal-engine-core:8089
+      - SECURE_COMMERCE_URL=https://krystal-secure-commerce:8443
+      - DATABASE_URL=postgresql://krystal:${POSTGRES_PASSWORD}@postgres:5432/krystal
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - JWT_SECRET_FILE=/run/secrets/jwt_secret
+      - OPENAI_API_KEY_FILE=/run/secrets/openai_api_key
+      - TLS_ENABLED=false  # TLS terminated at Traefik
+      - LOG_LEVEL=INFO
+      - VITAL_MAX_HP=6
+    secrets:
+      - jwt_secret
+      - openai_api_key
+      - postgres_password
+      - redis_password
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    labels:
+      - "traefik.enable=true"
+      # HTTP -> HTTPS redirect
+      - "traefik.http.routers.krystal-web-hub-http.rule=Host(`${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.krystal-web-hub-http.entrypoints=web"
+      - "traefik.http.routers.krystal-web-hub-http.middlewares=redirect-to-https"
+      # HTTPS router
+      - "traefik.http.routers.krystal-web-hub-https.rule=Host(`${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.krystal-web-hub-https.entrypoints=websecure"
+      - "traefik.http.routers.krystal-web-hub-https.tls=true"
+      - "traefik.http.routers.krystal-web-hub-https.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.krystal-web-hub-https.middlewares=security-headers,compress"
+      - "traefik.http.services.krystal-web-hub.loadbalancer.server.port=8080"
+      - "traefik.http.services.krystal-web-hub.loadbalancer.server.scheme=http"
+
+  # ------------------------------------------------------------------------------
+  # KRYSTAL ENGINE CORE - AST CMS & Procedural Gen (Port 8089 internal)
+  # ------------------------------------------------------------------------------
+  krystal-engine-core:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      target: runtime-base
+    image: krystal-stack/engine-core:production
+    container_name: krystal_engine_core
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - krystal-internal
+    volumes:
+      - krystal-logs:/app/logs
+      - ./godot_project:/app/godot_project:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - VULKAN_SDK_PATH=/usr
+      - DATABASE_URL=postgresql://krystal:${POSTGRES_PASSWORD}@postgres:5432/krystal
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - LOG_LEVEL=INFO
+      - VITAL_MAX_HP=6
+    secrets:
+      - postgres_password
+      - redis_password
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8089/api/status', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.krystal-engine-core.rule=Host(`engine.${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.krystal-engine-core.entrypoints=websecure"
+      - "traefik.http.routers.krystal-engine-core.tls=true"
+      - "traefik.http.routers.krystal-engine-core.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.krystal-engine-core.middlewares=security-headers,internal-only"
+      - "traefik.http.services.krystal-engine-core.loadbalancer.server.port=8089"
+
+  # ------------------------------------------------------------------------------
+  # KRYSTAL SECURE COMMERCE - TLS Gateway (Port 8443 internal with mTLS)
+  # ------------------------------------------------------------------------------
+  krystal-secure-commerce:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+      target: runtime-base
+    image: krystal-stack/secure-commerce:production
+    container_name: krystal_secure_commerce
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - krystal-internal
+    volumes:
+      - krystal-logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TLS_ENABLED=true  # mTLS between services
+      - DATABASE_URL=postgresql://krystal:${POSTGRES_PASSWORD}@postgres:5432/krystal
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - LOG_LEVEL=INFO
+      - VITAL_MAX_HP=6
+    secrets:
+      - postgres_password
+      - redis_password
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request, ssl; ctx=ssl.create_default_context(); ctx.minimum_version=ssl.TLSVersion.TLSv1_3; urllib.request.urlopen('https://localhost:8443/api/commerce/status', context=ctx, timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.krystal-secure-commerce.rule=Host(`commerce.${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.krystal-secure-commerce.entrypoints=websecure"
+      - "traefik.http.routers.krystal-secure-commerce.tls=true"
+      - "traefik.http.routers.krystal-secure-commerce.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.krystal-secure-commerce.middlewares=security-headers,mtls-verify"
+      - "traefik.http.services.krystal-secure-commerce.loadbalancer.server.port=8443"
+      - "traefik.http.services.krystal-secure-commerce.loadbalancer.server.scheme=https"
+
+  # ------------------------------------------------------------------------------
+  # POSTGRESQL - Primary Database
+  # ------------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: krystal_postgres
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    networks:
+      - krystal-internal
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=krystal
+      - POSTGRES_USER=krystal
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U krystal -d krystal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  # ------------------------------------------------------------------------------
+  # REDIS - Cache & Session Store
+  # ------------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: krystal_redis
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - krystal-internal
+    volumes:
+      - redis-data:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb --maxmemory-policy allkeys-lru
+    environment:
+      - REDIS_PASSWORD_FILE=/run/secrets/redis_password
+    secrets:
+      - redis_password
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+
+  # ------------------------------------------------------------------------------
+  # OPEN VINO / ONEAPI ORCHESTRATOR (GPU Accelerated)
+  # ------------------------------------------------------------------------------
+  openvino-orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.openvino
+    image: krystal-stack/openvino-orchestrator:production
+    container_name: krystal_openvino
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: false  # Needs /dev/dri for GPU
+    networks:
+      - krystal-internal
+    volumes:
+      - krystal-logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://krystal:${POSTGRES_PASSWORD}@postgres:5432/krystal
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - LOG_LEVEL=INFO
+    secrets:
+      - postgres_password
+      - redis_password
+    deploy:
+      resources:
+        limits:
+          cpus: '8.0'
+          memory: 8G
+        reservations:
+          cpus: '2.0'
+          memory: 2G
+    # GPU access for Intel Iris Xe
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "video"
+      - "render"
+
+  # ------------------------------------------------------------------------------
+  # PROMETHEUS - Metrics Collection
+  # ------------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v2.48
+    container_name: krystal_prometheus
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - krystal-management
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # ------------------------------------------------------------------------------
+  # GRAFANA - Visualization
+  # ------------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:10.2
+    container_name: krystal_grafana
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - krystal-management
+    volumes:
+      - ./config/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./config/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD_FILE=/run/secrets/grafana_password
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    secrets:
+      - grafana_password
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.${DOMAIN:-krystal.mesh}`)"
+      - "traefik.http.routers.grafana.entrypoints=websecure"
+      - "traefik.http.routers.grafana.tls=true"
+      - "traefik.http.routers.grafana.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.grafana.middlewares=security-headers"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
+# ==============================================================================
+# EXTENSION FIELDS (x-krystal)
+# ==============================================================================
+x-krystal:
+  invariants:
+    - VITAL_MAX_HP == 6
+    - UMA_UTILIZATION < 0.78
+    - TLS_VERSION >= 1.3
+  deployment:
+    strategy: rolling
+    max_surge: 1
+    max_unavailable: 0
+  backup:
+    schedule: "0 2 * * *"
+    retention_days: 30

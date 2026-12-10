@@ -1,0 +1,241 @@
+# ==============================================================================
+# KRYSTAL STACK - PRODUCTION CONFIGURATION
+# ==============================================================================
+# All sensitive values loaded from Docker secrets at runtime
+# ==============================================================================
+
+# -----------------------------------------------------------------------------
+# APPLICATION METADATA
+# -----------------------------------------------------------------------------
+app:
+  name: "krystal-stack"
+  version: "1.0.0"
+  environment: "production"
+  domain: "${DOMAIN:-krystal.mesh}"
+
+# -----------------------------------------------------------------------------
+# CONSTITUTIONAL INVARIANTS (KSPP v1)
+# -----------------------------------------------------------------------------
+invariants:
+  vital_max_hp: 6
+  uma_utilization_max: 0.78
+  tls_min_version: "1.3"
+  chronometric_shadow_multiplexing: true
+  zero_touch_interposition: true
+  lock_free_frame_size: 128  # bytes
+
+# -----------------------------------------------------------------------------
+# SERVER CONFIGURATION
+# -----------------------------------------------------------------------------
+server:
+  host: "0.0.0.0"
+  ports:
+    web_hub: 8080
+    engine_core: 8089
+    secure_commerce: 8443
+  workers: 4
+  max_connections: 10000
+  keepalive_timeout: 65
+  client_max_body_size: "10M"
+
+# -----------------------------------------------------------------------------
+# TLS CONFIGURATION (Terminated at Traefik, mTLS between services)
+# -----------------------------------------------------------------------------
+tls:
+  enabled: false  # Traefik handles external TLS
+  mtls:
+    enabled: true
+    ca_cert_path: "/app/certs/ca.crt"
+    cert_path: "/app/certs/service.crt"
+    key_path: "/app/certs/service.key"
+    verify_hostname: true
+
+# -----------------------------------------------------------------------------
+# DATABASE (PostgreSQL)
+# -----------------------------------------------------------------------------
+database:
+  host: "postgres"
+  port: 5432
+  name: "krystal"
+  user: "krystal"
+  password_file: "/run/secrets/postgres_password"
+  pool_size: 20
+  max_overflow: 10
+  pool_timeout: 30
+  pool_recycle: 3600
+  ssl_mode: "require"
+
+# -----------------------------------------------------------------------------
+# REDIS (Cache & Sessions)
+# -----------------------------------------------------------------------------
+redis:
+  host: "redis"
+  port: 6379
+  password_file: "/run/secrets/redis_password"
+  db: 0
+  max_connections: 50
+  socket_timeout: 5
+  socket_connect_timeout: 5
+  retry_on_timeout: true
+
+# -----------------------------------------------------------------------------
+# JWT AUTHENTICATION
+# -----------------------------------------------------------------------------
+jwt:
+  secret_file: "/run/secrets/jwt_secret"
+  algorithm: "RS256"
+  access_token_expire_minutes: 15
+  refresh_token_expire_days: 7
+  issuer: "krystal-stack"
+  audience: "krystal-api"
+
+# -----------------------------------------------------------------------------
+# OPEN VINO / ONEAPI
+# -----------------------------------------------------------------------------
+openvino:
+  device: "GPU.0"  # Iris Xe
+  precision: "FP16"
+  num_streams: 4
+  num_threads: 8
+  cache_dir: "/app/cache/openvino"
+  model_dir: "/app/models"
+  performance_hint: "THROUGHPUT"
+  enable_profiling: false
+
+# -----------------------------------------------------------------------------
+# VULKAN / GPU
+# -----------------------------------------------------------------------------
+vulkan:
+  sdk_path: "/usr"
+  icd_path: "/usr/share/vulkan/icd.d"
+  layers:
+    - "VK_LAYER_KHRONOS_validation"  # Disabled in production
+  enable_gpu_validation: false
+  preferred_gpu: "intel_iris_xe"
+  memory_budget_mb: 2048
+
+# -----------------------------------------------------------------------------
+# ECONOMIC ENGINE (Poslední Kmen)
+# -----------------------------------------------------------------------------
+economic_engine:
+  vital_max_hp: 6
+  max_budget: 1000.0
+  entropy_threshold: 0.70
+  governor:
+    optimal_threshold: 800.0
+    throttle_threshold: 200.0
+    thermal_penalty_max: 0.5
+  underdog_balancing:
+    enabled: true
+    max_ward: 6
+    disparity_multiplier: 1.5
+
+# -----------------------------------------------------------------------------
+# NEURAL ASCII ENGINE
+# -----------------------------------------------------------------------------
+neural_ascii:
+  default_mode: "CYBERPUNK"
+  cols: 96
+  rows: 40
+  target_fps: 30
+  entropy_threshold: 0.70
+  speculative_depth: 32
+  vulkan_acceleration: true
+  code_gene_enabled: true
+  achievement_narrative_enabled: true
+
+# -----------------------------------------------------------------------------
+# KRUSTAL KERNEL (GAMESA Protocol)
+# -----------------------------------------------------------------------------
+krystal_kernel:
+  enabled: true
+  supervisor:
+    enabled: true
+    max_restarts: 3
+    restart_window_seconds: 60
+  quota:
+    default_tokens: 10000
+    refill_rate: 100
+  risk_model:
+    enabled: true
+    model_path: "/app/models/risk_model.onnx"
+  rag:
+    enabled: true
+    index_path: "/app/data/rag_index"
+
+# -----------------------------------------------------------------------------
+# LOGGING & OBSERVABILITY
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "json"
+  output: "stdout"
+  correlation_id_header: "X-Correlation-ID"
+  structured_fields:
+    - "timestamp"
+    - "level"
+    - "logger"
+    - "message"
+    - "service"
+    - "trace_id"
+    - "span_id"
+
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090
+
+tracing:
+  enabled: true
+  exporter: "otlp"
+  endpoint: "http://jaeger:4317"
+  sample_rate: 0.1
+
+# -----------------------------------------------------------------------------
+# EXTERNAL INTEGRATIONS
+# -----------------------------------------------------------------------------
+integrations:
+  openai:
+    api_key_file: "/run/secrets/openai_api_key"
+    model: "gpt-4"
+    timeout: 30
+  wordpress:
+    enabled: false
+    url: ""
+    username: ""
+    password_file: ""
+  godot:
+    enabled: true
+    project_path: "/app/godot_project"
+    export_templates: "/app/godot_templates"
+
+# -----------------------------------------------------------------------------
+# FEATURE FLAGS
+# -----------------------------------------------------------------------------
+features:
+  neural_ascii_engine: true
+  openvino_acceleration: true
+  vulkan_compute: true
+  economic_game: true
+  achievement_narrative: true
+  code_gene_compositor: true
+  sovereign_invariants: true
+  cronometric_shadow: true
+  zero_copy_frames: true
+
+# -----------------------------------------------------------------------------
+# RESOURCE LIMITS (Enforced by Docker)
+# -----------------------------------------------------------------------------
+resources:
+  web_hub:
+    cpu_limit: "2.0"
+    memory_limit: "2G"
+  engine_core:
+    cpu_limit: "4.0"
+    memory_limit: "4G"
+  secure_commerce:
+    cpu_limit: "1.0"
+    memory_limit: "1G"
+  openvino:
+    cpu_limit: "8.0"
+    memory_limit: "8G"

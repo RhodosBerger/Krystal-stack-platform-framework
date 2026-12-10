@@ -1,0 +1,111 @@
+# ==============================================================================
+# KRYSTAL-STACK: FEDORA BARE METAL TESTING IMAGE
+# ==============================================================================
+# For raw Fedora benchmarks (sysbench, Geekbench) and Mesa driver validation
+# Uses Fedora 40+ with latest Mesa for Intel Iris Xe
+# ==============================================================================
+
+FROM fedora:40
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1
+
+# ---- SYSTEM UPDATE & BASE PACKAGES ----
+RUN dnf update -y && \
+    dnf install -y \
+    # Benchmarking
+    sysbench \
+    glmark2 \
+    # Development tools
+    gcc \
+    gcc-c++ \
+    make \
+    cmake \
+    git \
+    python3 \
+    python3-pip \
+    python3-devel \
+    # Vulkan & GPU
+    vulkan-tools \
+    vulkan-loader \
+    vulkan-validation-layers \
+    mesa-vulkan-drivers \
+    mesa-libGL \
+    mesa-libEGL \
+    mesa-libgbm \
+    # OpenCL
+    clinfo \
+    ocl-icd \
+    # Intel GPU (Iris Xe) - Mesa drivers
+    intel-media-driver \
+    intel-gmmlib \
+    libva-intel-driver \
+    libva-utils \
+    # Monitoring
+    htop \
+    iotop \
+    nvtop \
+    # Utilities
+    curl \
+    wget \
+    jq \
+    bc \
+    stress-ng \
+    && dnf clean all && \
+    rm -rf /var/cache/dnf
+
+# ---- PYTHON DEPENDENCIES ----
+RUN python3 -m pip install --no-cache-dir --upgrade pip && \
+    python3 -m pip install --no-cache-dir \
+    numpy>=1.24.0 \
+    psutil>=5.9.0 \
+    openvino>=2024.0.0 \
+    torch>=2.1.0 --index-url https://download.pytorch.org/whl/cpu \
+    fastapi>=0.100.0 \
+    uvicorn>=0.23.0 \
+    pydantic>=2.0.0
+
+# ---- GEEKBENCH 6 INSTALLATION ----
+# Download and install Geekbench 6 (Linux)
+ARG GEEKBENCH_VERSION=6.3.0
+RUN cd /tmp && \
+    curl -fsSL "https://cdn.geekbench.com/Geekbench-${GEEKBENCH_VERSION}-Linux.tar.gz" -o geekbench.tar.gz && \
+    tar -xzf geekbench.tar.gz && \
+    mv "Geekbench-${GEEKBENCH_VERSION}-Linux" /opt/geekbench6 && \
+    ln -s /opt/geekbench6/geekbench6 /usr/local/bin/geekbench6 && \
+    rm -f geekbench.tar.gz
+
+# ---- KRYPTOGRAPHIC BENCHMARKS ----
+# Install OpenSSL speed test utilities
+RUN dnf install -y openssl && dnf clean all
+
+# ---- WORKSPACE ----
+WORKDIR /app
+
+# Copy Krystal Stack source for testing
+COPY . /app/
+
+# Create benchmark results directory
+RUN mkdir -p /app/benchmark-results && chmod 777 /app/benchmark-results
+
+# ---- KERNEL PARAMETERS FOR IRIS XE (Documentation) ----
+# These should be set on host via /etc/default/grub:
+# GRUB_CMDLINE_LINUX_DEFAULT="... i915.enable_guc=3 i915.enable_fbc=1 i915.enable_psr=1 i915.enable_dc=1"
+# Then: grub2-mkconfig -o /boot/grub2/grub.cfg
+
+# ---- ENTRYPOINT ----
+ENTRYPOINT ["/bin/bash"]
+
+# ==============================================================================
+# BENCHMARK COMMANDS (run manually inside container):
+# ==============================================================================
+# CPU: sysbench cpu --cpu-max-prime=20000 --threads=$(nproc) run
+# Memory: sysbench memory --memory-block-size=1K --memory-total-size=10G run
+# GPU: glmark2 --off-screen
+# Vulkan: vkcube --fps
+# OpenCL: clinfo
+# Geekbench: geekbench6
+# Custom Krystal: python3 -m krystal_web_hub.server 8080 (in background) && run benchmarks
+# ==============================================================================

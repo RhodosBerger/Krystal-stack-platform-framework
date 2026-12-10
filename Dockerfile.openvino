@@ -1,0 +1,99 @@
+# ==============================================================================
+# KRYSTAL-STACK: OPEN VINO / ONEAPI GPU ACCELERATION CONTAINER
+# ==============================================================================
+# Optimized for Intel Iris Xe (Integrated Graphics)
+# Uses Intel's official OpenVINO runtime base image
+# ==============================================================================
+
+# ---- BASE: Intel OpenVINO Runtime (Ubuntu 22.04) ----
+FROM openvino/ubuntu22_runtime:2024.0.0 AS openvino-base
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    OPENVINO_HOME=/opt/intel/openvino_2024 \
+    LD_LIBRARY_PATH=/opt/intel/openvino_2024/runtime/lib/intel64:/opt/intel/oneapi/compiler/latest/linux/lib:/opt/intel/oneapi/tbb/latest/lib/intel64/gcc4.8:${LD_LIBRARY_PATH} \
+    LIBVA_DRIVERS_PATH=/usr/lib/x86_64-linux-gnu/dri \
+    LIBVA_DRIVER_NAME=iHD \
+    VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.x86_64.json:/usr/share/vulkan/icd.d/intel_icd.i686.json
+
+USER root
+
+# ---- SYSTEM DEPENDENCIES ----
+# Install: Intel GPU drivers, Vulkan, OpenCL, oneAPI runtime, Python deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Intel GPU userspace drivers (Iris Xe)
+    intel-opencl-icd \
+    intel-level-zero-gpu \
+    level-zero \
+    # Vulkan
+    vulkan-tools \
+    libvulkan1 \
+    mesa-vulkan-drivers \
+    # OpenCL
+    clinfo \
+    ocl-icd-libopencl1 \
+    # oneAPI runtime libraries
+    intel-oneapi-runtime-libs \
+    intel-oneapi-tbb \
+    intel-oneapi-mkl \
+    # Python & utilities
+    python3 \
+    python3-pip \
+    python3-venv \
+    curl \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---- PYTHON DEPENDENCIES ----
+# Use Intel-optimized PyTorch if available, otherwise standard
+RUN python3 -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    python3 -m pip install --no-cache-dir \
+    numpy>=1.24.0 \
+    psutil>=5.9.0 \
+    openvino>=2024.0.0 \
+    openvino-dev>=2024.0.0 \
+    torch>=2.1.0 --index-url https://download.pytorch.org/whl/cpu \
+    fastapi>=0.100.0 \
+    uvicorn>=0.23.0 \
+    pydantic>=2.0.0 \
+    redis>=5.0.0 \
+    psycopg2-binary>=2.9.0 \
+    prometheus-client>=0.19.0
+
+# ---- WORKSPACE ----
+WORKDIR /app
+
+# Copy OpenVINO application code
+COPY openvino_oneapi_system ./openvino_oneapi_system
+
+# Create non-root user for OpenVINO (needs video/render groups for GPU)
+RUN groupadd -r -g 1000 openvino && \
+    useradd -r -u 1000 -g openvino -G video,render -d /app -s /sbin/nologin openvino && \
+    chown -R openvino:openvino /app
+
+USER openvino
+
+# ---- HEALTH CHECK ----
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD python3 -c "import openvino; print('OpenVINO:', openvino.__version__); from openvino.runtime import Core; core = Core(); print('Devices:', core.available_devices)" || exit 1
+
+# ---- ENTRYPOINT ----
+ENTRYPOINT ["python3", "-u", "-m", "openvino_oneapi_system.main"]
+CMD ["--cycles", "10", "--interval", "0.5", "--population", "8"]
+
+# ==============================================================================
+# METADATA
+# ==============================================================================
+LABEL org.opencontainers.image.title="Krystal Stack OpenVINO Orchestrator"
+LABEL org.opencontainers.image.description="GPU-accelerated inference with Intel Iris Xe"
+LABEL org.opencontainers.image.version="2024.0.0"
+LABEL org.opencontainers.image.authors="Krystal Stack Team"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.source="https://github.com/krystal-stack/platform-framework"
+LABEL com.intel.openvino.version="2024.0.0"
+LABEL com.intel.gpu.target="iris_xe"
